@@ -1,0 +1,854 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>购入申请审批 - 采购管理</title>
+
+    <!-- 若依框架核心样式 -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/admin-lte@3.2/dist/css/adminlte.min.css" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/select2-bootstrap4-theme@1.0.2/dist/select2-bootstrap4.min.css" />
+
+    <style>
+        /* ===== 全局样式 ===== */
+        body {
+            background-color: #f0f2f5;
+            font-family: "Helvetica Neue", Arial, "PingFang SC", "Microsoft YaHei", sans-serif;
+            font-size: 13px;
+            color: #333;
+            overflow-x: hidden;
+        }
+        .content-wrapper {
+            background-color: #f0f2f5;
+        }
+        .content-header {
+            padding: 15px 20px 0 20px;
+        }
+        .content-header h1 {
+            font-size: 20px;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 6px;
+        }
+        .content-header .breadcrumb {
+            background: transparent;
+            padding: 0;
+            margin: 0;
+            font-size: 14px;
+        }
+        .content-header .breadcrumb-item a {
+            color: #337ab7;
+            cursor: pointer;
+        }
+        .content-header .breadcrumb-item.active {
+            color: #666;
+        }
+
+        .card {
+            border-radius: 6px;
+            box-shadow: 0 1px 4px rgba(0, 0, 0, 0.06);
+            border: 1px solid #e8ecf1;
+            margin-bottom: 20px;
+        }
+        .card-header {
+            background-color: #fff;
+            border-bottom: 1px solid #e8ecf1;
+            padding: 12px 20px;
+            font-weight: 600;
+            font-size: 15px;
+            color: #333;
+            border-radius: 6px 6px 0 0;
+        }
+        .card-header .card-tools {
+            float: right;
+        }
+        .card-body {
+            padding: 20px;
+            background-color: #fff;
+        }
+        .card-footer {
+            background-color: #f8fbfd;
+            border-top: 1px solid #e8ecf1;
+            padding: 12px 20px;
+        }
+
+        .ruoyi-tag {
+            display: inline-block;
+            background: #f0f0f0;
+            color: #666;
+            padding: 0 10px;
+            border-radius: 10px;
+            font-size: 12px;
+            line-height: 22px;
+        }
+
+        /* ===== 文档头部 ===== */
+        .doc-header {
+            background: #f8fafc;
+            border-radius: 4px;
+            padding: 16px 20px;
+            margin-bottom: 20px;
+            border-left: 4px solid #faad14;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+        }
+        .doc-header .doc-info {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+        .doc-header .doc-info .code {
+            font-size: 16px;
+            font-weight: 600;
+            color: #1a3c6e;
+        }
+        .doc-header .doc-info .status {
+            background: #fff7e6;
+            color: #d48806;
+            padding: 2px 14px;
+            border-radius: 12px;
+            font-size: 13px;
+            font-weight: 500;
+            border: 1px solid #ffe58f;
+        }
+        .doc-header .doc-info .source {
+            color: #666;
+            font-size: 13px;
+        }
+        .doc-header .doc-info .source b {
+            color: #1f6db5;
+        }
+
+        /* ===== 标签 ===== */
+        .tag {
+            display: inline-block;
+            padding: 2px 10px;
+            border-radius: 10px;
+            font-size: 12px;
+            font-weight: 500;
+            border: 1px solid;
+            line-height: 1.4;
+        }
+        .tag-gray {
+            background: #f0f0f0;
+            color: #666;
+            border-color: #ccc;
+        }
+        .tag-green {
+            background: #e8f6e8;
+            color: #3d8b3d;
+            border-color: #a3d6a3;
+        }
+        .tag-orange {
+            background: #fbf2e1;
+            color: #a06e1f;
+            border-color: #e0c794;
+        }
+        .tag-red {
+            background: #fbe8e6;
+            color: #a02622;
+            border-color: #e0a8a3;
+        }
+        .tag-blue {
+            background: #e8f1fa;
+            color: #1f6db5;
+            border-color: #a5c6e1;
+        }
+
+        /* ===== 信息网格 ===== */
+        .info-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 12px 24px;
+        }
+        .info-item {
+            display: flex;
+            padding: 6px 0;
+            border-bottom: 1px dashed #f0f0f0;
+        }
+        .info-item .label {
+            width: 100px;
+            color: #6b7280;
+            font-weight: 500;
+            flex-shrink: 0;
+        }
+        .info-item .value {
+            flex: 1;
+            color: #1f2937;
+            font-weight: 500;
+        }
+        .info-item .value .highlight {
+            color: #1f6db5;
+        }
+        .info-item .value .mono {
+            font-family: Consolas, monospace;
+        }
+
+        /* ===== 金额卡片 ===== */
+        .amount-card {
+            background: linear-gradient(135deg, #f8fafc 0%, #eef4fa 100%);
+            border-radius: 6px;
+            padding: 16px 24px;
+            border: 1px solid #e5e7eb;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+        .amount-card .label {
+            color: #6b7280;
+            font-weight: 500;
+            font-size: 14px;
+        }
+        .amount-card .amount {
+            font-size: 26px;
+            font-weight: 700;
+            color: #1f6db5;
+            font-family: Consolas, monospace;
+        }
+        .amount-card .detail {
+            font-size: 12px;
+            color: #9ca3af;
+        }
+
+        /* ===== 审批意见 ===== */
+        .approval-opinion textarea {
+            border-radius: 4px;
+            border: 1px solid #d9d9d9;
+            font-size: 14px;
+            padding: 10px 12px;
+            resize: vertical;
+            min-height: 80px;
+            width: 100%;
+        }
+        .approval-opinion textarea:focus {
+            border-color: #80bdff;
+            box-shadow: 0 0 0 0.2rem rgba(0, 123, 255, 0.15);
+        }
+
+        /* ===== 审批结果单选 ===== */
+        .result-radio-group {
+            display: flex;
+            gap: 30px;
+            flex-wrap: wrap;
+            padding-top: 6px;
+        }
+        .result-radio-group .custom-radio {
+            font-size: 14px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .result-radio-group .custom-radio input[type="radio"] {
+            width: 16px;
+            height: 16px;
+            margin-right: 4px;
+        }
+        .result-radio-group .custom-radio .radio-label {
+            font-weight: 500;
+        }
+        .result-radio-group .custom-radio .radio-label.agree {
+            color: #52c41a;
+        }
+        .result-radio-group .custom-radio .radio-label.return {
+            color: #faad14;
+        }
+        .result-radio-group .custom-radio .radio-label.reject {
+            color: #dc3545;
+        }
+
+        /* ===== 历史审批记录（时间线） ===== */
+        .timeline {
+            padding: 4px 0;
+        }
+        .timeline .step {
+            display: flex;
+            gap: 14px;
+            padding: 8px 0;
+            position: relative;
+        }
+        .timeline .step:not(:last-child)::after {
+            content: '';
+            position: absolute;
+            left: 11px;
+            top: 32px;
+            bottom: 0;
+            width: 2px;
+            background: #e5e7eb;
+        }
+        .timeline .step .dot {
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            background: #e5e7eb;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 11px;
+            color: #9ca3af;
+            flex-shrink: 0;
+            border: 2px solid #e5e7eb;
+            z-index: 1;
+        }
+        .timeline .step.done .dot {
+            background: #52c41a;
+            color: #fff;
+            border-color: #52c41a;
+        }
+        .timeline .step.active .dot {
+            background: #faad14;
+            color: #fff;
+            border-color: #faad14;
+        }
+        .timeline .step.rejected .dot {
+            background: #dc3545;
+            color: #fff;
+            border-color: #dc3545;
+        }
+        .timeline .step .content {
+            flex: 1;
+        }
+        .timeline .step .content .title {
+            font-weight: 500;
+            color: #1f2937;
+        }
+        .timeline .step .content .title .badge-status {
+            font-size: 11px;
+            font-weight: 400;
+            margin-left: 6px;
+        }
+        .timeline .step .content .meta {
+            font-size: 12px;
+            color: #9ca3af;
+        }
+        .timeline .step .content .opinion {
+            font-size: 13px;
+            color: #4b5563;
+            background: #f8fafc;
+            padding: 4px 12px;
+            border-radius: 4px;
+            margin-top: 2px;
+            border-left: 3px solid #e5e7eb;
+        }
+
+        /* ===== 底部操作按钮 ===== */
+        .footer-actions {
+            background: #fff;
+            padding: 16px 20px;
+            border-top: 1px solid #e8ecf1;
+            border-radius: 0 0 6px 6px;
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+        .btn {
+            border-radius: 4px;
+            font-weight: 500;
+            padding: 8px 24px;
+            font-size: 13px;
+            border: 1px solid transparent;
+            cursor: pointer;
+            transition: all 0.15s;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .btn-success {
+            background-color: #52c41a;
+            border-color: #52c41a;
+            color: #fff;
+        }
+        .btn-success:hover {
+            background-color: #73d13d;
+            border-color: #73d13d;
+            color: #fff;
+        }
+        .btn-warning {
+            background-color: #faad14;
+            border-color: #faad14;
+            color: #fff;
+        }
+        .btn-warning:hover {
+            background-color: #ffc53d;
+            border-color: #ffc53d;
+            color: #fff;
+        }
+        .btn-danger {
+            background-color: #dc3545;
+            border-color: #dc3545;
+            color: #fff;
+        }
+        .btn-danger:hover {
+            background-color: #c82333;
+            border-color: #c82333;
+            color: #fff;
+        }
+        .btn-primary {
+            background-color: #1890ff;
+            border-color: #1890ff;
+            color: #fff;
+        }
+        .btn-primary:hover {
+            background-color: #40a9ff;
+            border-color: #40a9ff;
+            color: #fff;
+        }
+        .btn-outline-secondary {
+            background-color: #fff;
+            border-color: #d9d9d9;
+            color: #666;
+        }
+        .btn-outline-secondary:hover {
+            background-color: #f5f5f5;
+            border-color: #bfbfbf;
+        }
+        .btn-link {
+            color: #999;
+            text-decoration: none;
+        }
+        .btn-link:hover {
+            color: #666;
+            text-decoration: none;
+        }
+
+        /* ===== 响应式 ===== */
+        @media (max-width: 992px) {
+            .info-grid {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+        @media (max-width: 768px) {
+            .doc-header {
+                flex-direction: column;
+                align-items: stretch;
+                gap: 10px;
+            }
+            .info-grid {
+                grid-template-columns: 1fr;
+            }
+            .footer-actions {
+                flex-direction: column;
+                align-items: stretch;
+            }
+            .footer-actions .btn {
+                justify-content: center;
+            }
+            .amount-card {
+                flex-direction: column;
+                align-items: stretch;
+                gap: 6px;
+            }
+            .amount-card .amount {
+                font-size: 22px;
+            }
+            .result-radio-group {
+                gap: 16px;
+            }
+        }
+        @media (max-width: 480px) {
+            .doc-header .doc-info {
+                gap: 10px;
+            }
+            .doc-header .doc-info .code {
+                font-size: 14px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ===== 内容包装器 ===== -->
+    <div class="content-wrapper">
+
+        <!-- ===== 内容头部 ===== -->
+        <section class="content-header">
+            <div class="d-flex justify-content-between align-items-start flex-wrap">
+                <div>
+                    <h1>
+                        <i class="fas fa-check-double" style="color:#faad14;margin-right:8px;"></i>购入申请审批
+                    </h1>
+                    <ol class="breadcrumb">
+                        <li class="breadcrumb-item"><a href="#"><i class="fas fa-home"></i> 首页</a></li>
+                        <li class="breadcrumb-item"><a href="#">采购管理</a></li>
+                        <li class="breadcrumb-item"><a href="#">购入申请</a></li>
+                        <li class="breadcrumb-item active">购入申请审批</li>
+                    </ol>
+                </div>
+                <div class="mt-2 mt-sm-0">
+                    <span class="ruoyi-tag"><i class="far fa-clock"></i> 审批中</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===== 主内容 ===== -->
+        <section class="content" style="padding:16px 20px;">
+
+            <!-- ========================================================== -->
+            <!-- 文档头部 -->
+            <!-- ========================================================== -->
+            <div class="doc-header">
+                <div class="doc-info">
+                    <span class="code"><i class="fas fa-hashtag" style="color:#999;margin-right:6px;"></i>PR2026070001</span>
+                    <span class="status"><i class="fas fa-hourglass-half" style="margin-right:4px;"></i>待审批</span>
+                    <span class="source"><i class="fas fa-file-invoice" style="color:#999;margin-right:4px;"></i>来源：<b>询价 XJ202607010001</b></span>
+                    <span class="source"><i class="fas fa-user" style="color:#999;margin-right:4px;"></i>申请人：<b>Jennifer</b></span>
+                </div>
+                <div>
+                    <span style="color:#999;font-size:13px;margin-right:12px;"><i class="far fa-calendar-alt"></i> 提交：2026-07-06 10:30</span>
+                    <span style="color:#999;font-size:13px;"><i class="fas fa-clock"></i> 超期：<span class="text-red" style="color:#c00;">2 天</span></span>
+                </div>
+            </div>
+
+            <!-- ========================================================== -->
+            <!-- ① 申请信息 -->
+            <!-- ========================================================== -->
+            <div class="card">
+                <div class="card-header">
+                    <i class="fas fa-info-circle" style="color:#1890ff;margin-right:8px;"></i>申请信息
+                </div>
+                <div class="card-body">
+                    <div class="info-grid">
+                        <div class="info-item">
+                            <span class="label">申请编号</span>
+                            <span class="value"><span class="highlight">PR2026070001</span></span>
+                        </div>
+                        <div class="info-item">
+                            <span class="label">申请部门</span>
+                            <span class="value">采购部</span>
+                        </div>
+                        <div class="info-item">
+                            <span class="label">申请人</span>
+                            <span class="value">Jennifer</span>
+                        </div>
+                        <div class="info-item">
+                            <span class="label">采购员</span>
+                            <span class="value">Jennifer</span>
+                        </div>
+                        <div class="info-item">
+                            <span class="label">采购原因</span>
+                            <span class="value">生产用原材料补充</span>
+                        </div>
+                        <div class="info-item">
+                            <span class="label">采购用途</span>
+                            <span class="value">生产用原材料</span>
+                        </div>
+                        <div class="info-item">
+                            <span class="label">成本中心</span>
+                            <span class="value">CC-1001 采购部</span>
+                        </div>
+                        <div class="info-item">
+                            <span class="label">费用科目</span>
+                            <span class="value">5301 原材料</span>
+                        </div>
+                        <div class="info-item">
+                            <span class="label">交货地点</span>
+                            <span class="value">苏州工場 · A棟 原材料仓</span>
+                        </div>
+                        <div class="info-item">
+                            <span class="label">收货人</span>
+                            <span class="value">高橋 太郎</span>
+                        </div>
+                        <div class="info-item">
+                            <span class="label">付款方式</span>
+                            <span class="value">月结30天</span>
+                        </div>
+                        <div class="info-item">
+                            <span class="label">运输方式</span>
+                            <span class="value">陆运</span>
+                        </div>
+                        <div class="info-item" style="grid-column: 1 / -1;">
+                            <span class="label">合同编号</span>
+                            <span class="value">CT-2026-0056</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ========================================================== -->
+            <!-- ② 采购金额 + 预算信息 -->
+            <!-- ========================================================== -->
+            <div class="row">
+                <div class="col-md-7">
+                    <div class="card" style="margin-bottom:0;">
+                        <div class="card-header">
+                            <i class="fas fa-calculator" style="color:#1890ff;margin-right:8px;"></i>采购金额
+                        </div>
+                        <div class="card-body">
+                            <div class="amount-card">
+                                <div>
+                                    <div class="label">采购总金额</div>
+                                    <div class="detail">含税 13% · 运费 ￥0.00 · 其它费用 ￥0.00</div>
+                                </div>
+                                <div>
+                                    <div class="amount">￥52,350.00</div>
+                                </div>
+                            </div>
+                            <div style="margin-top:12px;display:flex;gap:24px;flex-wrap:wrap;font-size:13px;">
+                                <span><span style="color:#6b7280;">商品金额：</span><b>￥15,300.00</b></span>
+                                <span><span style="color:#6b7280;">税额：</span><b>￥1,989.00</b></span>
+                                <span><span style="color:#6b7280;">运费：</span><b>￥0.00</b></span>
+                                <span><span style="color:#6b7280;">其它：</span><b>￥0.00</b></span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-5">
+                    <div class="card" style="margin-bottom:0;">
+                        <div class="card-header">
+                            <i class="fas fa-chart-pie" style="color:#1890ff;margin-right:8px;"></i>预算信息
+                        </div>
+                        <div class="card-body">
+                            <div class="info-grid" style="grid-template-columns:1fr 1fr;gap:4px 16px;">
+                                <div class="info-item" style="border-bottom:none;padding:3px 0;">
+                                    <span class="label" style="width:70px;">预算编号</span>
+                                    <span class="value">BUD-2026-008</span>
+                                </div>
+                                <div class="info-item" style="border-bottom:none;padding:3px 0;">
+                                    <span class="label" style="width:70px;">预算年度</span>
+                                    <span class="value">FY2026</span>
+                                </div>
+                                <div class="info-item" style="border-bottom:none;padding:3px 0;">
+                                    <span class="label" style="width:70px;">预算总额</span>
+                                    <span class="value">￥3,200,000</span>
+                                </div>
+                                <div class="info-item" style="border-bottom:none;padding:3px 0;">
+                                    <span class="label" style="width:70px;">已执行</span>
+                                    <span class="value">￥1,420,800</span>
+                                </div>
+                                <div class="info-item" style="border-bottom:none;padding:3px 0;grid-column:1/-1;">
+                                    <span class="label" style="width:70px;">可用余额</span>
+                                    <span class="value" style="color:#3d8b3d;font-weight:700;">￥1,779,200</span>
+                                </div>
+                                <div class="info-item" style="border-bottom:none;padding:3px 0;grid-column:1/-1;">
+                                    <span class="label" style="width:70px;">本次申请占比</span>
+                                    <span class="value" style="color:#faad14;">2.94%</span>
+                                </div>
+                            </div>
+                            <div style="margin-top:8px;">
+                                <div class="progress" style="height:6px;border-radius:3px;">
+                                    <div class="progress-bar" role="progressbar" style="width:44%;background:#52c41a;" aria-valuenow="44" aria-valuemin="0" aria-valuemax="100"></div>
+                                </div>
+                                <div style="display:flex;justify-content:space-between;font-size:11px;color:#9ca3af;margin-top:2px;">
+                                    <span>已执行 44%</span>
+                                    <span>可用 56%</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ========================================================== -->
+            <!-- ③ 审批意见 + 审批结果 -->
+            <!-- ========================================================== -->
+            <div class="card">
+                <div class="card-header">
+                    <i class="fas fa-pen" style="color:#1890ff;margin-right:8px;"></i>审批意见
+                    <div class="card-tools">
+                        <span style="font-weight:400;font-size:13px;color:#999;">
+                            <i class="fas fa-asterisk" style="color:#ff4d4f;font-size:10px;"></i> 请选择审批结果并填写意见
+                        </span>
+                    </div>
+                </div>
+                <div class="card-body approval-opinion">
+                    <div class="form-group">
+                        <label style="font-weight:600;font-size:14px;">审批结果</label>
+                        <div class="result-radio-group">
+                            <label class="custom-radio">
+                                <input type="radio" name="approvalResult" value="agree" checked />
+                                <span class="radio-label agree"><i class="fas fa-check-circle"></i> 同意</span>
+                            </label>
+                            <label class="custom-radio">
+                                <input type="radio" name="approvalResult" value="return" />
+                                <span class="radio-label return"><i class="fas fa-undo-alt"></i> 退回</span>
+                            </label>
+                            <label class="custom-radio">
+                                <input type="radio" name="approvalResult" value="reject" />
+                                <span class="radio-label reject"><i class="fas fa-times-circle"></i> 拒绝</span>
+                            </label>
+                        </div>
+                    </div>
+                    <div class="form-group" style="margin-top:12px;">
+                        <label style="font-weight:600;font-size:14px;">审批意见</label>
+                        <textarea class="form-control" rows="3" placeholder="请输入审批意见…">采购用途明确，预算充足，价格合理，建议批准。</textarea>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ========================================================== -->
+            <!-- ④ 历史审批记录 -->
+            <!-- ========================================================== -->
+            <div class="card">
+                <div class="card-header">
+                    <i class="fas fa-history" style="color:#1890ff;margin-right:8px;"></i>历史审批记录
+                </div>
+                <div class="card-body">
+                    <div class="timeline">
+                        <div class="step done">
+                            <div class="dot"><i class="fas fa-check"></i></div>
+                            <div class="content">
+                                <div class="title">
+                                    询价审批通过
+                                    <span class="badge-status tag tag-green" style="font-size:10px;padding:1px 8px;">已通过</span>
+                                </div>
+                                <div class="meta">采购经理 田中 · 2026-07-03 14:20</div>
+                                <div class="opinion">价格合理，建议选择苏州XX科技作为主要供应商，标签由深圳XX贸易供应。</div>
+                            </div>
+                        </div>
+                        <div class="step done">
+                            <div class="dot"><i class="fas fa-check"></i></div>
+                            <div class="content">
+                                <div class="title">
+                                    购入申请提交
+                                    <span class="badge-status tag tag-blue" style="font-size:10px;padding:1px 8px;">已提交</span>
+                                </div>
+                                <div class="meta">Jennifer · 2026-07-06 10:30</div>
+                                <div class="opinion">基于询价结果生成购入申请，物料明细已核对。</div>
+                            </div>
+                        </div>
+                        <div class="step active">
+                            <div class="dot"><i class="fas fa-clock"></i></div>
+                            <div class="content">
+                                <div class="title">
+                                    购入申请审批
+                                    <span class="badge-status tag tag-orange" style="font-size:10px;padding:1px 8px;">进行中</span>
+                                </div>
+                                <div class="meta">待审批 · 当前审批人：采购经理 田中</div>
+                                <div class="opinion" style="color:#9ca3af;font-style:italic;">等待审批意见…</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ========================================================== -->
+            <!-- ⑤ 底部操作栏 -->
+            <!-- ========================================================== -->
+            <div class="card">
+                <div class="footer-actions">
+                    <button class="btn btn-success" onclick="handleApprove()">
+                        <i class="fas fa-check"></i> 提交
+                    </button>
+                    <!--<button class="btn btn-warning" onclick="handleReturn()">
+                        <i class="fas fa-undo-alt"></i> 退回
+                    </button>
+                    <button class="btn btn-danger" onclick="handleReject()">
+                        <i class="fas fa-times"></i> 拒绝
+                    </button>-->
+                <!--    <button class="btn btn-primary" onclick="viewDocument()">
+                        <i class="fas fa-file-pdf"><a href="06_购入申请书.html">购入申请书</a></i> 
+                    </button>-->
+                  <!--  <span style="flex:1;"></span>
+                    <button class="btn btn-link" onclick="alert('返回申请列表')" style="color:#999;text-decoration:none;">
+                        <i class="fas fa-times"></i> 取消
+                    </button>-->
+                </div>
+            </div>
+
+        </section>
+        <!-- /.content -->
+
+    </div>
+    <!-- /.content-wrapper -->
+
+    <!-- ============================================================ -->
+    <!-- 脚本 -->
+    <!-- ============================================================ -->
+    <script src="https://cdn.jsdelivr.net/npm/jquery@3.6.0/dist/jquery.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/admin-lte@3.2/dist/js/adminlte.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
+
+    <script>
+        // =============================================================
+        // 初始化 Select2
+        // =============================================================
+        $(document).ready(function() {
+            $('.custom-select').select2({
+                theme: 'bootstrap4',
+                minimumResultsForSearch: Infinity
+            });
+        });
+
+        // =============================================================
+        // 审批操作函数
+        // =============================================================
+        function getSelectedResult() {
+            var selected = $('input[name="approvalResult"]:checked');
+            if (selected.length === 0) return null;
+            return selected.val();
+        }
+
+        function getOpinion() {
+            return $('.approval-opinion textarea').val().trim() || '（未填写意见）';
+        }
+
+        function handleApprove() {
+            var result = getSelectedResult();
+            if (result !== 'agree') {
+                if (!confirm('当前选择的审批结果是「' + (result === 'return' ? '退回' : '拒绝') +
+                        '」，确认要以「同意」结果提交吗？')) {
+                    return;
+                }
+            }
+            var opinion = getOpinion();
+            if (opinion === '（未填写意见）') {
+                if (!confirm('审批意见为空，确认继续提交吗？')) {
+                    return;
+                }
+            }
+            alert('✅ 审批通过！\n\n审批意见：' + opinion + '\n\n已生成采购订单（PO）。');
+            // 实际场景可跳转至订单列表
+            // window.location.href = '#order-list';
+        }
+
+        function handleReturn() {
+            var result = getSelectedResult();
+            if (result !== 'return') {
+                if (!confirm('当前选择的审批结果是「' + (result === 'agree' ? '同意' : '拒绝') +
+                        '」，确认要以「退回」结果提交吗？')) {
+                    return;
+                }
+            }
+            var opinion = getOpinion();
+            if (opinion === '（未填写意见）') {
+                alert('⚠️ 请填写退回原因！');
+                $('.approval-opinion textarea').focus();
+                return;
+            }
+            alert('↩️ 已退回！\n\n退回原因：' + opinion + '\n\n申请已退回至申请人修改。');
+        }
+
+        function handleReject() {
+            var result = getSelectedResult();
+            if (result !== 'reject') {
+                if (!confirm('当前选择的审批结果是「' + (result === 'agree' ? '同意' : '退回') +
+                        '」，确认要以「拒绝」结果提交吗？')) {
+                    return;
+                }
+            }
+            var opinion = getOpinion();
+            if (opinion === '（未填写意见）') {
+                alert('⚠️ 请填写拒绝原因！');
+                $('.approval-opinion textarea').focus();
+                return;
+            }
+            alert('❌ 已拒绝！\n\n拒绝原因：' + opinion + '\n\n申请已关闭。');
+        }
+
+        function viewDocument() {
+            // 跳转至购入申请书预览页面
+            alert('📄 跳转至购入申请书预览页面');
+            // window.location.href = '#purchase-request-doc';
+        }
+    </script>
+
+</body>
+</html>

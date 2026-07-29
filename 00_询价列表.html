@@ -1,0 +1,905 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>询价列表</title>
+    <!-- Element UI 样式 -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/element-ui@2.15.14/lib/theme-chalk/index.css" />
+    <style>
+        /* ===== 全局重置 ===== */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: "Helvetica Neue", "PingFang SC", "Microsoft YaHei", Arial, sans-serif;
+            background: #f0f2f5;
+            color: #333;
+            padding: 20px;
+            min-height: 100vh;
+        }
+
+        /* ===== 主容器 ===== */
+        .ruoyi-container {
+            max-width: 1440px;
+            margin: 0 auto;
+        }
+
+        /* ===== 面包屑 ===== */
+        .breadcrumb-wrapper {
+            padding: 12px 0 16px 0;
+            font-size: 14px;
+            color: #888;
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 6px;
+        }
+        .breadcrumb-wrapper .el-icon-s-home {
+            font-size: 16px;
+            color: #409EFF;
+            margin-right: 2px;
+        }
+        .breadcrumb-wrapper .sep {
+            color: #ccc;
+            margin: 0 4px;
+        }
+        .breadcrumb-wrapper .current {
+            color: #333;
+            font-weight: 500;
+        }
+
+        /* ===== 页面标题栏 ===== */
+        .page-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: #ffffff;
+            padding: 16px 24px;
+            border-radius: 6px 6px 0 0;
+            box-shadow: 0 1px 4px rgba(0, 0, 0, 0.06);
+            border-bottom: 1px solid #e8ecf1;
+        }
+        .page-header .title-area {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .page-header .title-area .el-icon-document-copy {
+            font-size: 22px;
+            color: #409EFF;
+        }
+        .page-header .title-area h2 {
+            font-size: 18px;
+            font-weight: 600;
+            color: #1d2c3c;
+            letter-spacing: 0.5px;
+        }
+        .page-header .title-area .total-badge {
+            background: #ecf5ff;
+            color: #409EFF;
+            padding: 2px 12px;
+            border-radius: 12px;
+            font-size: 13px;
+            font-weight: 400;
+        }
+
+        /* ===== 主卡片 ===== */
+        .main-card {
+            background: #ffffff;
+            border-radius: 0 0 6px 6px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+            overflow: hidden;
+        }
+
+        /* ===== 查询条件 ===== */
+        .search-area {
+            padding: 20px 24px 0 24px;
+            border-bottom: 1px solid #f0f0f0;
+        }
+        .search-area .el-form-item {
+            margin-bottom: 16px;
+        }
+        .search-area .el-form-item__label {
+            font-weight: 500;
+            color: #333;
+            font-size: 14px;
+        }
+        .search-area .el-input__inner,
+        .search-area .el-select .el-input__inner {
+            border-radius: 4px;
+            height: 34px;
+        }
+        .search-area .el-date-editor .el-input__inner {
+            height: 34px;
+        }
+        .search-area .el-button--primary {
+            background-color: #1890ff;
+            border-color: #1890ff;
+        }
+        .search-area .el-button--primary:hover {
+            background-color: #40a9ff;
+            border-color: #40a9ff;
+        }
+
+        /* ===== 工具栏 ===== */
+        .toolbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 24px 0 24px;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+        .toolbar .left-actions {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+        .toolbar .left-actions .el-button {
+            border-radius: 4px;
+        }
+        .toolbar .left-actions .el-button--primary {
+            background-color: #1890ff;
+            border-color: #1890ff;
+        }
+        .toolbar .left-actions .el-button--primary:hover {
+            background-color: #40a9ff;
+            border-color: #40a9ff;
+        }
+        .toolbar .left-actions .el-button--success {
+            background-color: #52c41a;
+            border-color: #52c41a;
+        }
+        .toolbar .left-actions .el-button--success:hover {
+            background-color: #73d13d;
+            border-color: #73d13d;
+        }
+        .toolbar .right-info {
+            font-size: 13px;
+            color: #999;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .toolbar .right-info .count {
+            color: #409EFF;
+            font-weight: 600;
+        }
+
+        /* ===== 表格 ===== */
+        .table-wrap {
+            padding: 12px 24px 20px 24px;
+        }
+        .el-table th.el-table__cell {
+            background-color: #fafafa !important;
+            color: #333;
+            font-weight: 600;
+            font-size: 13px;
+        }
+        .el-table .cell {
+            font-size: 13px;
+        }
+        .el-table .el-button--text {
+            padding: 0 4px;
+            font-size: 13px;
+        }
+        .el-table .el-button--text.primary-text {
+            color: #409EFF;
+        }
+        .el-table .el-button--text.primary-text:hover {
+            color: #66b1ff;
+        }
+        .el-table .el-button--text.success-text {
+            color: #67C23A;
+        }
+        .el-table .el-button--text.success-text:hover {
+            color: #85ce61;
+        }
+        .el-table .el-button--text.warning-text {
+            color: #E6A23C;
+        }
+        .el-table .el-button--text.warning-text:hover {
+            color: #ebb563;
+        }
+        .el-table .el-button--text.danger-text {
+            color: #f56c6c;
+        }
+        .el-table .el-button--text.danger-text:hover {
+            color: #f78989;
+        }
+
+        /* ===== 状态标签 ===== */
+        .status-tag {
+            display: inline-block;
+            padding: 2px 12px;
+            border-radius: 10px;
+            font-size: 12px;
+            font-weight: 500;
+            text-align: center;
+        }
+        .status-tag.draft {
+            background: #f0f0f0;
+            color: #666;
+        }
+        .status-tag.quoting {
+            background: #e6f7ff;
+            color: #1890ff;
+        }
+        .status-tag.quoted {
+            background: #f6ffed;
+            color: #52c41a;
+        }
+        .status-tag.approving {
+            background: #fff7e6;
+            color: #fa8c16;
+        }
+        .status-tag.approved {
+            background: #f0f5ff;
+            color: #2f54eb;
+        }
+        .status-tag.closed {
+            background: #fafafa;
+            color: #bbb;
+        }
+
+        .approve-tag {
+            display: inline-block;
+            padding: 2px 10px;
+            border-radius: 10px;
+            font-size: 12px;
+            font-weight: 500;
+        }
+        .approve-tag.pending {
+            background: #fef0e6;
+            color: #e6a23c;
+        }
+        .approve-tag.approving {
+            background: #e6f7ff;
+            color: #1890ff;
+        }
+        .approve-tag.approved {
+            background: #f6ffed;
+            color: #52c41a;
+        }
+        .approve-tag.rejected {
+            background: #fef0f0;
+            color: #f56c6c;
+        }
+        .approve-tag.none {
+            background: #f5f5f5;
+            color: #bbb;
+        }
+
+        /* ===== 分页 ===== */
+        .pagination-wrap {
+            padding: 12px 24px 16px 24px;
+            display: flex;
+            justify-content: flex-end;
+            border-top: 1px solid #f0f0f0;
+        }
+
+        /* ===== 响应式 ===== */
+        @media (max-width: 767.98px) {
+            body {
+                padding: 10px;
+            }
+            .page-header {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 12px;
+                padding: 14px 16px;
+            }
+            .page-header .title-area {
+                flex-wrap: wrap;
+            }
+            .search-area {
+                padding: 16px;
+            }
+            .toolbar {
+                flex-direction: column;
+                align-items: stretch;
+                padding: 12px 16px 0 16px;
+            }
+            .toolbar .left-actions {
+                flex-wrap: wrap;
+            }
+            .toolbar .left-actions .el-button {
+                flex: 1;
+                min-width: 80px;
+            }
+            .table-wrap {
+                padding: 8px 12px 16px 12px;
+                overflow-x: auto;
+            }
+            .pagination-wrap {
+                padding: 12px 16px;
+                justify-content: center;
+            }
+            .el-table {
+                font-size: 12px;
+            }
+            .el-table .cell {
+                font-size: 12px;
+            }
+        }
+
+        /* ===== 下拉菜单 ===== */
+        .el-dropdown-link {
+            cursor: pointer;
+            color: #409EFF;
+            font-size: 14px;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+        }
+        .el-dropdown-link:hover {
+            color: #66b1ff;
+        }
+
+        /* ===== 统计信息 ===== */
+        .stat-bar {
+            display: flex;
+            gap: 24px;
+            padding: 8px 0 4px 0;
+            flex-wrap: wrap;
+        }
+        .stat-bar .stat-item {
+            font-size: 13px;
+            color: #888;
+        }
+        .stat-bar .stat-item .num {
+            font-weight: 600;
+            color: #333;
+            margin-right: 2px;
+        }
+        .stat-bar .stat-item .num.blue {
+            color: #409EFF;
+        }
+        .stat-bar .stat-item .num.green {
+            color: #52c41a;
+        }
+        .stat-bar .stat-item .num.orange {
+            color: #fa8c16;
+        }
+        .stat-bar .stat-item .num.gray {
+            color: #999;
+        }
+    </style>
+</head>
+<body>
+
+    <div id="app">
+        <div class="ruoyi-container">
+
+            <!-- ===== 面包屑 ===== -->
+            <div class="breadcrumb-wrapper">
+                <i class="el-icon-s-home"></i>
+                <span>首页</span>
+                <span class="sep">/</span>
+                <span>采购管理</span>
+                <span class="sep">/</span>
+                <span class="current">询价列表</span>
+            </div>
+
+            <!-- ===== 页面标题 ===== -->
+            <div class="page-header">
+                <div class="title-area">
+                    <i class="el-icon-document-copy"></i>
+                    <h2>询价列表</h2>
+                    <span class="total-badge">共 {{ totalRecords }} 条</span>
+                </div>
+                <div style="font-size:13px;color:#999;">
+                    <i class="el-icon-refresh"></i> 最后更新：{{ nowTime }}
+                </div>
+            </div>
+
+            <!-- ===== 主卡片 ===== -->
+            <div class="main-card">
+
+                <!-- ===== 查询条件 ===== -->
+                <div class="search-area">
+                    <el-form :model="searchForm" label-width="80px" size="small" inline>
+                        <el-row :gutter="16">
+                            <el-col :xs="24" :sm="12" :md="6">
+                                <el-form-item label="询价单号">
+                                    <el-input v-model="searchForm.code" placeholder="请输入单号" clearable />
+                                </el-form-item>
+                            </el-col>
+                            <el-col :xs="24" :sm="12" :md="6">
+                                <el-form-item label="类型">
+                                    <el-select v-model="searchForm.type" placeholder="全部" clearable style="width:100%;">
+                                        <el-option label="全部" value="" />
+                                        <el-option label="标准" value="标准" />
+                                        <el-option label="非标" value="非标" />
+                                    </el-select>
+                                </el-form-item>
+                            </el-col>
+                            <el-col :xs="24" :sm="12" :md="6">
+                                <el-form-item label="状态">
+                                    <el-select v-model="searchForm.status" placeholder="全部" clearable style="width:100%;">
+                                        <el-option label="全部" value="" />
+                                        <el-option label="草稿" value="草稿" />
+                                        <el-option label="报价中" value="报价中" />
+                                        <el-option label="已报价" value="已报价" />
+                                        <el-option label="审批中" value="审批中" />
+                                        <el-option label="已审批" value="已审批" />
+                                        <el-option label="已关闭" value="已关闭" />
+                                    </el-select>
+                                </el-form-item>
+                            </el-col>
+                            <el-col :xs="24" :sm="12" :md="6">
+                                <el-form-item label="供应商">
+                                    <el-input v-model="searchForm.supplier" placeholder="请输入供应商名称" clearable />
+                                </el-form-item>
+                            </el-col>
+                        </el-row>
+                        <el-row :gutter="16">
+                            <el-col :xs="24" :sm="12" :md="12">
+                                <el-form-item label="创建时间">
+                                    <el-date-picker v-model="searchForm.dateRange" type="daterange" range-separator="至" start-placeholder="开始日期" end-placeholder="结束日期" value-format="yyyy-MM-dd" style="width:100%;" />
+                                </el-form-item>
+                            </el-col>
+                            <el-col :xs="24" :sm="12" :md="12" style="text-align:right;">
+                                <el-button size="small" type="primary" icon="el-icon-search" @click="handleSearch">查询</el-button>
+                                <el-button size="small" icon="el-icon-refresh-left" @click="handleReset">重置</el-button>
+                            </el-col>
+                        </el-row>
+                    </el-form>
+                </div>
+
+                <!-- ===== 工具栏 ===== -->
+                <div class="toolbar">
+                    <div class="left-actions">
+                        <el-dropdown @command="handleNewCommand">
+                            <el-button size="small" type="primary" icon="el-icon-plus">
+                                新建询价 <i class="el-icon-arrow-down el-icon--right"></i>
+                            </el-button>
+                            <el-dropdown-menu slot="dropdown">
+                                <el-dropdown-item command="standard">标准询价</el-dropdown-item>
+                                <el-dropdown-item command="nonstandard">非标准询价</el-dropdown-item>
+                            </el-dropdown-menu>
+                        </el-dropdown>
+                       <!-- <el-button size="small" icon="el-icon-s-claim" @click="handleBatchSubmit">批量提交</el-button>-->
+                        <el-button size="small" icon="el-icon-download" @click="handleExport">导出</el-button>
+                        <!--<el-button size="small" icon="el-icon-refresh" @click="handleRefresh">刷新</el-button>-->
+                    </div>
+                    <div class="right-info">
+                        <span>已选 <span class="count">{{ multipleSelection.length }}</span> 项</span>
+                        <span style="color:#ddd;">|</span>
+                        <span>每页 <span class="count">{{ pageSize }}</span> 条</span>
+                    </div>
+                </div>
+
+                <!-- ===== 统计栏 ===== -->
+                <div style="padding:0 24px 4px 24px;">
+                    <div class="stat-bar">
+                        <span class="stat-item">总询价：<span class="num blue">{{ totalRecords }}</span></span>
+                        <span class="stat-item">报价中：<span class="num orange">{{ statusCount.quoting }}</span></span>
+                        <span class="stat-item">已报价：<span class="num green">{{ statusCount.quoted }}</span></span>
+                        <span class="stat-item">审批中：<span class="num blue">{{ statusCount.approving }}</span></span>
+                        <span class="stat-item">草稿：<span class="num gray">{{ statusCount.draft }}</span></span>
+                    </div>
+                </div>
+
+                <!-- ===== 表格 ===== -->
+                <div class="table-wrap">
+                    <el-table
+                        :data="tableData"
+                        border
+                        stripe
+                        size="small"
+                        style="width:100%;"
+                        @selection-change="handleSelectionChange"
+                    >
+                        <el-table-column type="selection" width="45" align="center" />
+                        <el-table-column prop="code" label="单号" width="130" fixed>
+                            <template slot-scope="scope">
+                                <span style="color:#409EFF;font-weight:500;cursor:pointer;" @click="handleView(scope.row)">
+                                    {{ scope.row.code }}
+                                </span>
+                            </template>
+                        </el-table-column>
+                        <el-table-column prop="type" label="类型" width="80" align="center">
+                            <template slot-scope="scope">
+                                <span :style="{ color: scope.row.type === '非标' ? '#fa8c16' : '#409EFF' }">
+                                    {{ scope.row.type }}
+                                </span>
+                            </template>
+                        </el-table-column>
+                        <el-table-column prop="title" label="需求主题" min-width="160" show-overflow-tooltip />
+                        <el-table-column prop="status" label="状态" width="100" align="center">
+                            <template slot-scope="scope">
+                                <span class="status-tag" :class="scope.row.statusClass">
+                                    {{ scope.row.status }}
+                                </span>
+                            </template>
+                        </el-table-column>
+                        <el-table-column prop="supplierCount" label="供应商" width="150" align="center">
+                            <template slot-scope="scope">
+                                <span>{{ scope.row.supplierCount }}</span>
+                            </template>
+                        </el-table-column>
+                        <el-table-column prop="quotedCount" label="已报价" width="120" align="center">
+                            <template slot-scope="scope">
+                                <span>{{ scope.row.quotedCount }}</span>
+                            </template>
+                        </el-table-column>
+                        <el-table-column prop="maxPrice" label="最高价" width="120" align="right">
+                            <template slot-scope="scope">
+                                <span v-if="scope.row.maxPrice !== null && scope.row.maxPrice !== '-'">
+                                    ¥{{ scope.row.maxPrice.toFixed(2) }}
+                                </span>
+                                <span v-else style="color:#bbb;">-</span>
+                            </template>
+                        </el-table-column>
+                        <el-table-column prop="minPrice" label="最低价" width="120" align="right">
+                            <template slot-scope="scope">
+                                <span v-if="scope.row.minPrice !== null && scope.row.minPrice !== '-'" style="color:#52c41a;font-weight:500;">
+                                    ¥{{ scope.row.minPrice.toFixed(2) }}
+                                </span>
+                                <span v-else style="color:#bbb;">-</span>
+                            </template>
+                        </el-table-column>
+                        <el-table-column prop="approveStatus" label="审批状态" width="120" align="center">
+                            <template slot-scope="scope">
+                                <span class="approve-tag" :class="scope.row.approveClass">
+                                    {{ scope.row.approveStatus || '-' }}
+                                </span>
+                            </template>
+                        </el-table-column>
+                        <el-table-column prop="creator" label="创建人" width="120" align="center" >
+                         <template slot-scope="scope">
+                                <span class="approve-tag" :class="scope.row.approveClass">
+                                    {{ scope.row.creator || '-' }}
+                                </span>
+                            </template>
+                         </el-table-column>
+                        <el-table-column prop="createTime" label="创建时间" width="150" align="center" >
+                             <template slot-scope="scope">
+                                <span class="approve-tag" :class="scope.row.approveClass">
+                                    {{ scope.row.createTime || '-' }}
+                                </span>
+                            </template>
+                           </el-table-column>
+                        <el-table-column label="操作" width="auto" align="center" fixed="right">
+                            <template slot-scope="scope">
+                                <el-button type="text" class="primary-text" size="mini" @click="handleView(scope.row)">查看</el-button>
+                                <el-button
+                                    v-if="scope.row.status === '草稿'"
+                                    type="text"
+                                    class="success-text"
+                                    size="mini"
+                                    @click="handleEdit(scope.row)"
+                                >编辑</el-button>
+                                <el-button
+                                    v-if="scope.row.status === '草稿'"
+                                    type="text"
+                                    class="warning-text"
+                                    size="mini"
+                                    @click="handleSubmit(scope.row)"
+                                >提交</el-button>
+                                <el-button
+                                    v-if="scope.row.status === '已报价' && scope.row.approveStatus === '未提交'"
+                                    type="text"
+                                    class="primary-text"
+                                    size="mini"
+                                    @click="handleSubmitApproval(scope.row)"
+                                >提交审批</el-button>
+                                 <el-button
+                                    v-if="scope.row.approveStatus === '已通过' "
+                                    type="text"
+                                    class="primary-text"
+                                    size="mini"
+                                    @click="handleSubmitPR(scope.row)"
+                                >生成购入申请</el-button>
+                            </template>
+                        </el-table-column>
+                    </el-table>
+                </div>
+
+                <!-- ===== 分页 ===== -->
+                <div class="pagination-wrap">
+                    <el-pagination
+                        background
+                        layout="total, sizes, prev, pager, next, jumper"
+                        :total="totalRecords"
+                        :page-sizes="[10, 20, 50, 100]"
+                        :page-size="pageSize"
+                        :current-page.sync="currentPage"
+                        @size-change="handleSizeChange"
+                        @current-change="handleCurrentChange"
+                    />
+                </div>
+
+            </div>
+            <!-- end main-card -->
+
+        </div>
+        <!-- end ruoyi-container -->
+    </div>
+
+    <!-- ===== 引入 Vue & Element UI ===== -->
+    <script src="https://cdn.jsdelivr.net/npm/vue@2.7.14/dist/vue.js">
+    </script>
+    <script src="https://cdn.jsdelivr.net/npm/element-ui@2.15.14/lib/index.js">
+    </script>
+
+    <script>
+        new Vue({
+            el: '#app',
+            data() {
+                return {
+                    nowTime: '',
+                    searchForm: {
+                        code: '',
+                        type: '',
+                        status: '',
+                        supplier: '',
+                        dateRange: []
+                    },
+                    // ---- 表格数据 ----
+                    tableData: [],
+                    multipleSelection: [],
+                    totalRecords: 0,
+                    currentPage: 1,
+                    pageSize: 10,
+
+                    // ---- 状态统计 ----
+                    statusCount: {
+                        draft: 0,
+                        quoting: 0,
+                        quoted: 0,
+                        approving: 0
+                    }
+                };
+            },
+
+            created() {
+                this.nowTime = this.formatNow();
+                this.loadMockData();
+            },
+
+            methods: {
+                // ---- 模拟数据 ----
+                loadMockData() {
+                    const mockData = [{
+                        code: 'RFQ202607-001',
+                        type: '非标',
+                        title: '主轴轴承座定制加工',
+                        status: '报价中',
+                        statusClass: 'quoting',
+                        supplierCount: 3,
+                        quotedCount: 2,
+                        maxPrice: 12500,
+                        minPrice: 11800,
+                        approveStatus: '审批中',
+                        approveClass: 'approving',
+                        creator: '张三',
+                        createTime: '2026-07-01 09:30'
+                    }, {
+                        code: 'RFQ202607-002',
+                        type: '标准',
+                        title: 'M8×20 螺栓采购（10000PCS）',
+                        status: '已报价',
+                        statusClass: 'quoted',
+                        supplierCount: 5,
+                        quotedCount: 5,
+                        maxPrice: 320,
+                        minPrice: 280,
+                        approveStatus: '未提交',
+                        approveClass: 'none',
+                        creator: '李四',
+                        createTime: '2026-07-01 11:20'
+                    }, {
+                        code: 'RFQ202607-003',
+                        type: '非标',
+                        title: '设备维修服务 - 冲压机大修',
+                        status: '审批中',
+                        statusClass: 'approving',
+                        supplierCount: 2,
+                        quotedCount: 2,
+                        maxPrice: 8600,
+                        minPrice: 8600,
+                        approveStatus: '审批中',
+                        approveClass: 'approving',
+                        creator: '王五',
+                        createTime: '2026-06-30 16:45'
+                    }, {
+                        code: 'RFQ202606-004',
+                        type: '标准',
+                        title: '电机采购 - 3.7kW 三相异步',
+                        status: '草稿',
+                        statusClass: 'draft',
+                        supplierCount: 0,
+                        quotedCount: 0,
+                        maxPrice: null,
+                        minPrice: null,
+                        approveStatus: '-',
+                        approveClass: 'none',
+                        creator: '张三',
+                        createTime: '2026-06-30 14:10'
+                    }, {
+                        code: 'RFQ202606-005',
+                        type: '非标',
+                        title: '定制夹具 - 焊接工装',
+                        status: '已报价',
+                        statusClass: 'quoted',
+                        supplierCount: 4,
+                        quotedCount: 3,
+                        maxPrice: 4500,
+                        minPrice: 3800,
+                        approveStatus: '已通过',
+                        approveClass: 'approved',
+                        creator: '李四',
+                        createTime: '2026-06-29 10:00'
+                    }, {
+                        code: 'RFQ202606-006',
+                        type: '标准',
+                        title: '不锈钢管采购',
+                        status: '已关闭',
+                        statusClass: 'closed',
+                        supplierCount: 3,
+                        quotedCount: 3,
+                        maxPrice: 1500,
+                        minPrice: 1200,
+                        approveStatus: '已驳回',
+                        approveClass: 'rejected',
+                        creator: '赵六',
+                        createTime: '2026-06-28 08:30'
+                    }, {
+                        code: 'RFQ202606-007',
+                        type: '非标',
+                        title: '精密齿轮修复',
+                        status: '报价中',
+                        statusClass: 'quoting',
+                        supplierCount: 2,
+                        quotedCount: 1,
+                        maxPrice: 3200,
+                        minPrice: 3200,
+                        approveStatus: '-',
+                        approveClass: 'none',
+                        creator: '王五',
+                        createTime: '2026-06-27 13:50'
+                    }, {
+                        code: 'RFQ202606-008',
+                        type: '标准',
+                        title: '轴承采购 - 6204ZZ',
+                        status: '已报价',
+                        statusClass: 'quoted',
+                        supplierCount: 6,
+                        quotedCount: 6,
+                        maxPrice: 560,
+                        minPrice: 420,
+                        approveStatus: '审批中',
+                        approveClass: 'approving',
+                        creator: '张三',
+                        createTime: '2026-06-26 09:15'
+                    }];
+
+                    this.tableData = mockData;
+                    this.totalRecords = mockData.length;
+                    this.calcStatusCount(mockData);
+                },
+
+                calcStatusCount(data) {
+                    const counts = { draft: 0, quoting: 0, quoted: 0, approving: 0 };
+                    data.forEach(item => {
+                        if (item.status === '草稿') counts.draft++;
+                        else if (item.status === '报价中') counts.quoting++;
+                        else if (item.status === '已报价') counts.quoted++;
+                        else if (item.status === '审批中') counts.approving++;
+                    });
+                    this.statusCount = counts;
+                },
+
+                // ---- 时间格式化 ----
+                formatNow() {
+                    const d = new Date();
+                    const pad = n => String(n).padStart(2, '0');
+                    return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
+                },
+
+                // ---- 查询 ----
+                handleSearch() {
+                    this.$message.success('查询成功 (模拟)');
+                    // 实际项目会根据 searchForm 过滤数据
+                },
+
+                handleReset() {
+                    this.searchForm = { code: '', type: '', status: '', supplier: '', dateRange: [] };
+                    this.$message.info('已重置查询条件');
+                },
+
+                // ---- 新建询价 ----
+                handleNewCommand(command) {
+                    const label = command === 'standard' ? '标准询价' : '非标准询价';
+                    this.$message.success(`跳转到新建${label}页面 (模拟)`);
+                    // 实际项目：router.push(`/purchase/enquiry/${command}/new`)
+                },
+
+                // ---- 批量操作 ----
+                handleBatchSubmit() {
+                    if (this.multipleSelection.length === 0) {
+                        this.$message.warning('请至少选择一项');
+                        return;
+                    }
+                    this.$confirm(`确认批量提交 ${this.multipleSelection.length} 个询价单？`, '提示', {
+                        confirmButtonText: '确定',
+                        cancelButtonText: '取消',
+                        type: 'warning'
+                    }).then(() => {
+                        this.$message.success(`已批量提交 ${this.multipleSelection.length} 个询价单 (模拟)`);
+                    }).catch(() => {});
+                },
+
+                handleExport() {
+                    this.$message.success('导出中，请稍后 (模拟)');
+                },
+
+                handleRefresh() {
+                    this.nowTime = this.formatNow();
+                    this.$message.success('已刷新');
+                },
+
+                // ---- 选择 ----
+                handleSelectionChange(val) {
+                    this.multipleSelection = val;
+                },
+
+                // ---- 分页 ----
+                handleSizeChange(val) {
+                    this.pageSize = val;
+                    this.currentPage = 1;
+                    this.$message.info(`切换每页 ${val} 条`);
+                },
+                handleCurrentChange(val) {
+                    this.currentPage = val;
+                    this.$message.info(`切换到第 ${val} 页`);
+                },
+
+                // ---- 行操作 ----
+                handleView(row) {
+                    this.$message.info(`查看询价单: ${row.code}`);
+                },
+
+                handleEdit(row) {
+                    this.$message.info(`编辑询价单: ${row.code}`);
+                },
+               handleSubmitPR(row) {
+                   this.$message.info(`生成购入申请: ${row.code}`);
+                   window.location.href = "../01_购入申请/00_购入申请.html";
+                },
+
+                handleSubmit(row) {
+                    this.$confirm(`确认提交询价单 ${row.code} ？`, '提示', {
+                        confirmButtonText: '确定',
+                        cancelButtonText: '取消',
+                        type: 'warning'
+                    }).then(() => {
+                        row.status = '报价中';
+                        row.statusClass = 'quoting';
+                        this.$message.success(`询价单 ${row.code} 已提交，进入报价阶段`);
+                    }).catch(() => {});
+                },
+
+                handleSubmitApproval(row) {
+                    this.$confirm(`确认提交 ${row.code} 进入审批流程？`, '提示', {
+                        confirmButtonText: '确定',
+                        cancelButtonText: '取消',
+                        type: 'warning'
+                    }).then(() => {
+                        row.approveStatus = '审批中';
+                        row.approveClass = 'approving';
+                        this.$message.success(`询价单 ${row.code} 已提交审批`);
+                    }).catch(() => {});
+                }
+            }
+        });
+    </script>
+
+</body>
+</html>

@@ -1,0 +1,613 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>购入申请书 - 采购管理</title>
+
+    <!-- 若依框架核心样式 -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/admin-lte@3.2/dist/css/adminlte.min.css" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" />
+
+    <style>
+        /* ===== 全局重置 ===== */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            background-color: #f0f2f5;
+            font-family: "Helvetica Neue", Arial, "PingFang SC", "Microsoft YaHei", sans-serif;
+            font-size: 13px;
+            color: #333;
+            padding: 20px;
+        }
+
+        /* ===== 若依框架风格 ===== */
+        .content-wrapper {
+            background-color: #f0f2f5;
+            max-width: 1100px;
+            margin: 0 auto;
+        }
+        .content-header {
+            padding: 15px 0 0 0;
+        }
+        .content-header h1 {
+            font-size: 20px;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 6px;
+        }
+        .content-header .breadcrumb {
+            background: transparent;
+            padding: 0;
+            margin: 0;
+            font-size: 14px;
+        }
+        .content-header .breadcrumb-item a {
+            color: #337ab7;
+            cursor: pointer;
+        }
+        .content-header .breadcrumb-item.active {
+            color: #666;
+        }
+
+        /* ===== 文档卡片 ===== */
+        .document-wrapper {
+            background: #fff;
+            border-radius: 6px;
+            border: 1px solid #e8ecf1;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+            padding: 40px 50px 30px 50px;
+            margin-top: 16px;
+            position: relative;
+        }
+        /* PDF 页面模拟 - A4 比例 */
+        .doc-page {
+            max-width: 794px;
+            margin: 0 auto;
+            background: #fff;
+            font-size: 13px;
+            color: #1f2937;
+            line-height: 1.6;
+        }
+
+        /* ===== 文档标题 ===== */
+        .doc-title {
+            text-align: center;
+            font-size: 22px;
+            font-weight: 700;
+            color: #1a3c6e;
+            letter-spacing: 4px;
+            padding-bottom: 12px;
+            border-bottom: 3px double #1f6db5;
+            margin-bottom: 24px;
+        }
+        .doc-title .sub {
+            font-size: 13px;
+            font-weight: 400;
+            color: #999;
+            letter-spacing: 2px;
+            display: block;
+            margin-top: 4px;
+        }
+
+        /* ===== 信息区块 ===== */
+        .info-block {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 6px 30px;
+            padding: 16px 0 12px 0;
+            border-bottom: 1px dashed #e5e7eb;
+            margin-bottom: 16px;
+        }
+        .info-item {
+            display: flex;
+            padding: 4px 0;
+        }
+        .info-item .label {
+            width: 90px;
+            color: #6b7280;
+            font-weight: 500;
+            flex-shrink: 0;
+        }
+        .info-item .value {
+            flex: 1;
+            color: #1f2937;
+            font-weight: 500;
+        }
+        .info-item .value .highlight {
+            color: #1f6db5;
+        }
+
+        /* ===== 明细表格 ===== */
+        .detail-section {
+            margin: 16px 0 20px 0;
+        }
+        .detail-section .section-title {
+            font-weight: 600;
+            font-size: 14px;
+            color: #1a3c6e;
+            margin-bottom: 10px;
+            border-bottom: 1px solid #e5e7eb;
+            padding-bottom: 6px;
+        }
+        .detail-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 13px;
+        }
+        .detail-table thead th {
+            background-color: #f8fafc;
+            border: 1px solid #d1d5db;
+            padding: 8px 12px;
+            text-align: center;
+            font-weight: 600;
+            color: #374151;
+        }
+        .detail-table tbody td {
+            border: 1px solid #d1d5db;
+            padding: 7px 12px;
+            text-align: center;
+        }
+        .detail-table tbody tr:nth-child(even) {
+            background-color: #fafbfc;
+        }
+        .detail-table .text-left {
+            text-align: left;
+        }
+        .detail-table .text-right {
+            text-align: right;
+        }
+        .detail-table .total-row td {
+            font-weight: 600;
+            background-color: #f0f7ff;
+            border-top: 2px solid #1f6db5;
+        }
+
+        /* ===== 金额汇总 ===== */
+        .amount-summary {
+            margin-top: 16px;
+            text-align: right;
+            padding: 12px 20px;
+            background: #f8fafc;
+            border-radius: 4px;
+            border: 1px solid #e5e7eb;
+        }
+        .amount-summary .amount-label {
+            font-weight: 500;
+            color: #6b7280;
+            margin-right: 16px;
+        }
+        .amount-summary .amount-value {
+            font-size: 20px;
+            font-weight: 700;
+            color: #1f6db5;
+            font-family: Consolas, monospace;
+        }
+
+        /* ===== 审批意见 ===== */
+        .approval-section {
+            margin-top: 20px;
+            padding-top: 16px;
+            border-top: 1px solid #e5e7eb;
+        }
+        .approval-section .approval-label {
+            font-weight: 600;
+            color: #374151;
+            display: block;
+            margin-bottom: 8px;
+        }
+        .approval-section .approval-line {
+            border-bottom: 1px solid #d1d5db;
+            min-height: 40px;
+            padding: 4px 0;
+            color: #9ca3af;
+            font-style: italic;
+        }
+
+        /* ===== 底部页脚 ===== */
+        .doc-footer {
+            margin-top: 24px;
+            padding-top: 16px;
+            border-top: 1px solid #e5e7eb;
+            display: flex;
+            justify-content: space-between;
+            font-size: 12px;
+            color: #9ca3af;
+        }
+        .doc-footer .doc-id {
+            font-family: Consolas, monospace;
+        }
+
+        /* ===== 操作按钮 ===== */
+        .action-bar {
+            display: flex;
+            gap: 12px;
+            justify-content: flex-end;
+            padding: 16px 0 0 0;
+            flex-wrap: wrap;
+        }
+        .btn {
+            border-radius: 4px;
+            font-weight: 500;
+            padding: 8px 24px;
+            font-size: 13px;
+            border: 1px solid transparent;
+            cursor: pointer;
+            transition: all 0.15s;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .btn-primary {
+            background-color: #1890ff;
+            border-color: #1890ff;
+            color: #fff;
+        }
+        .btn-primary:hover {
+            background-color: #40a9ff;
+            border-color: #40a9ff;
+            color: #fff;
+        }
+        .btn-outline-secondary {
+            background-color: #fff;
+            border-color: #d9d9d9;
+            color: #666;
+        }
+        .btn-outline-secondary:hover {
+            background-color: #f5f5f5;
+            border-color: #bfbfbf;
+        }
+        .btn-success {
+            background-color: #52c41a;
+            border-color: #52c41a;
+            color: #fff;
+        }
+        .btn-success:hover {
+            background-color: #73d13d;
+            border-color: #73d13d;
+            color: #fff;
+        }
+        .btn-link {
+            color: #999;
+            text-decoration: none;
+        }
+        .btn-link:hover {
+            color: #666;
+            text-decoration: none;
+        }
+
+        /* ============================================================ */
+        /* 打印样式 - 当用户执行打印或另存为PDF时 */
+        /* ============================================================ */
+        @media print {
+            body {
+                background: #fff !important;
+                padding: 0 !important;
+                margin: 0 !important;
+            }
+            .content-wrapper {
+                max-width: 100% !important;
+                background: #fff !important;
+                padding: 20px 30px !important;
+            }
+            .content-header {
+                display: none !important;
+            }
+            .document-wrapper {
+                border: none !important;
+                box-shadow: none !important;
+                padding: 20px 30px !important;
+                border-radius: 0 !important;
+                margin: 0 !important;
+            }
+            .doc-page {
+                max-width: 100% !important;
+            }
+            .action-bar {
+                display: none !important;
+            }
+            .doc-footer {
+                color: #666 !important;
+            }
+            .detail-table thead th {
+                background-color: #f0f0f0 !important;
+                -webkit-print-color-adjust: exact !important;
+                print-color-adjust: exact !important;
+            }
+            .detail-table tbody tr:nth-child(even) {
+                background-color: #fafafa !important;
+                -webkit-print-color-adjust: exact !important;
+                print-color-adjust: exact !important;
+            }
+            .detail-table .total-row td {
+                background-color: #f0f7ff !important;
+                -webkit-print-color-adjust: exact !important;
+                print-color-adjust: exact !important;
+            }
+            .amount-summary {
+                background: #f8fafc !important;
+                -webkit-print-color-adjust: exact !important;
+                print-color-adjust: exact !important;
+            }
+            .info-item .label {
+                color: #6b7280 !important;
+            }
+            .info-item .value .highlight {
+                color: #1f6db5 !important;
+            }
+            .doc-title {
+                border-bottom-color: #1f6db5 !important;
+            }
+            .doc-title .sub {
+                color: #999 !important;
+            }
+            .approval-section .approval-line {
+                border-bottom-color: #d1d5db !important;
+            }
+        }
+
+        /* ============================================================ */
+        /* 响应式 */
+        /* ============================================================ */
+        @media (max-width: 768px) {
+            .document-wrapper {
+                padding: 20px 16px !important;
+            }
+            .info-block {
+                grid-template-columns: 1fr;
+                gap: 4px;
+            }
+            .info-item .label {
+                width: 80px;
+            }
+            .amount-summary {
+                text-align: left;
+                padding: 12px 16px;
+            }
+            .amount-summary .amount-value {
+                font-size: 18px;
+            }
+            .action-bar {
+                justify-content: center;
+            }
+            .action-bar .btn {
+                flex: 1;
+                justify-content: center;
+                min-width: 100px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .doc-title {
+                font-size: 18px;
+                letter-spacing: 2px;
+            }
+            .doc-title .sub {
+                font-size: 11px;
+            }
+            .detail-table {
+                font-size: 12px;
+            }
+            .detail-table thead th,
+            .detail-table tbody td {
+                padding: 4px 6px;
+            }
+            .info-item .label {
+                width: 70px;
+                font-size: 12px;
+            }
+            .info-item .value {
+                font-size: 12px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ===== 内容包装器 ===== -->
+    <div class="content-wrapper">
+
+        <!-- ===== 内容头部 ===== -->
+        <section class="content-header">
+            <div class="d-flex justify-content-between align-items-start flex-wrap">
+                <div>
+                    <h1>
+                        <i class="fas fa-file-pdf" style="color:#d9534f;margin-right:8px;"></i>购入申请书
+                    </h1>
+                    <ol class="breadcrumb">
+                        <li class="breadcrumb-item"><a href="#"><i class="fas fa-home"></i> 首页</a></li>
+                        <li class="breadcrumb-item"><a href="#">采购管理</a></li>
+                        <li class="breadcrumb-item"><a href="#">购入申请</a></li>
+                        <li class="breadcrumb-item active">购入申请书</li>
+                    </ol>
+                </div>
+                <div class="mt-2 mt-sm-0">
+                    <span class="ruoyi-tag" style="background:#f0f0f0;color:#666;padding:2px 12px;border-radius:10px;font-size:12px;">
+                        <i class="far fa-file-pdf"></i> PDF 预览
+                    </span>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===== 文档主体 ===== -->
+        <div class="document-wrapper">
+
+            <!-- ===== 文档页面 ===== -->
+            <div class="doc-page" id="docPage">
+
+                <!-- 标题 -->
+                <div class="doc-title">
+                    购入申请书
+                    <span class="sub">PURCHASE REQUEST</span>
+                </div>
+
+                <!-- ===== ① 基本信息 ===== -->
+                <div class="info-block">
+                    <div class="info-item">
+                        <span class="label">申请编号</span>
+                        <span class="value"><span class="highlight">PR2026070001</span></span>
+                    </div>
+                    <div class="info-item">
+                        <span class="label">申请部门</span>
+                        <span class="value">采购部</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="label">申请人</span>
+                        <span class="value">Jennifer</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="label">采购原因</span>
+                        <span class="value">生产用原材料补充</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="label">预算编号</span>
+                        <span class="value">BUD-2026-008</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="label">费用科目</span>
+                        <span class="value">5301 原材料</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="label">成本中心</span>
+                        <span class="value">CC-1001 采购部</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="label">交货地点</span>
+                        <span class="value">苏州工場 · A棟 原材料仓</span>
+                    </div>
+                    <div class="info-item" style="grid-column: 1 / -1;">
+                        <span class="label">付款方式</span>
+                        <span class="value">月结30天</span>
+                    </div>
+                </div>
+
+                <!-- ===== ② 采购明细 ===== -->
+                <div class="detail-section">
+                    <div class="section-title">采购明细</div>
+                    <table class="detail-table">
+                        <thead>
+                            <tr>
+                                <th style="width:40px;">#</th>
+                                <th style="text-align:left;">物料</th>
+                                <th style="width:80px;">数量</th>
+                                <th style="width:100px;">单价 (￥)</th>
+                                <th style="width:110px;">金额 (￥)</th>
+                                <th style="width:120px;">交货日期</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>1</td>
+                                <td class="text-left">螺丝 M6×20</td>
+                                <td>1,000</td>
+                                <td class="text-right">9.60</td>
+                                <td class="text-right">9,600.00</td>
+                                <td>2026-08-01</td>
+                            </tr>
+                            <tr>
+                                <td>2</td>
+                                <td class="text-left">纸箱 400×300×200</td>
+                                <td>500</td>
+                                <td class="text-right">5.10</td>
+                                <td class="text-right">2,550.00</td>
+                                <td>2026-08-05</td>
+                            </tr>
+                            <tr>
+                                <td>3</td>
+                                <td class="text-left">标签 100×50mm</td>
+                                <td>3,000</td>
+                                <td class="text-right">1.05</td>
+                                <td class="text-right">3,150.00</td>
+                                <td>2026-08-01</td>
+                            </tr>
+                            <tr class="total-row">
+                                <td colspan="3" style="text-align:right;padding-right:12px;">
+                                    <strong>合计</strong>
+                                </td>
+                                <td></td>
+                                <td class="text-right" style="font-size:15px;color:#1f6db5;">
+                                    <strong>￥15,300.00</strong>
+                                </td>
+                                <td></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- ===== ③ 采购金额汇总 ===== -->
+                <div class="amount-summary">
+                    <span class="amount-label">采购金额</span>
+                    <span class="amount-value">￥52,350.00</span>
+                    <div style="font-size:12px;color:#9ca3af;margin-top:2px;">
+                        含税 13% · 运费 ￥0.00 · 其它费用 ￥0.00
+                    </div>
+                </div>
+
+                <!-- ===== ④ 审批意见 ===== -->
+                <div class="approval-section">
+                    <span class="approval-label">审批意见</span>
+                    <div class="approval-line">
+                        &nbsp;
+                    </div>
+                    <div style="display:flex;justify-content:space-between;margin-top:6px;font-size:12px;color:#9ca3af;">
+                        <span>审批人：__________________</span>
+                        <span>日期：__________________</span>
+                    </div>
+                </div>
+
+                <!-- ===== ⑤ 页脚 ===== -->
+                <div class="doc-footer">
+                    <span>生成日期：2026-07-06 10:30</span>
+                    <span class="doc-id">文档编号：PR2026070001</span>
+                    <span>版本：V1.0</span>
+                </div>
+
+            </div>
+
+            <!-- ===== 操作按钮 ===== -->
+            <div class="action-bar">
+                <button class="btn btn-outline-secondary" onclick="history.back()">
+                    <i class="fas fa-arrow-left"></i> 返回
+                </button>
+                <button class="btn btn-success" onclick="printDocument()">
+                    <i class="fas fa-print"></i> 打印
+                </button>
+            </div>
+
+        </div>
+        <!-- /.document-wrapper -->
+
+    </div>
+    <!-- /.content-wrapper -->
+
+    <!-- ============================================================ -->
+    <!-- 脚本 -->
+    <!-- ============================================================ -->
+    <script>
+        /**
+         * 打印文档（Ctrl+P 或调用此方法）
+         * 用户可选择"另存为 PDF"来生成 PDF 文件
+         */
+        function printDocument() {
+            window.print();
+        }
+
+        // 键盘快捷键：Ctrl+P 触发打印
+        document.addEventListener('keydown', function(e) {
+            if ((e.ctrlKey || e.metaKey) && e.key === 'p') {
+                // 允许默认打印行为
+                // 但如果我们想自定义，可以在这里处理
+                // 这里不做拦截，让浏览器正常处理
+            }
+        });
+
+        // 页面加载完成后，控制台提示
+        console.log('购入申请书已加载。点击「打印」按钮可打印或另存为PDF。');
+    </script>
+
+</body>
+</html>

@@ -1,0 +1,881 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>新增非标准询价</title>
+    <!-- Element UI 样式 -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/element-ui@2.15.14/lib/theme-chalk/index.css" />
+    <style>
+        /* ===== 全局重置 & 若依风格基础 ===== */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: "Helvetica Neue", "PingFang SC", "Microsoft YaHei", Arial, sans-serif;
+            background: #f0f2f5;
+            color: #333;
+            padding: 20px;
+            min-height: 100vh;
+        }
+
+        /* ===== 主容器 ===== */
+        .ruoyi-container {
+            max-width: 1440px;
+            margin: 0 auto;
+        }
+
+        /* ===== 面包屑 ===== */
+        .breadcrumb-wrapper {
+            padding: 12px 0 16px 0;
+            font-size: 14px;
+            color: #888;
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 6px;
+        }
+        .breadcrumb-wrapper .el-icon-s-home {
+            font-size: 16px;
+            color: #409EFF;
+            margin-right: 2px;
+        }
+        .breadcrumb-wrapper .sep {
+            color: #ccc;
+            margin: 0 4px;
+        }
+        .breadcrumb-wrapper .current {
+            color: #333;
+            font-weight: 500;
+        }
+
+        /* ===== 询价单头部 ===== */
+        .enquiry-header {
+            background: #f8fafc;
+            border-radius: 4px;
+            padding: 16px 20px;
+            margin-bottom: 20px;
+            border-left: 4px solid #1890ff;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+        }
+        .enquiry-header .code-status {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+        .enquiry-header .code-status .code {
+            font-size: 16px;
+            font-weight: 600;
+            color: #1a3c6e;
+        }
+        .enquiry-header .code-status .status {
+            background: #f0f0f0;
+            color: #666;
+            padding: 2px 14px;
+            border-radius: 12px;
+            font-size: 13px;
+            font-weight: 500;
+        }
+        .enquiry-header .code-status .type-badge {
+            background: #e6f7ff;
+            color: #1890ff;
+            padding: 2px 16px;
+            border-radius: 12px;
+            font-size: 13px;
+            font-weight: 500;
+            border: 1px solid #91d5ff;
+        }
+        .enquiry-header .header-meta {
+            font-size: 13px;
+            color: #999;
+            display: flex;
+            gap: 16px;
+            flex-wrap: wrap;
+        }
+        .enquiry-header .header-meta i {
+            margin-right: 4px;
+        }
+
+        /* ===== 卡片 ===== */
+        .card {
+            border-radius: 6px;
+            box-shadow: 0 1px 4px rgba(0, 0, 0, 0.06);
+            border: 1px solid #e8ecf1;
+            margin-bottom: 20px;
+            background: #fff;
+        }
+        .card-header {
+            background-color: #fff;
+            border-bottom: 1px solid #e8ecf1;
+            padding: 12px 20px;
+            font-weight: 600;
+            font-size: 15px;
+            color: #333;
+            border-radius: 6px 6px 0 0;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+        .card-header .card-tools {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+            font-weight: 400;
+            font-size: 13px;
+            color: #999;
+        }
+        .card-body {
+            padding: 20px;
+            background-color: #fff;
+        }
+
+        /* ===== 表单 ===== */
+        .el-form-item {
+            margin-bottom: 18px;
+        }
+        .el-form-item__label {
+            font-weight: 500;
+            color: #333;
+            font-size: 14px;
+        }
+        .el-input__inner,
+        .el-textarea__inner,
+        .el-select .el-input__inner {
+            border-radius: 4px;
+            border-color: #d9d9d9;
+            height: 36px;
+            font-size: 14px;
+        }
+        .el-textarea__inner {
+            min-height: 60px;
+            resize: vertical;
+            font-size: 14px;
+        }
+        .el-input-number .el-input__inner {
+            height: 36px;
+        }
+        .el-date-editor .el-input__inner {
+            height: 36px;
+        }
+        .required-star {
+            color: #ff4d4f;
+            margin-right: 3px;
+        }
+
+        /* ===== 附件列表 ===== */
+        .attachment-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 8px;
+        }
+        .attachment-item {
+            display: inline-flex;
+            align-items: center;
+            background: #f4f6f9;
+            border: 1px solid #e0e4ea;
+            border-radius: 4px;
+            padding: 6px 14px 6px 12px;
+            font-size: 13px;
+            color: #333;
+            gap: 6px;
+        }
+        .attachment-item .el-icon-document {
+            color: #409EFF;
+            font-size: 16px;
+        }
+        .attachment-item .file-size {
+            color: #999;
+            font-size: 12px;
+        }
+        .attachment-item .remove-attach {
+            cursor: pointer;
+            color: #bbb;
+            font-size: 14px;
+            transition: color 0.2s;
+        }
+        .attachment-item .remove-attach:hover {
+            color: #f56c6c;
+        }
+        .upload-trigger {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 6px 16px;
+            border: 1px dashed #b7d4ff;
+            border-radius: 4px;
+            color: #1890ff;
+            font-size: 14px;
+            cursor: pointer;
+            background: #f8faff;
+            transition: all 0.2s;
+        }
+        .upload-trigger:hover {
+            background: #ecf5ff;
+            border-color: #409EFF;
+        }
+
+        /* ===== 供应商 ===== */
+        .supplier-grid {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            padding: 4px 0;
+        }
+        .supplier-item {
+            display: inline-flex;
+            align-items: center;
+            background: #fafafa;
+            border: 1px solid #e8ecf1;
+            border-radius: 4px;
+            padding: 6px 14px 6px 12px;
+            gap: 8px;
+            transition: all 0.15s;
+        }
+        .supplier-item:hover {
+            background: #f0f7ff;
+            border-color: #b7d4ff;
+        }
+        .supplier-item .el-icon-user {
+            color: #409EFF;
+        }
+        .supplier-item .remove-btn {
+            cursor: pointer;
+            color: #bbb;
+            font-size: 16px;
+            line-height: 1;
+            transition: color 0.2s;
+        }
+        .supplier-item .remove-btn:hover {
+            color: #f56c6c;
+        }
+        .supplier-add-btn {
+            display: inline-flex;
+            align-items: center;
+            background: #fff;
+            border: 1px dashed #b7d4ff;
+            border-radius: 4px;
+            padding: 6px 18px;
+            color: #1890ff;
+            font-size: 14px;
+            cursor: pointer;
+            transition: all 0.15s;
+            gap: 6px;
+        }
+        .supplier-add-btn:hover {
+            background: #f0f7ff;
+            border-color: #1890ff;
+        }
+        .supplier-hint {
+            margin-top: 8px;
+            font-size: 13px;
+            color: #999;
+        }
+        .supplier-hint i {
+            margin-right: 4px;
+        }
+
+        /* ===== 底部操作栏 ===== */
+        .footer-actions {
+            background: #fff;
+            padding: 16px 20px;
+            border-top: 1px solid #e8ecf1;
+            border-radius: 0 0 6px 6px;
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+        .footer-actions .el-button {
+            min-width: 100px;
+            border-radius: 4px;
+            font-weight: 500;
+            padding: 8px 20px;
+            font-size: 14px;
+        }
+        .footer-actions .el-button--success {
+            background-color: #52c41a;
+            border-color: #52c41a;
+        }
+        .footer-actions .el-button--success:hover {
+            background-color: #73d13d;
+            border-color: #73d13d;
+        }
+        .footer-actions .el-button--info {
+            background-color: #fff;
+            border-color: #d9d9d9;
+            color: #666;
+        }
+        .footer-actions .el-button--info:hover {
+            background-color: #f5f5f5;
+            border-color: #bfbfbf;
+        }
+        .footer-actions .el-button--text {
+            color: #999;
+            min-width: auto;
+            padding: 0 8px;
+        }
+        .footer-actions .el-button--text:hover {
+            color: #666;
+        }
+        .footer-actions .spacer {
+            flex: 1;
+        }
+        .footer-actions .status-tip {
+            font-size: 13px;
+            color: #888;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .footer-actions .status-tip .dot {
+            display: inline-block;
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+        }
+        .footer-actions .status-tip .dot.green {
+            background: #67C23A;
+        }
+        .footer-actions .status-tip .required {
+            color: #f56c6c;
+        }
+
+        /* ===== 响应式 ===== */
+        @media (max-width: 767.98px) {
+            body {
+                padding: 10px;
+            }
+            .enquiry-header {
+                flex-direction: column;
+                align-items: stretch;
+                gap: 10px;
+            }
+            .enquiry-header .code-status {
+                flex-wrap: wrap;
+            }
+            .enquiry-header .header-meta {
+                flex-wrap: wrap;
+            }
+            .supplier-grid {
+                flex-direction: column;
+            }
+            .footer-actions {
+                flex-direction: column;
+                align-items: stretch;
+            }
+            .footer-actions .el-button {
+                width: 100%;
+                margin-left: 0 !important;
+            }
+            .footer-actions .spacer {
+                display: none;
+            }
+            .footer-actions .status-tip {
+                justify-content: center;
+                margin-bottom: 4px;
+            }
+            .card-body {
+                padding: 16px;
+            }
+        }
+
+        /* ===== 辅助 ===== */
+        .text-muted {
+            color: #999;
+            font-size: 13px;
+        }
+        .ruoyi-tag {
+            display: inline-block;
+            background: #f0f0f0;
+            color: #666;
+            padding: 0 10px;
+            border-radius: 10px;
+            font-size: 12px;
+            line-height: 22px;
+        }
+        .el-dialog__body {
+            padding: 20px 24px;
+        }
+        .el-checkbox.is-bordered {
+            padding: 8px 16px;
+            margin: 0;
+            width: 100%;
+            border-radius: 4px;
+        }
+        .el-checkbox.is-bordered + .el-checkbox.is-bordered {
+            margin-top: 6px;
+        }
+        .el-checkbox.is-bordered .el-checkbox__label {
+            font-size: 14px;
+            color: #333;
+        }
+        .dialog-search {
+            margin-bottom: 16px;
+        }
+        .dialog-search .el-input__inner {
+            height: 34px;
+            border-radius: 4px;
+        }
+        .no-supplier-tip {
+            color: #bbb;
+            text-align: center;
+            padding: 20px 0;
+            font-size: 14px;
+        }
+    </style>
+</head>
+<body>
+
+    <div id="app">
+        <div class="ruoyi-container">
+
+            <!-- ===== 面包屑 ===== -->
+            <div class="breadcrumb-wrapper">
+                <i class="el-icon-s-home"></i>
+                <span>首页</span>
+                <span class="sep">/</span>
+                <span>询价管理</span>
+                <span class="sep">/</span>
+                <span class="current">新增非标准询价</span>
+                <span class="ruoyi-tag" style="margin-left:8px;"><i class="far fa-clock"></i> 草稿自动保存</span>
+            </div>
+
+            <!-- ===== 询价单头部 ===== -->
+            <div class="enquiry-header">
+                <div class="code-status">
+                    <span class="code"><i class="el-icon-document" style="color:#999;margin-right:6px;"></i>RFQ202607-0043</span>
+                    <span class="status"><i class="el-icon-edit" style="margin-right:4px;"></i>草稿</span>
+                    <span class="type-badge"><i class="el-icon-price-tag" style="margin-right:4px;"></i>非标准询价</span>
+                </div>
+                <div class="header-meta">
+                    <span><i class="el-icon-date"></i> 创建：2026-07-01 10:15</span>
+                    <span><i class="el-icon-user"></i> 操作人：Jennifer</span>
+                </div>
+            </div>
+
+            <!-- ===== 基本信息卡片 ===== -->
+            <div class="card">
+                <div class="card-header">
+                    <span><i class="el-icon-info" style="color:#1890ff;margin-right:8px;"></i>基本信息</span>
+                    <div class="card-tools">
+                        <span><i class="el-icon-warning" style="color:#ff4d4f;font-size:12px;"></i> 为必填</span>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <el-form :model="formData" label-width="110px" label-position="right" size="small">
+                        <el-row :gutter="24">
+                            <el-col :xs="24" :sm="12" :md="12">
+                                <el-form-item label="询价标题" required>
+                                    <el-input v-model="formData.title" placeholder="请输入询价标题" />
+                                </el-form-item>
+                                <el-form-item label="申请部门" required>
+                                    <el-select v-model="formData.department" placeholder="请选择" style="width:100%;">
+                                        <el-option label="设备保全课" value="设备保全课" />
+                                        <el-option label="生产管理课" value="生产管理课" />
+                                        <el-option label="品质保证课" value="品质保证课" />
+                                        <el-option label="技术开发课" value="技术开发课" />
+                                    </el-select>
+                                </el-form-item>
+                                <el-form-item label="期望交期" required>
+                                    <el-date-picker v-model="formData.deliveryDate" type="date" placeholder="选择日期" value-format="yyyy-MM-dd" style="width:100%;" />
+                                </el-form-item>
+                                <el-form-item label="币种" required>
+                                    <el-select v-model="formData.currency" placeholder="请选择" style="width:100%;">
+                                        <el-option label="JPY" value="JPY" />
+                                        <el-option label="USD" value="USD" />
+                                        <el-option label="EUR" value="EUR" />
+                                        <el-option label="CNY" value="CNY" />
+                                    </el-select>
+                                </el-form-item>
+                            </el-col>
+                            <el-col :xs="24" :sm="12" :md="12">
+                                <el-form-item label="询价类型" required>
+                                    <el-select v-model="formData.type" placeholder="请选择" style="width:100%;">
+                                        <el-option label="标准 STD" value="STD" />
+                                        <el-option label="非标性 NSTD" value="NSTD" />
+                                    </el-select>
+                                </el-form-item>
+                                <el-form-item label="费用科目" required>
+                                    <el-select v-model="formData.costAccount" placeholder="请选择" style="width:100%;">
+                                        <el-option label="5302 - 设备消耗品" value="5302" />
+                                        <el-option label="5301 - 设备备件" value="5301" />
+                                        <el-option label="5401 - 生产辅料" value="5401" />
+                                    </el-select>
+                                </el-form-item>
+                                <el-form-item label="报价截止" required>
+                                    <el-date-picker v-model="formData.deadline" type="datetime" placeholder="选择日期时间" value-format="yyyy-MM-dd HH:mm" style="width:100%;" />
+                                </el-form-item>
+                                <el-form-item label="交付地点" required>
+                                    <el-select v-model="formData.deliveryPlace" placeholder="请选择" style="width:100%;">
+                                        <el-option label="苏州工场 - A栋" value="苏州工场-A栋" />
+                                        <el-option label="苏州工场 - B栋" value="苏州工场-B栋" />
+                                        <el-option label="上海工场" value="上海工场" />
+                                    </el-select>
+                                </el-form-item>
+                            </el-col>
+                        </el-row>
+                    </el-form>
+                </div>
+            </div>
+
+            <!-- ===== 需求描述与物料卡片（非标准核心区） ===== -->
+            <div class="card">
+                <div class="card-header">
+                    <span><i class="el-icon-edit-outline" style="color:#1890ff;margin-right:8px;"></i>需求描述与物料</span>
+                    <div class="card-tools">
+                        <span style="font-weight:400;color:#999;"><i class="el-icon-warning-outline"></i> 无标准编码，以描述+附件为主</span>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <el-form label-width="110px" label-position="right" size="small">
+                        <!-- 需求说明 -->
+                        <el-form-item label="需求说明" required>
+                            <el-input v-model="requirement.description" type="textarea" :rows="3" placeholder="请详细描述需求背景、损坏情况、使用场景等" />
+                            <div style="font-size:12px;color:#bbb;margin-top:4px;">示例：设备主轴轴承座损坏，需要重新加工一套零件，要求与原设备尺寸完全匹配。</div>
+                        </el-form-item>
+
+                        <!-- 技术要求 -->
+                        <el-form-item label="技术要求" required>
+                            <el-input v-model="requirement.techSpec" type="textarea" :rows="3" placeholder="请填写材质、精度、表面处理、验证要求等" />
+                            <div style="font-size:12px;color:#bbb;margin-top:4px;">示例：材质45#钢，精度±0.02mm，表面防锈处理，需提供装配验证。</div>
+                        </el-form-item>
+
+                        <!-- 简化的物料清单（无编码） -->
+                        <el-form-item label="物料清单" required>
+                            <div style="margin-bottom:10px;font-size:13px;color:#888;">
+                                <i class="el-icon-info"></i> 非标准件无固定编码，请填写部件名称及规格要求
+                            </div>
+                            <el-table :data="requirement.items" border stripe size="small" style="width:100%;">
+                                <el-table-column type="index" label="序号" width="60" align="center" />
+                                <el-table-column prop="name" label="部件名称" min-width="150">
+                                    <template slot-scope="scope">
+                                        <el-input v-model="scope.row.name" size="small" placeholder="如：主轴轴承座" />
+                                    </template>
+                                </el-table-column>
+                                <el-table-column prop="spec" label="规格 / 要求" min-width="200">
+                                    <template slot-scope="scope">
+                                        <el-input v-model="scope.row.spec" size="small" placeholder="如：按图纸加工，45#钢" />
+                                    </template>
+                                </el-table-column>
+                                <el-table-column prop="qty" label="数量" width="100" align="center">
+                                    <template slot-scope="scope">
+                                        <el-input-number v-model="scope.row.qty" :min="1" size="small" controls-position="right" style="width:90px;" />
+                                    </template>
+                                </el-table-column>
+                                <el-table-column prop="unit" label="单位" width="90" align="center">
+                                    <template slot-scope="scope">
+                                        <el-select v-model="scope.row.unit" size="small" style="width:70px;">
+                                            <el-option label="PCS" value="PCS" />
+                                            <el-option label="SET" value="SET" />
+                                            <el-option label="套" value="套" />
+                                            <el-option label="件" value="件" />
+                                        </el-select>
+                                    </template>
+                                </el-table-column>
+                                <el-table-column label="操作" width="80" align="center">
+                                    <template slot-scope="scope">
+                                        <el-button type="text" class="danger-text" size="mini" @click="removeItem(scope.$index)">删除</el-button>
+                                    </template>
+                                </el-table-column>
+                            </el-table>
+                            <el-button size="small" type="primary" plain icon="el-icon-plus" @click="addItem" style="margin-top:10px;">添加行</el-button>
+                        </el-form-item>
+
+                        <!-- 附件上传 -->
+                        <el-form-item label="附件">
+                            <div style="margin-bottom:8px;font-size:13px;color:#888;">
+                                <i class="el-icon-upload2"></i> 上传图纸、照片、参数文件等（支持 .dwg, .jpg, .pdf, .doc 等）
+                            </div>
+                            <div class="attachment-list">
+                                <div class="attachment-item" v-for="(file, idx) in requirement.attachments" :key="idx">
+                                    <i class="el-icon-document"></i>
+                                    <span>{{ file.name }}</span>
+                                    <span class="file-size">({{ file.size }})</span>
+                                    <span class="remove-attach" @click="removeAttachment(idx)">×</span>
+                                </div>
+                                <span class="upload-trigger" @click="mockUpload">
+                                    <i class="el-icon-plus"></i> 上传文件
+                                </span>
+                            </div>
+                        </el-form-item>
+                    </el-form>
+                </div>
+            </div>
+
+            <!-- ===== 供应商卡片 ===== -->
+            <div class="card">
+                <div class="card-header">
+                    <span><i class="el-icon-truck" style="color:#1890ff;margin-right:8px;"></i>供应商</span>
+                    <div class="card-tools">
+                        <span>已选 {{ supplierList.length }} 家</span>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <div class="supplier-grid">
+                        <div class="supplier-item" v-for="(item, idx) in supplierList" :key="idx">
+                            <i class="el-icon-user"></i>
+                            <span class="supplier-name">{{ item }}</span>
+                            <span class="remove-btn" @click="removeSupplier(idx)">×</span>
+                        </div>
+                        <span class="supplier-add-btn" @click="showSupplierDialog = true">
+                            <i class="el-icon-plus"></i> 选择供应商
+                        </span>
+                    </div>
+                    <div class="supplier-hint">
+                        <i class="el-icon-info"></i> 勾选需要询价的供应商，至少选择一家
+                    </div>
+                </div>
+            </div>
+
+            <!-- ===== 备注卡片 ===== -->
+            <div class="card">
+                <div class="card-header">
+                    <span><i class="el-icon-chat-dot-square" style="color:#1890ff;margin-right:8px;"></i>备注</span>
+                </div>
+                <div class="card-body remark-area">
+                    <el-input v-model="formData.remark" type="textarea" :rows="2" placeholder="请输入备注信息…" />
+                </div>
+            </div>
+
+            <!-- ===== 底部操作栏 ===== -->
+            <div class="card" style="margin-bottom:0;">
+                <div class="footer-actions">
+                    <div class="status-tip">
+                        <span class="dot green"></span> 未保存 · 必填项 <span class="required">6</span> / 6 已填写
+                    </div>
+                    <el-button size="medium" icon="el-icon-document" @click="handleSaveDraft">保存</el-button>
+                    <el-button size="medium" type="success" icon="el-icon-s-promotion" @click="handleSend">发送询价</el-button>
+                    <span class="spacer"></span>
+                    <el-button size="medium" type="text" @click="handleCancel">取消</el-button>
+                </div>
+            </div>
+
+            <!-- ===== 供应商选择弹窗 ===== -->
+            <el-dialog title="选择供应商" :visible.sync="showSupplierDialog" width="500px" top="10vh" append-to-body>
+                <div>
+                    <el-input v-model="supplierSearch" size="small" placeholder="搜索供应商" prefix-icon="el-icon-search" class="dialog-search" clearable />
+                    <el-checkbox-group v-model="selectedSuppliers" style="display:flex;flex-direction:column;gap:6px;">
+                        <el-checkbox v-for="item in availableSuppliers" :key="item" :label="item" border style="margin:0;width:100%;">
+                            {{ item }}
+                        </el-checkbox>
+                    </el-checkbox-group>
+                    <div v-if="availableSuppliers.length === 0" class="no-supplier-tip">
+                        <i class="el-icon-info"></i> 暂无更多供应商可选
+                    </div>
+                </div>
+                <span slot="footer" class="dialog-footer">
+                    <el-button size="small" @click="showSupplierDialog = false">取消</el-button>
+                    <el-button size="small" type="primary" @click="confirmAddSuppliers">确认添加</el-button>
+                </span>
+            </el-dialog>
+
+        </div>
+        <!-- end ruoyi-container -->
+    </div>
+
+    <!-- ===== 引入 Vue & Element UI ===== -->
+    <script src="https://cdn.jsdelivr.net/npm/vue@2.7.14/dist/vue.js">
+    </script>
+    <script src="https://cdn.jsdelivr.net/npm/element-ui@2.15.14/lib/index.js">
+    </script>
+
+    <script>
+        new Vue({
+            el: '#app',
+            data() {
+                return {
+                    // ---- 基本信息 ----
+                    formData: {
+                        title: '设备主轴轴承座定制加工',
+                        type: 'NSTD',
+                        department: '设备保全课',
+                        costAccount: '5301',
+                        deliveryDate: '2026-07-25',
+                        deadline: '2026-07-05 17:00',
+                        deliveryPlace: '苏州工场-A栋',
+                        currency: 'CNY',
+                        remark: '请供应商在报价时附加工艺方案和交期承诺。'
+                    },
+
+                    // ---- 需求描述与物料（非标准核心） ----
+                    requirement: {
+                        description: '设备主轴轴承座损坏，需要重新加工一套零件，要求与原设备尺寸完全匹配。',
+                        techSpec: '材质：45#钢\n精度：±0.02mm\n表面处理：防锈\n需提供装配验证',
+                        items: [
+                            { name: '主轴轴承座', spec: '按图纸加工，45#钢，尺寸匹配原设备', qty: 1, unit: '套' }
+                        ],
+                        attachments: [
+                            { name: '图纸.dwg', size: '2.4MB' },
+                            { name: '现场照片.jpg', size: '5.1MB' },
+                            { name: '设备参数.pdf', size: '1.2MB' }
+                        ]
+                    },
+
+                    // ---- 供应商 ----
+                    supplierList: ['苏州精工有限', '东莞鸿基金属', '无锡广宁'],
+                    showSupplierDialog: false,
+                    supplierSearch: '',
+                    selectedSuppliers: [],
+
+                    // ---- 所有可选的供应商池 ----
+                    allSuppliers: [
+                        '苏州精工有限', '东莞鸿基金属', '无锡广宁', '常州鑫盛',
+                        '上海华昌精密', '浙江天正电气', '广州广日电气', '北京北重',
+                        '天津中环电子', '重庆长安工业', '武汉华中数控', '西安西电'
+                    ],
+                };
+            },
+
+            computed: {
+                availableSuppliers() {
+                    const keyword = this.supplierSearch.trim().toLowerCase();
+                    return this.allSuppliers.filter(s => {
+                        if (this.supplierList.includes(s)) return false;
+                        if (keyword && !s.toLowerCase().includes(keyword)) return false;
+                        return true;
+                    });
+                }
+            },
+
+            methods: {
+                // ---- 物料清单操作 ----
+                addItem() {
+                    this.requirement.items.push({
+                        name: '',
+                        spec: '',
+                        qty: 1,
+                        unit: '件'
+                    });
+                },
+                removeItem(index) {
+                    if (this.requirement.items.length <= 1) {
+                        this.$message.warning('至少保留一行物料');
+                        return;
+                    }
+                    this.$confirm('确认删除该行？', '提示', {
+                        confirmButtonText: '确定',
+                        cancelButtonText: '取消',
+                        type: 'warning'
+                    }).then(() => {
+                        this.requirement.items.splice(index, 1);
+                        this.$message.success('已删除');
+                    }).catch(() => {});
+                },
+
+                // ---- 附件操作 ----
+                mockUpload() {
+                    const names = ['工艺说明.docx', '尺寸校验表.xlsx', '参考图片2.jpg'];
+                    const sizes = ['0.8MB', '1.5MB', '3.2MB'];
+                    const randomIdx = Math.floor(Math.random() * names.length);
+                    this.requirement.attachments.push({
+                        name: names[randomIdx],
+                        size: sizes[randomIdx]
+                    });
+                    this.$message.success('模拟上传成功：' + names[randomIdx]);
+                },
+                removeAttachment(index) {
+                    this.requirement.attachments.splice(index, 1);
+                },
+
+                // ---- 供应商操作 ----
+                removeSupplier(index) {
+                    this.$confirm(`确认移除 "${this.supplierList[index]}" ？`, '提示', {
+                        confirmButtonText: '确定',
+                        cancelButtonText: '取消',
+                        type: 'warning'
+                    }).then(() => {
+                        this.supplierList.splice(index, 1);
+                        this.$message.success('已移除');
+                    }).catch(() => {});
+                },
+                confirmAddSuppliers() {
+                    if (this.selectedSuppliers.length === 0) {
+                        this.$message.warning('请至少选择一家供应商');
+                        return;
+                    }
+                    const toAdd = this.selectedSuppliers.filter(s => !this.supplierList.includes(s));
+                    if (toAdd.length === 0) {
+                        this.$message.warning('选择的供应商已存在');
+                        this.showSupplierDialog = false;
+                        this.selectedSuppliers = [];
+                        this.supplierSearch = '';
+                        return;
+                    }
+                    this.supplierList.push(...toAdd);
+                    this.$message.success(`成功添加 ${toAdd.length} 家供应商`);
+                    this.showSupplierDialog = false;
+                    this.selectedSuppliers = [];
+                    this.supplierSearch = '';
+                },
+
+                // ---- 底部按钮 ----
+                handleCancel() {
+                    this.$confirm('确认取消？已填写的数据将丢失', '提示', {
+                        confirmButtonText: '确定取消',
+                        cancelButtonText: '继续编辑',
+                        type: 'warning'
+                    }).then(() => {
+                        this.$message.info('已取消');
+                    }).catch(() => {});
+                },
+                handleSaveDraft() {
+                    this.$message.success('草稿已保存 (模拟)');
+                },
+                handleSend() {
+                    if (!this.formData.title) {
+                        this.$message.warning('请填写询价标题');
+                        return;
+                    }
+                    if (!this.requirement.description) {
+                        this.$message.warning('请填写需求说明');
+                        return;
+                    }
+                    if (!this.requirement.techSpec) {
+                        this.$message.warning('请填写技术要求');
+                        return;
+                    }
+                    if (this.requirement.items.some(r => !r.name)) {
+                        this.$message.warning('请完善物料清单中的部件名称');
+                        return;
+                    }
+                    if (this.supplierList.length === 0) {
+                        this.$message.warning('请至少邀请一家供应商');
+                        return;
+                    }
+                    this.$confirm('确认发送非标准询价？系统将通过门户和邮件通知供应商。', '确认发送', {
+                        confirmButtonText: '确认发送',
+                        cancelButtonText: '再检查一下',
+                        type: 'info'
+                    }).then(() => {
+                        this.$message.success('非标准询价已发送！(模拟)');
+                    }).catch(() => {});
+                }
+            },
+
+            watch: {
+                showSupplierDialog(val) {
+                    if (val) {
+                        this.selectedSuppliers = [];
+                        this.supplierSearch = '';
+                    }
+                }
+            },
+
+            mounted() {
+                console.log('非标准询价 · 已改造为需求描述+附件模式');
+            }
+        });
+    </script>
+
+</body>
+</html>

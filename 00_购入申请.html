@@ -1,0 +1,801 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>购入申请（Draft）- 采购管理</title>
+
+    <!-- 若依框架核心样式 -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/admin-lte@3.2/dist/css/adminlte.min.css" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/select2-bootstrap4-theme@1.0.2/dist/select2-bootstrap4.min.css" />
+
+    <style>
+        /* ===== 全局样式（与若依框架保持一致） ===== */
+        body {
+            background-color: #f0f2f5;
+            font-family: "Helvetica Neue", Arial, "PingFang SC", "Microsoft YaHei", sans-serif;
+            font-size: 13px;
+            color: #333;
+            overflow-x: hidden;
+        }
+        .content-wrapper {
+            background-color: #f0f2f5;
+        }
+        .content-header {
+            padding: 15px 20px 0 20px;
+        }
+        .content-header h1 {
+            font-size: 20px;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 6px;
+        }
+        .content-header .breadcrumb {
+            background: transparent;
+            padding: 0;
+            margin: 0;
+            font-size: 14px;
+        }
+        .content-header .breadcrumb-item a {
+            color: #337ab7;
+            cursor: pointer;
+        }
+        .content-header .breadcrumb-item.active {
+            color: #666;
+        }
+
+        .card {
+            border-radius: 6px;
+            box-shadow: 0 1px 4px rgba(0, 0, 0, 0.06);
+            border: 1px solid #e8ecf1;
+            margin-bottom: 20px;
+        }
+        .card-header {
+            background-color: #fff;
+            border-bottom: 1px solid #e8ecf1;
+            padding: 12px 20px;
+            font-weight: 600;
+            font-size: 15px;
+            color: #333;
+            border-radius: 6px 6px 0 0;
+        }
+        .card-header .card-tools {
+            float: right;
+        }
+        .card-body {
+            padding: 20px;
+            background-color: #fff;
+        }
+        .card-footer {
+            background-color: #f8fbfd;
+            border-top: 1px solid #e8ecf1;
+            padding: 12px 20px;
+        }
+
+        .ruoyi-tag {
+            display: inline-block;
+            background: #f0f0f0;
+            color: #666;
+            padding: 0 10px;
+            border-radius: 10px;
+            font-size: 12px;
+            line-height: 22px;
+        }
+
+        /* ===== 表单控件 ===== */
+        .form-group label {
+            font-weight: 500;
+            color: #333;
+            font-size: 13px;
+            margin-bottom: 4px;
+        }
+        .form-control,
+        .custom-select {
+            border-radius: 4px;
+            border: 1px solid #d9d9d9;
+            font-size: 13px;
+            height: 34px;
+            padding: 0 12px;
+            transition: border-color 0.2s;
+        }
+        .form-control:focus,
+        .custom-select:focus {
+            border-color: #80bdff;
+            box-shadow: 0 0 0 0.2rem rgba(0, 123, 255, 0.15);
+        }
+        .form-control-sm {
+            height: 30px;
+            font-size: 12px;
+        }
+        .select2-container--bootstrap4 .select2-selection {
+            border-radius: 4px;
+            border-color: #d9d9d9;
+            height: 34px;
+        }
+        .select2-container--bootstrap4 .select2-selection--single .select2-selection__rendered {
+            line-height: 34px;
+            padding-left: 12px;
+            color: #333;
+        }
+        .select2-container--bootstrap4 .select2-selection--single .select2-selection__arrow {
+            height: 34px;
+        }
+
+        /* ===== 按钮 ===== */
+        .btn {
+            border-radius: 4px;
+            font-weight: 500;
+            padding: 8px 24px;
+            font-size: 13px;
+        }
+        .btn-primary {
+            background-color: #1890ff;
+            border-color: #1890ff;
+        }
+        .btn-primary:hover {
+            background-color: #40a9ff;
+            border-color: #40a9ff;
+        }
+        .btn-success {
+            background-color: #52c41a;
+            border-color: #52c41a;
+        }
+        .btn-success:hover {
+            background-color: #73d13d;
+            border-color: #73d13d;
+        }
+        .btn-outline-secondary {
+            color: #666;
+            border-color: #d9d9d9;
+        }
+        .btn-outline-secondary:hover {
+            background-color: #f5f5f5;
+            border-color: #bfbfbf;
+        }
+        .btn-link {
+            color: #999;
+            text-decoration: none;
+        }
+        .btn-link:hover {
+            color: #666;
+            text-decoration: none;
+        }
+
+        /* ===== 表格 ===== */
+        .table-wrap {
+            overflow-x: auto;
+        }
+        .table thead th {
+            background-color: #fafafa;
+            border-bottom: 1px solid #e8ecf1;
+            font-weight: 600;
+            color: #333;
+            font-size: 12px;
+            padding: 10px 8px;
+            white-space: nowrap;
+            text-align: center;
+        }
+        .table tbody td {
+            padding: 8px 8px;
+            vertical-align: middle;
+            font-size: 13px;
+            border-bottom: 1px solid #f0f0f0;
+            text-align: center;
+        }
+        .table tbody tr:hover {
+            background-color: #f5f9ff;
+        }
+        .table .text-muted {
+            color: #999;
+        }
+        .table .form-control-sm {
+            width: 100%;
+            min-width: 60px;
+        }
+
+        /* ===== 标签 ===== */
+        .tag {
+            display: inline-block;
+            padding: 2px 10px;
+            border-radius: 10px;
+            font-size: 12px;
+            font-weight: 500;
+            border: 1px solid;
+            line-height: 1.4;
+        }
+        .tag-gray {
+            background: #f0f0f0;
+            color: #666;
+            border-color: #ccc;
+        }
+        .type-badge {
+            background: #e6f7ff;
+            color: #1890ff;
+            padding: 2px 14px;
+            border-radius: 12px;
+            font-size: 13px;
+            font-weight: 500;
+            border: 1px solid #91d5ff;
+        }
+
+        /* ===== 统计信息条 ===== */
+        .doc-header {
+            background: #f8fafc;
+            border-radius: 4px;
+            padding: 16px 20px;
+            margin-bottom: 20px;
+            border-left: 4px solid #1890ff;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+        }
+        .doc-header .doc-info {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+        .doc-header .doc-info .code {
+            font-size: 16px;
+            font-weight: 600;
+            color: #1a3c6e;
+        }
+        .doc-header .doc-info .status {
+            background: #f0f0f0;
+            color: #666;
+            padding: 2px 14px;
+            border-radius: 12px;
+            font-size: 13px;
+            font-weight: 500;
+        }
+        .doc-header .doc-info .source {
+            color: #666;
+            font-size: 13px;
+        }
+        .doc-header .doc-info .source b {
+            color: #1f6db5;
+        }
+
+        /* ===== 复选框组（附件） ===== */
+        .attachment-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px;
+            padding: 6px 0;
+        }
+        .attachment-group label {
+            font-weight: normal;
+            font-size: 13px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            cursor: pointer;
+        }
+        .attachment-group label input[type="checkbox"] {
+            width: 16px;
+            height: 16px;
+        }
+
+        /* ===== 底部操作栏 ===== */
+        .footer-actions {
+            background: #fff;
+            padding: 16px 20px;
+            border-top: 1px solid #e8ecf1;
+            border-radius: 0 0 6px 6px;
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+
+        /* ===== 金额汇总 ===== */
+        .summary-table td {
+            padding: 6px 12px;
+            border: none;
+        }
+        .summary-table tr:not(:last-child) td {
+            border-bottom: 1px solid #f0f0f0;
+        }
+        .summary-table .label {
+            color: #666;
+            font-weight: 500;
+        }
+        .summary-table .amount {
+            font-weight: 600;
+            font-family: Consolas, monospace;
+            text-align: right;
+        }
+        .summary-table .total {
+            font-size: 18px;
+            color: #1890ff;
+        }
+
+        /* ===== 响应式 ===== */
+        @media (max-width: 768px) {
+            .doc-header {
+                flex-direction: column;
+                align-items: stretch;
+                gap: 10px;
+            }
+            .footer-actions {
+                flex-direction: column;
+                align-items: stretch;
+            }
+            .footer-actions .btn {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ===== 内容包装器 ===== -->
+    <div class="content-wrapper">
+
+        <!-- ===== 内容头部 ===== -->
+        <section class="content-header">
+            <div class="d-flex justify-content-between align-items-start flex-wrap">
+                <div>
+                    <h1>
+                        <i class="fas fa-file-import" style="color:#1890ff;margin-right:8px;"></i>购入申请（Draft）
+                    </h1>
+                    <ol class="breadcrumb">
+                        <li class="breadcrumb-item"><a href="#"><i class="fas fa-home"></i> 首页</a></li>
+                        <li class="breadcrumb-item"><a href="#">采购管理</a></li>
+                        <li class="breadcrumb-item"><a href="#">询价管理</a></li>
+                        <li class="breadcrumb-item active">购入申请</li>
+                    </ol>
+                </div>
+                <div class="mt-2 mt-sm-0">
+                    <span class="ruoyi-tag"><i class="far fa-clock"></i> 草稿自动保存</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===== 主内容 ===== -->
+        <section class="content" style="padding:16px 20px;">
+
+            <!-- ========================================================== -->
+            <!-- 文档头部：状态 + 来源 -->
+            <!-- ========================================================== -->
+            <div class="doc-header">
+                <div class="doc-info">
+                    <span class="code"><i class="fas fa-hashtag" style="color:#999;margin-right:6px;"></i>PR2026070001</span>
+                    <span class="status"><i class="fas fa-pencil-alt" style="margin-right:4px;"></i>草稿</span>
+                    <span class="source"><i class="fas fa-file-invoice" style="color:#999;margin-right:4px;"></i>来源：<b>询价 XJ202607010001</b></span>
+                    <span class="type-badge"><i class="fas fa-tag" style="margin-right:4px;"></i>标准询价</span>
+                </div>
+                <div>
+                    <span style="color:#999;font-size:13px;margin-right:12px;"><i class="far fa-calendar-alt"></i> 创建：2026-07-06 10:30</span>
+                    <span style="color:#999;font-size:13px;"><i class="far fa-user"></i> 操作人：Jennifer</span>
+                </div>
+            </div>
+
+            <!-- ========================================================== -->
+            <!-- ① 基本信息 -->
+            <!-- ========================================================== -->
+            <div class="card">
+                <div class="card-header">
+                    <i class="fas fa-info-circle" style="color:#1890ff;margin-right:8px;"></i>基本信息
+                    <div class="card-tools">
+                        <span style="font-weight:400;font-size:13px;color:#999;">
+                            <i class="fas fa-asterisk" style="color:#ff4d4f;font-size:10px;"></i> 为必填
+                        </span>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <!-- 左列 -->
+                        <div class="col-md-6">
+                            <div class="form-group row">
+                                <label class="col-sm-3 col-form-label"><span class="required-star">*</span>申请编号</label>
+                                <div class="col-sm-9">
+                                    <input type="text" class="form-control" value="PR2026070001" disabled style="background:#f5f5f5;" />
+                                </div>
+                            </div>
+                            <div class="form-group row">
+                                <label class="col-sm-3 col-form-label"><span class="required-star">*</span>申请部门</label>
+                                <div class="col-sm-9">
+                                    <select class="form-control custom-select">
+                                        <option selected>采购部</option>
+                                        <option>供应链部</option>
+                                        <option>生产部</option>
+                                        <option>研发部</option>
+                                        <option>物流部</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="form-group row">
+                                <label class="col-sm-3 col-form-label"><span class="required-star">*</span>申请人</label>
+                                <div class="col-sm-9">
+                                    <select class="form-control custom-select">
+                                        <option selected>Jennifer</option>
+                                        <option>Michael</option>
+                                        <option>Emma</option>
+                                        <option>佐藤 由美</option>
+                                        <option>田中 浩</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="form-group row">
+                                <label class="col-sm-3 col-form-label"><span class="required-star">*</span>采购员</label>
+                                <div class="col-sm-9">
+                                    <select class="form-control custom-select">
+                                        <option selected>Jennifer</option>
+                                        <option>Michael</option>
+                                        <option>Emma</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="form-group row">
+                                <label class="col-sm-3 col-form-label"><span class="required-star">*</span>采购用途</label>
+                                <div class="col-sm-9">
+                                    <select class="form-control custom-select">
+                                        <option selected>生产用原材料</option>
+                                        <option>设备维护备件</option>
+                                        <option>办公消耗品</option>
+                                        <option>研发试做品</option>
+                                        <option>项目专用</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="form-group row">
+                                <label class="col-sm-3 col-form-label"><span class="required-star">*</span>成本中心</label>
+                                <div class="col-sm-9">
+                                    <select class="form-control custom-select">
+                                        <option selected>CC-1001 采购部</option>
+                                        <option>CC-1002 供应链部</option>
+                                        <option>CC-2001 生产部</option>
+                                        <option>CC-3001 研发部</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+                        <!-- 右列 -->
+                        <div class="col-md-6">
+                            <div class="form-group row">
+                                <label class="col-sm-3 col-form-label"><span class="required-star">*</span>费用科目</label>
+                                <div class="col-sm-9">
+                                    <select class="form-control custom-select">
+                                        <option selected>5301 原材料</option>
+                                        <option>5302 设备消耗品</option>
+                                        <option>5410 外注加工费</option>
+                                        <option>5601 研究开发费</option>
+                                        <option>6101 办公用品</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="form-group row">
+                                <label class="col-sm-3 col-form-label">预算编号</label>
+                                <div class="col-sm-9">
+                                    <input type="text" class="form-control" placeholder="请输入预算编号" value="BUD-2026-008" />
+                                </div>
+                            </div>
+                            <div class="form-group row">
+                                <label class="col-sm-3 col-form-label"><span class="required-star">*</span>交货仓库</label>
+                                <div class="col-sm-9">
+                                    <select class="form-control custom-select">
+                                        <option selected>苏州工場 · A棟 原材料仓</option>
+                                        <option>苏州工場 · B棟 成品仓</option>
+                                        <option>上海仓库</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="form-group row">
+                                <label class="col-sm-3 col-form-label"><span class="required-star">*</span>收货人</label>
+                                <div class="col-sm-9">
+                                    <input type="text" class="form-control" value="高橋 太郎" placeholder="请输入收货人姓名" />
+                                </div>
+                            </div>
+                            <div class="form-group row">
+                                <label class="col-sm-3 col-form-label"><span class="required-star">*</span>付款方式</label>
+                                <div class="col-sm-9">
+                                    <select class="form-control custom-select">
+                                        <option selected>月结30天</option>
+                                        <option>月结60天</option>
+                                        <option>货到付款</option>
+                                        <option>预付30%</option>
+                                        <option>预付50%</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="form-group row">
+                                <label class="col-sm-3 col-form-label">运输方式</label>
+                                <div class="col-sm-9">
+                                    <select class="form-control custom-select">
+                                        <option selected>陆运</option>
+                                        <option>空运</option>
+                                        <option>海运</option>
+                                        <option>快递</option>
+                                        <option>自提</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="form-group row">
+                                <label class="col-sm-3 col-form-label">合同编号</label>
+                                <div class="col-sm-9">
+                                    <input type="text" class="form-control" placeholder="请输入合同编号" value="CT-2026-0056" />
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ========================================================== -->
+            <!-- ② 采购明细 -->
+            <!-- ========================================================== -->
+            <div class="card">
+                <div class="card-header">
+                    <i class="fas fa-list-ul" style="color:#1890ff;margin-right:8px;"></i>采购明细
+                    <div class="card-tools">
+                        <button class="btn btn-sm btn-outline-primary" onclick="alert('添加明细行')"><i class="fas fa-plus"></i> 添加行</button>
+                        <button class="btn btn-sm btn-outline-danger" onclick="alert('删除选中行')"><i class="fas fa-trash-alt"></i> 删除</button>
+                    </div>
+                </div>
+                <div class="card-body" style="padding:12px 16px;">
+                    <div class="table-wrap">
+                        <table class="table table-hover table-bordered" style="margin-bottom:0;">
+                            <thead>
+                                <tr>
+                                    <th style="width:30px;text-align:center;"><input type="checkbox" id="checkAll" /></th>
+                                    <th style="min-width:120px;">物料</th>
+                                    <th style="width:80px;">数量</th>
+                                    <th style="width:90px;">单价 (￥)</th>
+                                    <th style="width:100px;">金额 (￥)</th>
+                                    <th style="width:120px;">交货日期</th>
+                                    <th style="width:80px;">操作</th>
+                                </tr>
+                            </thead>
+                            <tbody id="detailTableBody">
+                                <!-- 由JavaScript动态生成 -->
+                            </tbody>
+                            <tfoot>
+                                <tr style="background:#f8fbfd;font-weight:600;">
+                                    <td colspan="3" style="text-align:right;padding:8px 12px;">合计</td>
+                                    <td style="text-align:center;">—</td>
+                                    <td style="text-align:right;font-size:15px;color:#1890ff;" id="totalAmount">￥15,300.00</td>
+                                    <td colspan="2"></td>
+                                </tr>
+                            </tfoot>
+                        </table>
+                    </div>
+                    <div style="margin-top:10px;font-size:12px;color:#999;">
+                        <i class="fas fa-info-circle"></i> 明细从询价结果自动带出，可编辑调整。
+                    </div>
+                </div>
+            </div>
+
+            <!-- ========================================================== -->
+            <!-- ③ 附件 + 备注 -->
+            <!-- ========================================================== -->
+            <div class="card">
+                <div class="card-header">
+                    <i class="fas fa-paperclip" style="color:#1890ff;margin-right:8px;"></i>附件 & 备注
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label>附件</label>
+                                <div class="attachment-group">
+                                    <label><input type="checkbox" checked /> 报价单</label>
+                                    <label><input type="checkbox" checked /> 图纸</label>
+                                    <label><input type="checkbox" /> 合同</label>
+                                    <label><input type="checkbox" /> 技术规格书</label>
+                                    <label><input type="checkbox" /> 其它</label>
+                                </div>
+                                <div style="margin-top:8px;font-size:12px;color:#999;">
+                                    <i class="fas fa-upload"></i> 点击复选框选择需附带的文件，或
+                                    <a class="link" onclick="alert('上传文件')">上传新文件</a>
+                                </div>
+                                <ul class="file-list" style="padding:0;margin:8px 0 0 0;list-style:none;">
+                                    <li style="display:flex;justify-content:space-between;padding:4px 0;border-bottom:1px solid #f0f0f0;">
+                                        <span><i class="fas fa-file-pdf" style="color:#d9534f;"></i> 报价单_苏州XX科技.pdf</span>
+                                        <span><a class="row-action">下载</a> <a class="row-action del">删除</a></span>
+                                    </li>
+                                    <li style="display:flex;justify-content:space-between;padding:4px 0;">
+                                        <span><i class="fas fa-file-image" style="color:#f0ad4e;"></i> 支架图纸_rev2.dwg</span>
+                                        <span><a class="row-action">下载</a> <a class="row-action del">删除</a></span>
+                                    </li>
+                                </ul>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label><i class="fas fa-comment"></i> 备注</label>
+                                <textarea class="form-control" rows="5" placeholder="请输入备注信息…">本次采购基于询价 XJ202607010001 的审批结果。请确认物料规格和数量，如有问题请及时反馈。</textarea>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ========================================================== -->
+            <!-- ④ 底部操作栏 -->
+            <!-- ========================================================== -->
+            <div class="card">
+                <div class="footer-actions">
+                    <button class="btn btn-outline-secondary" onclick="alert('草稿已保存')">
+                        <i class="fas fa-save"></i> 保存草稿
+                    </button>
+                    <button class="btn btn-primary" >
+                        <i class="fas fa-file-pdf"><a href="02_购入申请审批.html" style="color:white;">提交审批</a></i> 
+                    </button>
+                    <span style="flex:1;"></span>
+                    <button class="btn btn-link" onclick="alert('取消返回')" style="color:#999;text-decoration:none;">
+                        <i class="fas fa-times"></i> 取消
+                    </button>
+                </div>
+            </div>
+
+        </section>
+        <!-- /.content -->
+
+    </div>
+    <!-- /.content-wrapper -->
+
+    <!-- ===== 脚本 ===== -->
+    <script src="https://cdn.jsdelivr.net/npm/jquery@3.6.0/dist/jquery.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/admin-lte@3.2/dist/js/adminlte.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
+
+    <script>
+        $(document).ready(function() {
+
+            // =============================================================
+            // 初始化 Select2
+            // =============================================================
+            $('.custom-select').select2({
+                theme: 'bootstrap4',
+                minimumResultsForSearch: Infinity
+            });
+
+            // =============================================================
+            // 采购明细数据（从询价结果带出）
+            // =============================================================
+            var items = [{
+                id: 1,
+                material: '螺丝 M6×20',
+                qty: 1000,
+                unitPrice: 9.60,
+                deliveryDate: '2026-08-01'
+            }, {
+                id: 2,
+                material: '纸箱 400×300×200',
+                qty: 500,
+                unitPrice: 5.10,
+                deliveryDate: '2026-08-05'
+            }, {
+                id: 3,
+                material: '标签 100×50mm',
+                qty: 3000,
+                unitPrice: 1.05,
+                deliveryDate: '2026-08-01'
+            }];
+
+            // =============================================================
+            // 渲染明细表格
+            // =============================================================
+            function renderTable() {
+                var tbody = $('#detailTableBody');
+                tbody.empty();
+                var total = 0;
+                $.each(items, function(index, item) {
+                    var amount = item.qty * item.unitPrice;
+                    total += amount;
+                    var row = '<tr data-id="' + item.id + '">';
+                    row += '<td style="text-align:center;"><input type="checkbox" class="row-checkbox" /></td>';
+                    row += '<td><input type="text" class="form-control form-control-sm" value="' + item
+                        .material + '" /></td>';
+                    row += '<td><input type="number" class="form-control form-control-sm" value="' + item.qty +
+                        '" style="text-align:right;" onchange="updateRow(this)" /></td>';
+                    row += '<td><input type="number" class="form-control form-control-sm" value="' + item
+                        .unitPrice.toFixed(2) +
+                        '" step="0.01" style="text-align:right;width:90px;" onchange="updateRow(this)" /></td>';
+                    row += '<td style="text-align:right;font-weight:600;">' + amount.toFixed(2) + '</td>';
+                    row += '<td><input type="date" class="form-control form-control-sm" value="' + item
+                        .deliveryDate + '" style="width:120px;" /></td>';
+                    row += '<td><a class="row-action del" onclick="deleteRow(' + item.id +
+                        ')"><i class="fas fa-times"></i></a></td>';
+                    row += '</tr>';
+                    tbody.append(row);
+                });
+                // 更新合计
+                $('#totalAmount').text('￥' + total.toFixed(2));
+            }
+
+            // =============================================================
+            // 行操作
+            // =============================================================
+            window.updateRow = function(el) {
+                var tr = $(el).closest('tr');
+                var qty = parseFloat(tr.find('td:eq(2) input').val()) || 0;
+                var price = parseFloat(tr.find('td:eq(3) input').val()) || 0;
+                var amount = qty * price;
+                tr.find('td:eq(4)').text(amount.toFixed(2));
+                // 更新合计
+                var total = 0;
+                $('#detailTableBody tr').each(function() {
+                    var amt = parseFloat($(this).find('td:eq(4)').text()) || 0;
+                    total += amt;
+                });
+                $('#totalAmount').text('￥' + total.toFixed(2));
+            };
+
+            window.deleteRow = function(id) {
+                if (confirm('确认删除该明细行？')) {
+                    items = items.filter(function(i) { return i.id !== id; });
+                    renderTable();
+                }
+            };
+
+            // =============================================================
+            // 全选逻辑
+            // =============================================================
+            $('#checkAll').on('change', function() {
+                var checked = $(this).prop('checked');
+                $('#detailTableBody .row-checkbox').prop('checked', checked);
+            });
+
+            // =============================================================
+            // 初始化渲染
+            // =============================================================
+            renderTable();
+
+            // =============================================================
+            // 删除选中行
+            // =============================================================
+            $('.btn-outline-danger').on('click', function() {
+                var ids = [];
+                $('#detailTableBody .row-checkbox:checked').each(function() {
+                    var row = $(this).closest('tr');
+                    var id = parseInt(row.data('id'));
+                    ids.push(id);
+                });
+                if (ids.length === 0) {
+                    alert('请先选择要删除的行');
+                    return;
+                }
+                if (confirm('确认删除选中的 ' + ids.length + ' 行？')) {
+                    items = items.filter(function(i) { return ids.indexOf(i.id) === -1; });
+                    renderTable();
+                }
+            });
+
+            // =============================================================
+            // 添加行
+            // =============================================================
+            $('.btn-outline-primary').on('click', function() {
+                var maxId = 0;
+                $.each(items, function(i, item) { if (item.id > maxId) maxId = item.id; });
+                items.push({
+                    id: maxId + 1,
+                    material: '新物料',
+                    qty: 1,
+                    unitPrice: 0.00,
+                    deliveryDate: new Date().toISOString().split('T')[0]
+                });
+                renderTable();
+            });
+
+            // =============================================================
+            // 保存草稿 - 模拟
+            // =============================================================
+            // 已绑定 onclick
+
+            // =============================================================
+            // 生成购入申请书 - 模拟
+            // =============================================================
+            // 已绑定 onclick
+
+        });
+    </script>
+
+</body>
+</html>

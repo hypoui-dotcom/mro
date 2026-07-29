@@ -1,0 +1,3569 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>采购管理系统 - Procurement Management</title>
+<style>
+  /* ==== Reset ==== */
+  *{margin:0;padding:0;box-sizing:border-box}
+  html,body{height:100%;overflow:hidden}
+  body{
+    font-family:"Microsoft YaHei","微软雅黑","Hiragino Sans GB",Tahoma,Arial,sans-serif;
+    font-size:12px;color:#333;background:#e8eef4;
+    -webkit-font-smoothing:antialiased;
+  }
+  a{color:#1f6db5;text-decoration:none}
+  a:hover{text-decoration:underline}
+  ul{list-style:none}
+
+  /* ==== App Shell ==== */
+  .app{display:flex;flex-direction:column;height:100vh}
+
+  /* ==== Top Header ==== */
+  .header{
+    height:60px;background:linear-gradient(to bottom,#2876a8 0%,#1f6db5 50%,#1962a8 100%);
+    color:#fff;display:flex;align-items:center;padding:0 14px;
+    border-bottom:1px solid #15497d;flex-shrink:0;
+    box-shadow:0 1px 0 rgba(255,255,255,.2) inset;
+  }
+  .header .logo{
+    display:flex;align-items:center;gap:10px;
+  }
+  .header .logo-icon{
+    width:34px;height:34px;background:rgba(255,255,255,.15);
+    border:1px solid rgba(255,255,255,.3);border-radius:3px;
+    display:flex;align-items:center;justify-content:center;
+    font-size:18px;font-weight:bold;
+  }
+  .header .logo-text{
+    font-size:16px;font-weight:bold;text-shadow:0 1px 1px rgba(0,0,0,.25);
+    letter-spacing:1px;
+  }
+  .header .logo-text small{font-weight:normal;font-size:11px;opacity:.85;margin-left:6px;letter-spacing:0}
+  .header .grow{flex:1}
+  .header .top-nav{display:flex;gap:2px;margin-right:20px}
+  .header .top-nav a{
+    color:#fff;padding:6px 12px;border-radius:3px;font-size:12px;
+    border:1px solid transparent;
+  }
+  .header .top-nav a:hover{background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.2);text-decoration:none}
+  .header .user-info{
+    color:#fff;font-size:12px;display:flex;align-items:center;gap:10px;
+    padding-left:14px;border-left:1px solid rgba(255,255,255,.2);
+  }
+  .header .user-info .user-avatar{
+    width:26px;height:26px;background:rgba(255,255,255,.2);border-radius:50%;
+    display:flex;align-items:center;justify-content:center;font-weight:bold;font-size:11px;
+    border:1px solid rgba(255,255,255,.3);
+  }
+  .header .user-info b{font-weight:normal}
+  .header .user-info .sep{opacity:.5}
+
+  /* ==== Body Layout ==== */
+  .body{display:flex;flex:1;overflow:hidden}
+
+  /* ==== Sidebar (Tree Menu) ==== */
+  .sidebar{
+    width:210px;background:#fff;border-right:1px solid #c5d3e2;
+    display:flex;flex-direction:column;flex-shrink:0;
+  }
+  .sidebar-head{
+    height:30px;background:linear-gradient(to bottom,#f4f8fc,#e1ebf5);
+    border-bottom:1px solid #c5d3e2;padding:0 10px;
+    display:flex;align-items:center;justify-content:space-between;
+    font-size:12px;color:#15497d;font-weight:bold;
+  }
+  .sidebar-head .actions{display:flex;gap:4px}
+  .sidebar-head .actions span{cursor:pointer;color:#6b8bac;font-weight:normal;font-size:11px}
+  .sidebar-head .actions span:hover{color:#1f6db5}
+
+  .tree{flex:1;overflow-y:auto;padding:4px 0;font-size:12px}
+  .tree::-webkit-scrollbar{width:10px}
+  .tree::-webkit-scrollbar-thumb{background:#c5d3e2;border:2px solid #fff;border-radius:5px}
+  .tree::-webkit-scrollbar-track{background:#f4f8fc}
+
+  .tree-group{margin:0}
+  .tree-group-head{
+    padding:5px 10px 5px 8px;cursor:pointer;display:flex;align-items:center;gap:5px;
+    color:#15497d;font-weight:bold;background:#f4f8fc;border-bottom:1px solid #e1ebf5;
+  }
+  .tree-group-head:hover{background:#e8f1fa}
+  .tree-group-head .caret{
+    width:0;height:0;border-left:5px solid #6b8bac;border-top:4px solid transparent;border-bottom:4px solid transparent;
+    transition:transform .15s;flex-shrink:0;
+  }
+  .tree-group.open .tree-group-head .caret{transform:rotate(90deg)}
+  .tree-group-head .ico-svg{
+    width:16px;height:16px;flex-shrink:0;color:#1f6db5;
+    display:inline-flex;align-items:center;justify-content:center;
+  }
+  .tree-group-head .ico-svg svg{width:16px;height:16px;display:block}
+  .tree-group:hover .ico-svg{color:#15497d}
+  .tree-group .tree-items{display:none}
+  .tree-group.open .tree-items{display:block}
+
+  .tree-item{
+    padding:4px 10px 4px 32px;cursor:pointer;color:#333;display:flex;align-items:center;gap:5px;
+    border-left:3px solid transparent;
+  }
+  .tree-item:hover{background:#e8f1fa}
+  .tree-item.active{background:#d4e6f5;border-left-color:#1f6db5;color:#15497d;font-weight:bold}
+  .tree-item .doc-ico{
+    width:14px;height:14px;display:inline-block;flex-shrink:0;
+    background:linear-gradient(to bottom,#fff,#dfe9f3);border:1px solid #a5b8cc;border-radius:1px;
+    position:relative;
+  }
+  .tree-item .doc-ico::after{
+    content:'';position:absolute;top:0;right:0;width:4px;height:4px;
+    background:#a5b8cc;border-left:1px solid #a5b8cc;border-bottom:1px solid #a5b8cc;
+  }
+
+  /* ==== Main Area ==== */
+  .main{flex:1;display:flex;flex-direction:column;overflow:hidden;background:#e8eef4}
+
+  /* ==== Tab Strip ==== */
+  .tabs{
+    height:32px;background:#dde7f0;border-bottom:1px solid #a5b8cc;
+    display:flex;align-items:flex-end;padding:0 4px;flex-shrink:0;
+    box-shadow:inset 0 -1px 0 #fff;
+  }
+  .tab{
+    height:28px;padding:0 10px 0 12px;background:#cad7e6;border:1px solid #a5b8cc;
+    border-bottom:none;border-radius:3px 3px 0 0;margin-right:2px;
+    display:flex;align-items:center;gap:8px;font-size:12px;color:#15497d;
+    cursor:pointer;position:relative;top:3px;
+  }
+  .tab:hover{background:#d4e0ec}
+  .tab.active{
+    background:#fff;color:#000;height:30px;top:1px;font-weight:bold;
+    border-bottom:1px solid #fff;
+  }
+  .tab .close{
+    color:#6b8bac;font-size:14px;line-height:1;padding:1px 3px;border-radius:2px;
+  }
+  .tab .close:hover{background:#e8f1fa;color:#c00}
+  .tab.home .close{display:none}
+
+  /* ==== Toolbar ==== */
+  .toolbar{
+    background:linear-gradient(to bottom,#f8fbfd,#e8f1fa);
+    border-bottom:1px solid #c5d3e2;padding:5px 8px;
+    display:flex;align-items:center;gap:4px;flex-wrap:wrap;flex-shrink:0;
+    min-height:36px;
+  }
+  .tb-btn{
+    height:24px;padding:0 9px;background:linear-gradient(to bottom,#fdfeff,#e1ebf5);
+    border:1px solid #a5b8cc;border-radius:3px;cursor:pointer;
+    display:inline-flex;align-items:center;gap:5px;font-size:12px;color:#333;
+    font-family:inherit;
+  }
+  .tb-btn:hover{background:linear-gradient(to bottom,#fff,#cfdfee);border-color:#7a99bd}
+  .tb-btn:active{background:linear-gradient(to bottom,#cfdfee,#e1ebf5)}
+  .tb-btn.primary{background:linear-gradient(to bottom,#3c8dc5,#1f6db5);color:#fff;border-color:#15497d}
+  .tb-btn.primary:hover{background:linear-gradient(to bottom,#4d9dd0,#2876a8)}
+  .tb-btn.danger{color:#c00}
+  .tb-btn .ico{width:14px;height:14px;display:inline-block;flex-shrink:0}
+  .tb-sep{width:1px;height:18px;background:#c5d3e2;margin:0 4px}
+  .tb-label{font-size:12px;color:#15497d;padding:0 4px;font-weight:bold}
+  .tb-input{
+    height:22px;padding:0 6px;border:1px solid #a5b8cc;border-radius:2px;
+    font-size:12px;font-family:inherit;background:#fff;
+  }
+  .tb-input:focus{outline:none;border-color:#1f6db5}
+  .tb-select{
+    height:24px;padding:0 4px;border:1px solid #a5b8cc;border-radius:2px;
+    font-size:12px;font-family:inherit;background:#fff;
+  }
+
+  /* Icons (CSS-only) */
+  .ico-add{background:radial-gradient(circle,#5cb85c 30%,#3d8b3d 100%);border-radius:50%;position:relative}
+  .ico-add::before,.ico-add::after{content:'';position:absolute;background:#fff;left:50%;top:50%}
+  .ico-add::before{width:8px;height:2px;transform:translate(-50%,-50%)}
+  .ico-add::after{width:2px;height:8px;transform:translate(-50%,-50%)}
+  .ico-edit{background:linear-gradient(135deg,#f0ad4e 50%,#d68a14 50%);border-radius:1px}
+  .ico-del{background:radial-gradient(circle,#d9534f 30%,#a02622 100%);border-radius:50%;position:relative}
+  .ico-del::before{content:'';position:absolute;width:8px;height:2px;background:#fff;left:50%;top:50%;transform:translate(-50%,-50%)}
+  .ico-refresh{background:#5cb85c;border-radius:50%;position:relative}
+  .ico-refresh::after{content:'↻';position:absolute;left:50%;top:50%;transform:translate(-50%,-55%);color:#fff;font-size:11px;font-weight:bold}
+  .ico-export{background:linear-gradient(to bottom,#5bc0de,#31b0d5);border-radius:1px;position:relative}
+  .ico-export::after{content:'↓';position:absolute;left:50%;top:50%;transform:translate(-50%,-55%);color:#fff;font-size:11px;font-weight:bold}
+  .ico-import{background:linear-gradient(to bottom,#5bc0de,#31b0d5);border-radius:1px;position:relative}
+  .ico-import::after{content:'↑';position:absolute;left:50%;top:50%;transform:translate(-50%,-55%);color:#fff;font-size:11px;font-weight:bold}
+  .ico-search{background:#fff;border:2px solid #6b8bac;border-radius:50%;position:relative;width:10px;height:10px;margin:2px}
+  .ico-search::after{content:'';position:absolute;width:2px;height:5px;background:#6b8bac;bottom:-5px;right:-1px;transform:rotate(-45deg);transform-origin:top}
+  .ico-print{background:linear-gradient(to bottom,#777,#555);border-radius:1px;position:relative}
+  .ico-print::before{content:'';position:absolute;top:-2px;left:2px;right:2px;height:5px;background:#aaa;border:1px solid #555}
+  .ico-save{background:linear-gradient(135deg,#337ab7,#286090);border-radius:1px;position:relative}
+  .ico-save::after{content:'';position:absolute;top:1px;left:1px;right:1px;height:5px;background:#fff;opacity:.6}
+  .ico-check{background:#5cb85c;position:relative;border-radius:2px}
+  .ico-check::after{content:'✓';color:#fff;position:absolute;left:50%;top:50%;transform:translate(-50%,-55%);font-size:11px;font-weight:bold}
+  .ico-x{background:#d9534f;position:relative;border-radius:2px}
+  .ico-x::after{content:'✕';color:#fff;position:absolute;left:50%;top:50%;transform:translate(-50%,-55%);font-size:10px;font-weight:bold}
+  .ico-detail{background:linear-gradient(to bottom,#fff,#dfe9f3);border:1px solid #6b8bac;position:relative;border-radius:1px}
+  .ico-detail::after{content:'»';color:#6b8bac;position:absolute;left:50%;top:50%;transform:translate(-50%,-55%);font-size:11px;font-weight:bold}
+  .ico-submit{background:linear-gradient(135deg,#f0ad4e,#ec971f);border-radius:1px;position:relative}
+  .ico-submit::after{content:'→';color:#fff;position:absolute;left:50%;top:50%;transform:translate(-50%,-55%);font-size:11px;font-weight:bold}
+
+  /* ==== Content Area ==== */
+  .content-wrap{
+    flex:1;overflow:hidden;display:flex;flex-direction:column;
+    background:#fff;margin:0;
+  }
+  .content{flex:1;overflow:auto;background:#fff}
+  .content::-webkit-scrollbar{width:14px;height:14px}
+  .content::-webkit-scrollbar-thumb{background:#c5d3e2;border:3px solid #fff;border-radius:7px}
+  .content::-webkit-scrollbar-track{background:#f4f8fc}
+  .content::-webkit-scrollbar-corner{background:#fff}
+
+  /* ==== Grid ==== */
+  .grid{width:100%;border-collapse:collapse;background:#fff;font-size:12px}
+  .grid thead th{
+    background:linear-gradient(to bottom,#f8fbfd,#e1ebf5);
+    border:1px solid #c5d3e2;border-top:none;
+    padding:6px 8px;text-align:left;font-weight:bold;color:#15497d;
+    white-space:nowrap;position:sticky;top:0;z-index:5;
+    user-select:none;
+  }
+  .grid thead th:hover{background:linear-gradient(to bottom,#f4f8fc,#d4e0ec);cursor:pointer}
+  .grid thead th.num{text-align:right}
+  .grid thead th.center{text-align:center}
+  .grid thead th .sort{color:#a5b8cc;margin-left:4px;font-size:10px}
+  .grid tbody td{
+    border:1px solid #e8eef4;padding:5px 8px;color:#333;
+    white-space:nowrap;
+  }
+  .grid tbody tr:nth-child(even) td{background:#f8fbfd}
+  .grid tbody tr:hover td{background:#fffce0 !important}
+  .grid tbody tr.selected td{background:#d4e6f5 !important}
+  .grid tbody td.num{text-align:right;font-family:Consolas,Monaco,monospace}
+  .grid tbody td.center{text-align:center}
+  .grid tbody td.code{font-family:Consolas,Monaco,monospace;color:#1f6db5}
+  .grid tbody td a.link{color:#1f6db5;cursor:pointer}
+  .grid tbody td a.link:hover{text-decoration:underline}
+  .grid .cb-col{width:24px;text-align:center}
+  .grid .row-action{color:#1f6db5;cursor:pointer;margin:0 3px;font-size:11px}
+  .grid .row-action:hover{text-decoration:underline}
+  .grid .row-action.del{color:#c00}
+
+  /* ==== Status badges (FineUI style: small colored tag) ==== */
+  .tag{
+    display:inline-block;padding:1px 6px;border-radius:2px;font-size:11px;
+    border:1px solid;line-height:1.4;
+  }
+  .tag-blue{background:#e8f1fa;color:#1f6db5;border-color:#a5c6e1}
+  .tag-green{background:#e8f6e8;color:#3d8b3d;border-color:#a3d6a3}
+  .tag-orange{background:#fbf2e1;color:#a06e1f;border-color:#e0c794}
+  .tag-red{background:#fbe8e6;color:#a02622;border-color:#e0a8a3}
+  .tag-purple{background:#efe8f5;color:#6b4a96;border-color:#c4afdc}
+  .tag-gray{background:#f0f0f0;color:#666;border-color:#ccc}
+
+  .type-tag{display:inline-block;width:38px;text-align:center;font-size:10px;font-weight:bold;padding:1px 0;border-radius:2px;border:1px solid}
+  .type-std{background:#e8f1fa;color:#1f6db5;border-color:#a5c6e1}
+  .type-nonstd{background:#fbf2e1;color:#a06e1f;border-color:#e0c794}
+
+  /* ==== Pagination (FineUI style) ==== */
+  .pager{
+    height:32px;background:linear-gradient(to bottom,#f8fbfd,#e8f1fa);
+    border-top:1px solid #c5d3e2;padding:0 8px;
+    display:flex;align-items:center;gap:4px;flex-shrink:0;font-size:12px;
+  }
+  .pager .pg-btn{
+    width:22px;height:22px;border:1px solid #a5b8cc;background:#fff;
+    border-radius:2px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;
+    color:#1f6db5;font-family:inherit;font-size:11px;
+  }
+  .pager .pg-btn:hover{background:#e8f1fa}
+  .pager .pg-btn:disabled{color:#ccc;cursor:not-allowed;background:#f0f0f0}
+  .pager .pg-info{color:#666;margin:0 6px}
+  .pager .pg-input{
+    width:38px;height:22px;text-align:center;border:1px solid #a5b8cc;
+    border-radius:2px;font-size:11px;font-family:inherit;
+  }
+  .pager .pg-sep{color:#a5b8cc;margin:0 4px}
+
+  /* ==== Forms (FineUI style: right-aligned labels in fieldsets) ==== */
+  .fieldset{
+    border:1px solid #c5d3e2;margin:8px;padding:0;background:#fff;
+    border-radius:3px;
+  }
+  .fieldset > legend{
+    margin-left:10px;padding:0 8px;color:#15497d;font-weight:bold;font-size:12px;
+    background:#fff;
+  }
+  .fieldset-inner{padding:12px 8px 8px}
+  .form-row{
+    display:flex;flex-wrap:wrap;margin:0 -4px;
+  }
+  .form-field{
+    flex:0 0 50%;padding:4px;display:flex;align-items:center;box-sizing:border-box;
+  }
+  .form-field.full{flex:0 0 100%}
+  .form-field.third{flex:0 0 33.333%}
+  .form-field > label{
+    width:90px;text-align:right;padding-right:6px;color:#333;flex-shrink:0;
+    font-size:12px;
+  }
+  .form-field > label .req{color:#c00;margin-right:2px}
+  .form-field > .input-wrap{flex:1;display:flex;align-items:center;gap:4px}
+  .form-field input[type=text],
+  .form-field input[type=date],
+  .form-field input[type=number],
+  .form-field input[type=datetime-local],
+  .form-field select,
+  .form-field textarea{
+    flex:1;height:24px;padding:2px 6px;border:1px solid #a5b8cc;border-radius:2px;
+    font-size:12px;font-family:inherit;background:#fff;color:#333;
+  }
+  .form-field textarea{height:auto;min-height:54px;padding:4px 6px;resize:vertical}
+  .form-field input:focus,.form-field select:focus,.form-field textarea:focus{
+    outline:none;border-color:#1f6db5;box-shadow:0 0 0 2px rgba(31,109,181,.12);
+  }
+  .form-field input[disabled]{background:#f0f0f0;color:#999}
+  .form-hint{color:#999;font-size:11px;margin-left:4px}
+
+  /* ==== Page wrapper ==== */
+  .view{display:none;height:100%;flex-direction:column}
+  .view.active{display:flex}
+  .view-body{flex:1;overflow:auto}
+
+  /* ==== Status bar (bottom of view) ==== */
+  .status-bar{
+    height:24px;background:linear-gradient(to bottom,#f8fbfd,#e8f1fa);
+    border-top:1px solid #c5d3e2;padding:0 10px;
+    display:flex;align-items:center;gap:14px;flex-shrink:0;
+    font-size:11px;color:#666;
+  }
+  .status-bar .si{display:flex;align-items:center;gap:4px}
+  .status-bar .dot{width:8px;height:8px;border-radius:50%;background:#5cb85c;border:1px solid #3d8b3d}
+  .status-bar .grow{flex:1}
+
+  /* ==== Stat tiles (FineUI dashboard panels) ==== */
+  .stat-row{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:8px}
+  .stat-card{
+    background:#fff;border:1px solid #c5d3e2;border-radius:3px;
+    padding:10px 12px;display:flex;flex-direction:column;gap:4px;
+  }
+  .stat-card .stat-label{color:#666;font-size:11px}
+  .stat-card .stat-value{
+    font-size:22px;font-weight:bold;color:#1f6db5;font-family:Consolas,Monaco,monospace;
+    line-height:1.2;
+  }
+  .stat-card .stat-value .unit{font-size:12px;color:#999;margin-left:3px;font-family:inherit;font-weight:normal}
+  .stat-card .stat-foot{color:#999;font-size:11px;border-top:1px solid #e8eef4;padding-top:4px;margin-top:2px}
+  .stat-card .stat-foot.warn{color:#a06e1f}
+  .stat-card .stat-foot.ok{color:#3d8b3d}
+  .stat-card .stat-foot.bad{color:#a02622}
+
+  /* ==== Detail Panel (form view) ==== */
+  .detail-panel{
+    background:#fff;border:1px solid #c5d3e2;margin:8px;border-radius:3px;
+  }
+  .detail-panel-head{
+    background:linear-gradient(to bottom,#f8fbfd,#e1ebf5);border-bottom:1px solid #c5d3e2;
+    padding:6px 10px;display:flex;justify-content:space-between;align-items:center;
+    font-weight:bold;color:#15497d;
+  }
+  .detail-panel-body{padding:8px}
+
+  .info-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:0;border:1px solid #d4e0ec;background:#d4e0ec}
+  .info-cell{background:#fff;padding:6px 8px;display:flex;gap:6px;font-size:12px}
+  .info-cell .ic-label{color:#666;width:70px;text-align:right;flex-shrink:0}
+  .info-cell .ic-value{color:#333;font-weight:bold;flex:1}
+  .info-cell .ic-value.mono{font-family:Consolas,Monaco,monospace}
+
+  /* ==== Compare table (multi-supplier quotes) ==== */
+  .compare-tbl{width:100%;border-collapse:collapse;font-size:12px}
+  .compare-tbl th,.compare-tbl td{border:1px solid #c5d3e2;padding:6px 8px;text-align:left;background:#fff}
+  .compare-tbl thead th{background:linear-gradient(to bottom,#f8fbfd,#e1ebf5);color:#15497d;font-weight:bold;text-align:center}
+  .compare-tbl td.lbl{background:#f8fbfd;color:#666;font-weight:bold}
+  .compare-tbl td.price{text-align:right;font-family:Consolas,Monaco,monospace}
+  .compare-tbl td.best{background:#e8f6e8;color:#3d8b3d;font-weight:bold;position:relative}
+  .compare-tbl td.best::before{content:'★';color:#f0ad4e;margin-right:3px}
+  .compare-tbl td.center{text-align:center}
+  .compare-tbl input[type=radio]{margin:0}
+
+  /* ==== Quote entry rows for supplier portal ==== */
+  .quote-tbl input[type=text],.quote-tbl input[type=number]{
+    width:90%;padding:2px 4px;border:1px solid #a5b8cc;font-size:12px;font-family:inherit;
+  }
+  .quote-tbl input:focus{outline:none;border-color:#1f6db5}
+
+  /* ==== Timeline (workflow) ==== */
+  .wf{padding:4px 0}
+  .wf-step{display:flex;align-items:flex-start;gap:8px;padding:5px 4px;font-size:12px}
+  .wf-step .wf-dot{
+    width:18px;height:18px;border-radius:50%;flex-shrink:0;
+    display:flex;align-items:center;justify-content:center;
+    font-size:10px;font-weight:bold;color:#fff;background:#c5d3e2;border:1px solid #a5b8cc;
+  }
+  .wf-step.done .wf-dot{background:#5cb85c;border-color:#3d8b3d}
+  .wf-step.active .wf-dot{background:#f0ad4e;border-color:#d68a14}
+  .wf-step .wf-body{flex:1}
+  .wf-step .wf-title{font-weight:bold;color:#333}
+  .wf-step .wf-meta{color:#999;font-size:11px}
+  .wf-step .wf-line{position:absolute}
+
+  /* ==== Two-column layout for detail pages ==== */
+  .two-col{display:grid;grid-template-columns:1fr 280px;gap:8px;margin:8px;align-items:flex-start}
+  .two-col > .col-main > .detail-panel,
+  .two-col > .col-side > .detail-panel{margin:0 0 8px 0}
+
+  /* ==== Approval cards ==== */
+  .appr-card{
+    border:1px solid #c5d3e2;background:#fff;border-radius:3px;margin:6px 8px;
+    padding:8px 10px;display:grid;grid-template-columns:1fr auto;gap:12px;align-items:center;
+  }
+  .appr-card .ac-title{font-weight:bold;font-size:13px;color:#15497d;margin-bottom:3px}
+  .appr-card .ac-meta{color:#666;font-size:11px;display:flex;gap:12px;flex-wrap:wrap}
+  .appr-card .ac-meta b{color:#333;font-weight:normal}
+  .appr-card .ac-actions{display:flex;gap:4px}
+
+  /* ==== Sub-tabs ==== */
+  .subtabs{
+    display:flex;border-bottom:1px solid #c5d3e2;background:#f4f8fc;
+    padding:0 8px;flex-shrink:0;
+  }
+  .subtab{
+    padding:6px 14px;cursor:pointer;font-size:12px;color:#666;
+    border:1px solid transparent;border-bottom:none;margin-right:2px;margin-top:4px;
+    border-radius:3px 3px 0 0;
+  }
+  .subtab:hover{background:#e8f1fa;color:#333}
+  .subtab.active{
+    background:#fff;color:#15497d;font-weight:bold;border-color:#c5d3e2;
+    margin-bottom:-1px;border-bottom:1px solid #fff;
+  }
+  .subtab .badge{background:#1f6db5;color:#fff;padding:0 4px;border-radius:8px;font-size:10px;margin-left:4px}
+
+  /* ==== Notice bar ==== */
+  .notice{
+    margin:8px;padding:8px 12px;border-radius:3px;font-size:12px;
+    display:flex;align-items:flex-start;gap:8px;
+  }
+  .notice.info{background:#e8f1fa;border:1px solid #a5c6e1;color:#15497d}
+  .notice.warn{background:#fbf2e1;border:1px solid #e0c794;color:#a06e1f}
+  .notice.ok{background:#e8f6e8;border:1px solid #a3d6a3;color:#3d8b3d}
+  .notice.err{background:#fbe8e6;border:1px solid #e0a8a3;color:#a02622}
+  .notice .ni{font-size:14px;font-weight:bold;line-height:1}
+
+  /* ==== Progress bar (small inline) ==== */
+  .prog{display:inline-block;width:80px;height:10px;border:1px solid #a5b8cc;background:#fff;vertical-align:middle;margin-right:4px;overflow:hidden;border-radius:1px}
+  .prog > i{display:block;height:100%;background:linear-gradient(to bottom,#5cb85c,#3d8b3d);border-right:1px solid #3d8b3d}
+  .prog.full > i{background:linear-gradient(to bottom,#5cb85c,#3d8b3d)}
+  .prog.warn > i{background:linear-gradient(to bottom,#f0ad4e,#ec971f)}
+  .prog.bad > i{background:linear-gradient(to bottom,#d9534f,#a02622)}
+
+  /* ==== Supplier portal header ==== */
+  .sp-banner{
+    background:linear-gradient(to bottom,#fef9e7,#fbf2c4);
+    border:1px solid #e0c794;border-radius:3px;margin:8px;padding:8px 12px;
+    display:flex;align-items:center;justify-content:space-between;
+    color:#a06e1f;font-size:12px;
+  }
+  .sp-banner b{font-size:14px;color:#7a5311}
+
+  /* ==== Section title (in form view) ==== */
+  .section-title{
+    background:linear-gradient(to bottom,#f4f8fc,#e1ebf5);
+    border:1px solid #c5d3e2;border-bottom:none;
+    padding:5px 10px;color:#15497d;font-weight:bold;font-size:12px;
+    display:flex;justify-content:space-between;align-items:center;
+    margin:8px 8px 0 8px;
+  }
+  .section-title + .detail-panel,
+  .section-title + .grid-wrap{margin-top:0;border-top:none}
+
+  /* ==== Grid wrap ==== */
+  .grid-wrap{margin:8px;border:1px solid #c5d3e2;background:#fff;border-radius:3px;overflow:hidden}
+
+  /* ==== Misc ==== */
+  .text-mute{color:#999}
+  .text-red{color:#c00}
+  .text-green{color:#3d8b3d}
+  .text-orange{color:#a06e1f}
+  .mono{font-family:Consolas,Monaco,monospace}
+
+  /* Drop zone */
+  .dropzone{
+    border:2px dashed #a5b8cc;background:#f8fbfd;border-radius:3px;
+    padding:24px;text-align:center;color:#666;margin:8px 0;
+  }
+
+  /* Modal mock (not used live, kept compact) */
+  .file-list{padding:0;margin:0;list-style:none}
+  .file-list li{padding:4px 6px;border-bottom:1px dashed #e8eef4;display:flex;justify-content:space-between;font-size:12px}
+  .file-list li:last-child{border-bottom:none}
+  .file-list .fi-icon{color:#1f6db5;margin-right:4px}
+
+  /* Selection col fixes */
+  .grid input[type=checkbox]{margin:0}
+
+  /* Inline editable cell hint */
+  .grid td.editable{background:#fffce0}
+  .grid td.editable input{width:100%;padding:2px 4px;border:1px solid #a5b8cc;font-size:12px;font-family:inherit}
+
+  /* ==== Modal Dialog (FineUI style) ==== */
+  .modal-overlay{
+    position:fixed;inset:0;background:rgba(15,40,70,.45);
+    display:none;align-items:flex-start;justify-content:center;
+    z-index:1000;padding:40px 20px 20px;overflow-y:auto;
+    -webkit-backdrop-filter:blur(1px);backdrop-filter:blur(1px);
+  }
+  .modal-overlay.show{display:flex;animation:overlayIn .15s ease-out}
+  @keyframes overlayIn{from{opacity:0}to{opacity:1}}
+  .modal-dialog{
+    background:#fff;border-radius:4px;width:960px;max-width:100%;
+    max-height:calc(100vh - 60px);display:flex;flex-direction:column;
+    box-shadow:0 12px 40px rgba(0,0,0,.35),0 2px 8px rgba(0,0,0,.2);
+    border:1px solid #15497d;
+    animation:modalIn .18s ease-out;
+  }
+  @keyframes modalIn{
+    from{transform:translateY(-12px) scale(.985);opacity:0}
+    to{transform:translateY(0) scale(1);opacity:1}
+  }
+  .modal-head{
+    height:40px;
+    background:linear-gradient(to bottom,#2876a8 0%,#1f6db5 50%,#1962a8 100%);
+    color:#fff;padding:0 8px 0 14px;
+    display:flex;align-items:center;justify-content:space-between;
+    border-radius:3px 3px 0 0;flex-shrink:0;
+    box-shadow:0 1px 0 rgba(255,255,255,.2) inset;
+    border-bottom:1px solid #15497d;
+  }
+  .modal-head .m-title{
+    font-size:13px;font-weight:bold;letter-spacing:.5px;
+    text-shadow:0 1px 1px rgba(0,0,0,.25);
+    display:flex;align-items:center;gap:8px;
+  }
+  .modal-head .m-title .type-tag{font-size:10px}
+  .modal-head .m-close{
+    width:26px;height:26px;display:flex;
+    align-items:center;justify-content:center;
+    cursor:pointer;color:#fff;font-size:18px;line-height:1;
+    border-radius:2px;border:1px solid transparent;
+    background:transparent;font-family:inherit;
+  }
+  .modal-head .m-close:hover{
+    background:rgba(255,255,255,.15);border-color:rgba(255,255,255,.25);
+  }
+  .modal-body{
+    flex:1;overflow:auto;background:#f4f8fc;
+    padding:0;
+  }
+  .modal-body::-webkit-scrollbar{width:12px;height:12px}
+  .modal-body::-webkit-scrollbar-thumb{background:#c5d3e2;border:3px solid #f4f8fc;border-radius:6px}
+  .modal-body::-webkit-scrollbar-track{background:#f4f8fc}
+  /* Tighten margins inside modal */
+  .modal-body > .fieldset,
+  .modal-body > .grid-wrap,
+  .modal-body > .section-title,
+  .modal-body > .notice{margin-left:10px;margin-right:10px}
+  .modal-body > .fieldset:first-child{margin-top:10px}
+
+  .modal-foot{
+    padding:8px 12px;background:linear-gradient(to bottom,#f8fbfd,#e8f1fa);
+    border-top:1px solid #c5d3e2;flex-shrink:0;
+    display:flex;justify-content:flex-end;align-items:center;gap:6px;
+    border-radius:0 0 3px 3px;
+  }
+  .modal-foot .foot-info{
+    flex:1;font-size:11px;color:#666;
+    display:flex;align-items:center;gap:6px;
+  }
+  .modal-foot .foot-info .dot{
+    width:8px;height:8px;border-radius:50%;background:#f0ad4e;border:1px solid #d68a14;
+  }
+  body.modal-open{overflow:hidden}
+
+  /* New Inquiry "type chooser" mini-dialog */
+  .modal-dialog.chooser{width:480px}
+  .chooser-body{padding:18px 16px 8px}
+  .chooser-body .ch-hint{font-size:12px;color:#666;margin-bottom:12px}
+  .chooser-options{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .chooser-card{
+    border:1px solid #c5d3e2;border-radius:3px;padding:12px 14px;
+    background:linear-gradient(to bottom,#fff,#f8fbfd);
+    cursor:pointer;display:flex;flex-direction:column;gap:6px;
+    transition:all .12s;
+  }
+  .chooser-card:hover{
+    border-color:#1f6db5;background:linear-gradient(to bottom,#fff,#e8f1fa);
+    box-shadow:0 2px 6px rgba(31,109,181,.18);
+  }
+  .chooser-card .ch-title{
+    display:flex;align-items:center;gap:6px;color:#15497d;font-weight:bold;font-size:13px;
+  }
+  .chooser-card .ch-desc{color:#666;font-size:11px;line-height:1.5}
+
+
+  @media (max-width:1100px){
+    .stat-row{grid-template-columns:repeat(2,1fr)}
+    .form-field{flex:0 0 100%}
+    .info-grid{grid-template-columns:repeat(2,1fr)}
+    .two-col{grid-template-columns:1fr}
+  }
+
+  /* ============================================================
+     ===== 简化现代化主题 · Override Layer =====
+     设计原则: 少边框、少渐变、多留白、字大、动作明显
+     ============================================================ */
+
+  /* —— Base —— */
+  body{
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei","Hiragino Sans GB",sans-serif;
+    font-size:13px;color:#1f2937;background:#f8fafc;
+  }
+  a{color:#2563eb}
+
+  /* —— Header (flat, single brand color) —— */
+  .header{
+    height:56px;background:#1f6db5;border-bottom:none;
+    box-shadow:none;padding:0 20px;
+  }
+  .header .logo-icon{
+    width:32px;height:32px;background:rgba(255,255,255,.18);
+    border:none;border-radius:6px;font-size:15px;
+  }
+  .header .logo-text{font-size:15px;font-weight:600;letter-spacing:0}
+  .header .logo-text small{font-size:11px;opacity:.7}
+  .header .top-nav a{
+    color:rgba(255,255,255,.85);padding:7px 14px;border-radius:6px;font-size:13px;
+    border:none;
+  }
+  .header .top-nav a:hover{background:rgba(255,255,255,.15);color:#fff}
+  .header .user-info{
+    border-left:1px solid rgba(255,255,255,.2);padding-left:16px;font-size:13px;
+  }
+  .header .user-info .user-avatar{
+    width:30px;height:30px;background:rgba(255,255,255,.18);border:none;font-size:12px;
+  }
+  .header .user-info .sep{margin:0 4px}
+
+  /* —— Sidebar —— */
+  .sidebar{
+    width:220px;background:#fff;border-right:1px solid #e5e7eb;
+  }
+  .sidebar-head{
+    height:44px;background:#fff;border-bottom:1px solid #e5e7eb;
+    color:#9ca3af;font-weight:500;font-size:11px;
+    text-transform:uppercase;letter-spacing:1px;padding:0 16px;
+  }
+  .sidebar-head .actions span{color:#9ca3af;font-size:13px}
+  .sidebar-head .actions span:hover{color:#1f6db5}
+  .tree{padding:8px 6px}
+
+  .tree-group-head{
+    background:transparent;border-bottom:none;border-radius:6px;
+    padding:9px 10px;color:#374151;font-weight:600;font-size:13px;
+    gap:8px;
+  }
+  .tree-group-head:hover{background:#f3f4f6}
+  .tree-group-head .caret{
+    border-left-color:#9ca3af;border-left-width:4px;
+    border-top-width:3px;border-bottom-width:3px;
+  }
+  .tree-group-head .ico-svg{color:#1f6db5}
+  .tree-group:hover .ico-svg{color:#1f6db5}
+
+  .tree-item{
+    padding:8px 12px 8px 38px;color:#4b5563;font-size:13px;
+    border-left:3px solid transparent;border-radius:0 6px 6px 0;
+    margin-right:4px;
+  }
+  .tree-item:hover{background:#f3f4f6;color:#1f6db5}
+  .tree-item.active{
+    background:#eff6ff;border-left-color:#1f6db5;color:#1f6db5;font-weight:600;
+  }
+  .tree-item .doc-ico{
+    width:5px;height:5px;background:#d1d5db;border:none;border-radius:50%;
+  }
+  .tree-item .doc-ico::after{display:none}
+  .tree-item:hover .doc-ico,.tree-item.active .doc-ico{background:#1f6db5}
+
+  /* —— Hide visual clutter: tab strip + status bar —— */
+  .tabs{display:none}
+  .status-bar{display:none}
+
+  /* —— Main / Content —— */
+  .main{background:#f8fafc}
+  .content-wrap{background:#f8fafc;margin:0}
+  .content{background:#f8fafc}
+
+  /* —— Toolbar (cleaner, fewer borders) —— */
+  .toolbar{
+    background:#fff;border-bottom:1px solid #e5e7eb;
+    padding:12px 20px;min-height:60px;gap:8px;
+  }
+  .tb-btn{
+    height:34px;padding:0 14px;background:#fff;
+    border:1px solid #d1d5db;border-radius:6px;color:#374151;
+    font-weight:500;font-size:13px;gap:6px;transition:all .12s;
+    box-shadow:none;
+  }
+  .tb-btn:hover{background:#f9fafb;border-color:#9ca3af}
+  .tb-btn:active{background:#f3f4f6;border-color:#6b7280}
+  .tb-btn.primary{
+    background:#1f6db5;border-color:#1f6db5;color:#fff;
+  }
+  .tb-btn.primary:hover{background:#1862a8;border-color:#1862a8}
+  .tb-btn.danger{color:#dc2626;border-color:#fca5a5}
+  .tb-btn.danger:hover{background:#fef2f2;border-color:#f87171}
+  .tb-sep{background:#e5e7eb;height:24px;margin:0 6px}
+  .tb-label{color:#6b7280;font-weight:500}
+  .tb-input,.tb-select{
+    height:34px;padding:0 10px;border:1px solid #d1d5db;border-radius:6px;
+    font-size:13px;background:#fff;
+  }
+  .tb-input:focus,.tb-select:focus{
+    outline:none;border-color:#1f6db5;
+    box-shadow:0 0 0 3px rgba(31,109,181,.12);
+  }
+
+  /* —— Toolbar icons: flatter, single-tone —— */
+  .ico-add{background:#1f6db5}
+  .ico-edit{background:#1f6db5;border-radius:2px}
+  .ico-del{background:#dc2626}
+  .ico-refresh{background:#1f6db5}
+  .ico-export,.ico-import{background:#1f6db5;border-radius:2px}
+  .ico-print{background:#6b7280}
+  .ico-save{background:#1f6db5;border-radius:2px}
+  .ico-submit{background:#f59e0b;border-radius:2px}
+  .ico-detail{background:#fff;border-color:#9ca3af}
+  .ico-detail::after{color:#6b7280}
+  .ico-check{background:#10b981;border-radius:3px}
+  .ico-x{background:#dc2626;border-radius:3px}
+  .ico-search{border-color:#6b7280}
+  .ico-search::after{background:#6b7280}
+
+  /* —— Stat cards (friendlier) —— */
+  .stat-row{margin:20px 20px 16px;gap:14px}
+  .stat-card{
+    border:1px solid #e5e7eb;border-radius:10px;
+    padding:16px 18px;background:#fff;box-shadow:none;gap:6px;
+    transition:box-shadow .15s;
+  }
+  .stat-card:hover{box-shadow:0 4px 12px rgba(0,0,0,.05)}
+  .stat-card .stat-label{color:#6b7280;font-size:12px;font-weight:500}
+  .stat-card .stat-value{
+    color:#111827;font-size:26px;font-weight:700;
+    font-family:inherit;line-height:1.1;letter-spacing:-.5px;
+  }
+  .stat-card .stat-value .unit{
+    font-size:13px;color:#9ca3af;font-weight:500;margin-left:4px;
+  }
+  .stat-card .stat-foot{
+    border-top:1px solid #f3f4f6;font-size:12px;padding-top:8px;margin-top:4px;
+  }
+  .stat-card .stat-foot.ok{color:#059669}
+  .stat-card .stat-foot.warn{color:#d97706}
+  .stat-card .stat-foot.bad{color:#dc2626}
+
+  /* —— Grid (clean, borderless cells, subtle row dividers) —— */
+  .grid-wrap{
+    margin:16px 20px;border:1px solid #e5e7eb;border-radius:10px;
+    background:#fff;overflow:hidden;box-shadow:none;
+  }
+  .grid{font-size:13px}
+  .grid thead th{
+    background:#f9fafb;border:none;border-bottom:1px solid #e5e7eb;
+    padding:11px 14px;color:#6b7280;font-weight:600;font-size:11px;
+    text-transform:uppercase;letter-spacing:.5px;
+  }
+  .grid thead th:hover{background:#f3f4f6}
+  .grid thead th .sort{color:#9ca3af}
+  .grid tbody td{
+    border:none;border-bottom:1px solid #f3f4f6;
+    padding:12px 14px;color:#374151;
+  }
+  .grid tbody tr:last-child td{border-bottom:none}
+  .grid tbody tr:nth-child(even) td{background:#fff}
+  .grid tbody tr:hover td{background:#f9fafb !important}
+  .grid tbody tr.selected td{background:#eff6ff !important}
+  .grid tbody td.code{color:#2563eb;font-size:12px}
+  .grid .row-action{color:#2563eb;font-weight:500}
+  .grid .row-action.del{color:#dc2626}
+  .grid td.editable{background:#fffbeb}
+
+  /* —— Tags (rounded pill) —— */
+  .tag{
+    border-radius:12px;padding:2px 9px;font-size:11px;font-weight:500;
+    border-width:1px;line-height:1.5;
+  }
+  .tag-blue{background:#eff6ff;color:#1e40af;border-color:#bfdbfe}
+  .tag-green{background:#f0fdf4;color:#166534;border-color:#bbf7d0}
+  .tag-orange{background:#fffbeb;color:#92400e;border-color:#fde68a}
+  .tag-red{background:#fef2f2;color:#991b1b;border-color:#fecaca}
+  .tag-purple{background:#faf5ff;color:#6b21a8;border-color:#e9d5ff}
+  .tag-gray{background:#f3f4f6;color:#4b5563;border-color:#e5e7eb}
+
+  .type-tag{
+    border-radius:4px;padding:2px 6px;font-size:10px;font-weight:700;
+    letter-spacing:.5px;
+  }
+  .type-std{background:#eff6ff;color:#1e40af;border-color:#bfdbfe}
+  .type-nonstd{background:#fffbeb;color:#92400e;border-color:#fde68a}
+
+  /* —— Pager —— */
+  .pager{
+    background:#fff;border-top:1px solid #e5e7eb;
+    padding:10px 20px;height:auto;min-height:52px;
+  }
+  .pager .pg-btn{
+    width:32px;height:32px;border-radius:6px;border-color:#d1d5db;color:#374151;
+  }
+  .pager .pg-btn:hover{background:#f3f4f6}
+  .pager .pg-input{height:32px;width:48px;border-radius:6px;border-color:#d1d5db}
+  .pager .tb-select{height:32px}
+
+  /* —— Forms —— */
+  .fieldset{
+    border:1px solid #e5e7eb;border-radius:10px;
+    margin:16px 20px;background:#fff;
+  }
+  .fieldset > legend{
+    color:#111827;font-weight:600;font-size:13px;
+    background:#fff;padding:0 10px;
+  }
+  .fieldset-inner{padding:16px 14px 14px}
+  .form-field{padding:6px}
+  .form-field > label{
+    width:96px;color:#4b5563;font-weight:500;font-size:13px;padding-right:8px;
+  }
+  .form-field > label .req{color:#dc2626;font-weight:bold;margin-right:3px}
+  .form-field input[type=text],
+  .form-field input[type=date],
+  .form-field input[type=number],
+  .form-field input[type=datetime-local],
+  .form-field select,
+  .form-field textarea{
+    height:34px;padding:4px 10px;border:1px solid #d1d5db;border-radius:6px;
+    font-size:13px;background:#fff;
+  }
+  .form-field textarea{min-height:64px;padding:8px 10px}
+  .form-field input:focus,
+  .form-field select:focus,
+  .form-field textarea:focus{
+    outline:none;border-color:#1f6db5;
+    box-shadow:0 0 0 3px rgba(31,109,181,.12);
+  }
+  .form-field input[disabled]{background:#f9fafb;color:#9ca3af}
+  .form-hint{color:#9ca3af}
+
+  /* —— Section title —— */
+  .section-title{
+    background:#fff;border:1px solid #e5e7eb;border-bottom:none;
+    border-radius:10px 10px 0 0;padding:12px 16px;
+    margin:16px 20px 0;color:#111827;font-weight:600;font-size:13px;
+  }
+  .section-title + .grid-wrap,
+  .section-title + .detail-panel{
+    margin-top:0;border-top:none;border-radius:0 0 10px 10px;
+  }
+
+  /* —— Detail panel —— */
+  .detail-panel{
+    border:1px solid #e5e7eb;border-radius:10px;
+    margin:16px 20px;background:#fff;
+  }
+  .detail-panel-head{
+    background:#fff;border-bottom:1px solid #e5e7eb;
+    padding:14px 16px;color:#111827;font-weight:600;font-size:13px;
+  }
+  .detail-panel-body{padding:14px}
+
+  /* —— Info grid (key-value pairs) —— */
+  .info-grid{
+    border:none;background:#fff;gap:6px;padding:6px;
+  }
+  .info-cell{
+    background:#f9fafb;padding:10px 12px;border-radius:6px;font-size:12px;
+  }
+  .info-cell .ic-label{color:#6b7280;width:auto;text-align:left;font-weight:500}
+  .info-cell .ic-value{color:#111827}
+
+  /* —— Notice (softer, rounded) —— */
+  .notice{
+    border-radius:8px;padding:12px 14px;margin:16px 20px;
+    font-size:13px;gap:10px;border-width:1px;
+  }
+  .notice.info{background:#eff6ff;border-color:#bfdbfe;color:#1e3a8a}
+  .notice.warn{background:#fffbeb;border-color:#fde68a;color:#78350f}
+  .notice.ok{background:#f0fdf4;border-color:#bbf7d0;color:#14532d}
+  .notice.err{background:#fef2f2;border-color:#fecaca;color:#7f1d1d}
+  .notice .ni{font-size:15px}
+
+  /* —— Subtabs (modern underline style) —— */
+  .subtabs{
+    background:#fff;border-bottom:1px solid #e5e7eb;
+    padding:0 20px;
+  }
+  .subtab{
+    padding:13px 4px;margin:0 16px 0 0;color:#6b7280;font-size:13px;font-weight:500;
+    border:none;border-bottom:2px solid transparent;border-radius:0;
+  }
+  .subtab:hover{background:transparent;color:#1f6db5}
+  .subtab.active{
+    background:transparent;border-bottom:2px solid #1f6db5;color:#1f6db5;
+    margin-bottom:-1px;font-weight:600;
+  }
+  .subtab .badge{
+    background:#eff6ff;color:#1e40af;border-radius:10px;
+    padding:1px 7px;font-size:11px;font-weight:600;
+  }
+
+  /* —— Approval cards —— */
+  .appr-card{
+    border:1px solid #e5e7eb;border-radius:10px;
+    margin:10px 20px;padding:14px 16px;background:#fff;
+    transition:all .15s;
+  }
+  .appr-card:hover{
+    border-color:#d1d5db;box-shadow:0 4px 12px rgba(0,0,0,.05);
+  }
+  .appr-card .ac-title{color:#111827;font-size:14px;margin-bottom:6px}
+  .appr-card .ac-meta{color:#6b7280;font-size:12px;gap:14px}
+  .appr-card .ac-meta b{color:#111827}
+
+  /* —— Modal dialog refresh —— */
+  .modal-overlay{background:rgba(15,23,42,.55);padding:48px 20px 20px}
+  .modal-dialog{
+    border-radius:10px;border:none;
+    box-shadow:0 24px 48px rgba(0,0,0,.25),0 0 0 1px rgba(0,0,0,.05);
+  }
+  .modal-head{
+    height:52px;background:#fff;color:#111827;
+    border-bottom:1px solid #e5e7eb;border-radius:10px 10px 0 0;
+    padding:0 14px 0 18px;box-shadow:none;
+  }
+  .modal-head .m-title{
+    color:#111827;font-size:14px;font-weight:600;
+    text-shadow:none;letter-spacing:0;
+  }
+  .modal-head .m-title svg{color:#1f6db5}
+  .modal-head .m-close{
+    color:#6b7280;width:32px;height:32px;border-radius:6px;font-size:22px;
+  }
+  .modal-head .m-close:hover{background:#f3f4f6;color:#111827;border-color:transparent}
+  .modal-body{background:#f8fafc;padding:6px 0}
+  .modal-body > .fieldset,
+  .modal-body > .grid-wrap,
+  .modal-body > .section-title,
+  .modal-body > .notice{margin-left:16px;margin-right:16px}
+  .modal-foot{
+    background:#fff;border-top:1px solid #e5e7eb;
+    padding:12px 16px;border-radius:0 0 10px 10px;
+  }
+
+  /* —— Chooser cards (type picker) —— */
+  .chooser-card{
+    border:1px solid #e5e7eb;border-radius:8px;
+    padding:16px;background:#fff;gap:8px;
+  }
+  .chooser-card:hover{
+    border-color:#1f6db5;background:#fff;
+    box-shadow:0 4px 12px rgba(31,109,181,.12);
+  }
+  .chooser-card .ch-title{color:#111827;font-size:14px;font-weight:600}
+  .chooser-card .ch-desc{color:#6b7280;font-size:12px}
+
+  /* —— Compare table —— */
+  .compare-tbl th,.compare-tbl td{
+    border-color:#e5e7eb;padding:10px 12px;
+  }
+  .compare-tbl thead th{
+    background:#f9fafb;color:#6b7280;font-weight:600;
+    font-size:12px;text-transform:none;letter-spacing:0;
+  }
+  .compare-tbl td.lbl{
+    background:#fafbfc;color:#6b7280;font-weight:500;
+  }
+  .compare-tbl td.best{
+    background:#f0fdf4;color:#166534;
+  }
+
+  /* —— Workflow timeline —— */
+  .wf{padding:6px 0}
+  .wf-step{padding:8px 4px}
+  .wf-step .wf-dot{
+    width:24px;height:24px;font-size:11px;
+    background:#e5e7eb;border:none;color:#6b7280;
+  }
+  .wf-step.done .wf-dot{background:#10b981;color:#fff}
+  .wf-step.active .wf-dot{background:#f59e0b;color:#fff}
+  .wf-step .wf-title{color:#111827;font-size:13px}
+  .wf-step .wf-meta{color:#9ca3af}
+
+  /* —— Supplier portal banner —— */
+  .sp-banner{
+    background:#fffbeb;border:1px solid #fde68a;border-radius:10px;
+    color:#78350f;padding:12px 16px;
+  }
+  .sp-banner b{color:#451a03}
+
+  /* —— Focus rings —— */
+  *:focus-visible{outline:2px solid #1f6db5;outline-offset:2px}
+
+  /* —— Two-col layout —— */
+  .two-col{margin:16px 20px;gap:16px}
+  .two-col > .col-side > .detail-panel,
+  .two-col > .col-main > .detail-panel{margin:0 0 16px}
+  .two-col > .col-side > .section-title,
+  .two-col > .col-main > .section-title{margin:0}
+
+  /* —— File list (cleaner) —— */
+  .file-list li{padding:8px 4px;font-size:12px}
+  .file-list .fi-icon{margin-right:6px}
+
+  /* —— Progress bar —— */
+  .prog{border-radius:5px;height:8px;border-color:#e5e7eb}
+  .prog > i{background:#10b981;border:none}
+
+  /* —— Dropzone —— */
+  .dropzone{
+    border-color:#d1d5db;background:#f9fafb;border-radius:10px;
+    color:#6b7280;padding:32px;
+  }
+
+  /* —— Search input with leading icon —— */
+  .search-wrap{position:relative;display:inline-flex;align-items:center}
+  .search-wrap .search-ico{
+    position:absolute;left:10px;top:50%;transform:translateY(-50%);
+    color:#9ca3af;pointer-events:none;line-height:0;
+  }
+  .search-wrap .search-input{
+    padding-left:32px;width:240px;
+  }
+  .search-wrap .search-input:focus + .search-ico,
+  .search-wrap .search-input:focus ~ .search-ico{color:#1f6db5}
+
+  /* —— Header icon buttons (bell, menu) —— */
+  .header-icon-btn{
+    position:relative;width:36px;height:36px;
+    display:inline-flex;align-items:center;justify-content:center;
+    border-radius:8px;color:rgba(255,255,255,.9);
+    cursor:pointer;transition:background .12s;
+  }
+  .header-icon-btn:hover{
+    background:rgba(255,255,255,.15);color:#fff;text-decoration:none;
+  }
+  .header-icon-btn:active{background:rgba(255,255,255,.22)}
+  .header-icon-btn .badge-dot{
+    position:absolute;top:4px;right:4px;
+    min-width:16px;height:16px;padding:0 4px;
+    background:#dc2626;color:#fff;border-radius:8px;
+    font-size:10px;font-weight:600;
+    display:flex;align-items:center;justify-content:center;
+    border:2px solid #1f6db5;
+  }
+  .user-info{gap:6px}
+  .user-meta{display:flex;flex-direction:column;line-height:1.25;font-size:12px}
+  .user-meta b{font-size:13px;font-weight:600}
+  .user-meta .user-dept{opacity:.7;font-size:11px}
+  .user-menu-btn{margin-left:2px}
+
+  /* —— View fade-in transition —— */
+  .view.active{
+    animation:viewFade .22s ease-out;
+  }
+  @keyframes viewFade{
+    from{opacity:0;transform:translateY(4px)}
+    to{opacity:1;transform:translateY(0)}
+  }
+
+  /* —— Button press feedback —— */
+  .tb-btn:not(:disabled):active{transform:translateY(1px)}
+  .tb-btn:disabled{
+    opacity:.5;cursor:not-allowed;
+  }
+  .tb-btn:disabled:hover{
+    background:#fff;border-color:#d1d5db;
+  }
+  .pg-btn:not(:disabled):active{transform:translateY(1px)}
+
+  /* —— Clickable stat cards —— */
+  .stat-card[data-jump]{
+    cursor:pointer;position:relative;
+  }
+  .stat-card[data-jump]::after{
+    content:'→';position:absolute;top:16px;right:18px;
+    color:#9ca3af;font-size:14px;opacity:0;
+    transition:opacity .12s,transform .12s;
+  }
+  .stat-card[data-jump]:hover{
+    border-color:#1f6db5;transform:translateY(-2px);
+    box-shadow:0 8px 20px rgba(31,109,181,.12);
+  }
+  .stat-card[data-jump]:hover::after{
+    opacity:1;transform:translateX(2px);color:#1f6db5;
+  }
+  .stat-card[data-jump]:active{transform:translateY(0)}
+
+  /* —— Grid row: clickable —— */
+  #rfq-tbody tr{cursor:pointer;transition:background .12s}
+  #rfq-tbody tr td{transition:background .12s}
+  @keyframes rowFlash{
+    0%{background:#dbeafe}
+    100%{background:transparent}
+  }
+  #rfq-tbody tr.flash td{animation:rowFlash .5s ease-out}
+
+  /* —— Row-action link buttons —— */
+  .row-action{
+    display:inline-block;padding:3px 8px;border-radius:4px;
+    font-size:12px;font-weight:500;
+    transition:background .1s;
+  }
+  .row-action:hover{background:#eff6ff;text-decoration:none}
+  .row-action.del:hover{background:#fef2f2}
+
+  /* —— Approval card animations —— */
+  .appr-card{transition:all .22s}
+  .appr-card.removing{
+    opacity:0;transform:scale(.97) translateX(30px);
+    margin-top:-40px;margin-bottom:0;padding-top:0;padding-bottom:0;
+    max-height:0;overflow:hidden;pointer-events:none;
+    border-color:transparent;
+  }
+
+  /* —— Toast system —— */
+  .toast-container{
+    position:fixed;top:72px;right:20px;z-index:2000;
+    display:flex;flex-direction:column;gap:8px;
+    pointer-events:none;
+  }
+  .toast{
+    min-width:260px;max-width:400px;
+    padding:12px 14px;padding-right:16px;
+    background:#fff;border-radius:8px;
+    box-shadow:0 6px 20px rgba(0,0,0,.14),0 0 0 1px rgba(0,0,0,.04);
+    display:flex;align-items:center;gap:10px;
+    animation:toastIn .25s cubic-bezier(.2,.85,.4,1.2);
+    pointer-events:auto;font-size:13px;color:#1f2937;
+    line-height:1.4;
+  }
+  .toast.leaving{animation:toastOut .25s ease-in forwards}
+  @keyframes toastIn{
+    from{opacity:0;transform:translateX(30px) scale(.95)}
+    to{opacity:1;transform:translateX(0) scale(1)}
+  }
+  @keyframes toastOut{
+    to{opacity:0;transform:translateX(30px)}
+  }
+  .toast .t-icon{
+    width:22px;height:22px;border-radius:50%;flex-shrink:0;
+    display:flex;align-items:center;justify-content:center;
+    color:#fff;font-weight:bold;font-size:13px;line-height:1;
+  }
+  .toast.ok .t-icon{background:#10b981}
+  .toast.info .t-icon{background:#1f6db5}
+  .toast.warn .t-icon{background:#f59e0b}
+  .toast.err .t-icon{background:#dc2626}
+
+  /* —— Context bar (breadcrumb + current subject) —— */
+  .context-bar{
+    background:#fff;border:1px solid #e5e7eb;border-radius:10px;
+    margin:16px 20px;padding:12px 16px;
+  }
+  .ctx-crumb{
+    display:flex;align-items:center;gap:6px;font-size:12px;color:#9ca3af;
+    margin-bottom:8px;
+  }
+  .crumb-link{color:#1f6db5;cursor:pointer;font-weight:500}
+  .crumb-link:hover{text-decoration:underline}
+  .crumb-sep{color:#d1d5db;font-size:14px}
+  .crumb-cur{color:#374151;font-weight:500}
+  .ctx-target{
+    display:flex;align-items:center;gap:8px;font-size:13px;color:#111827;flex-wrap:wrap;
+  }
+  .ctx-target .ctx-label{color:#6b7280;font-weight:500;font-size:12px}
+  .ctx-target .ctx-code{color:#1f6db5;font-size:14px}
+
+  /* —— Clickable rows (in supplier-home) —— */
+  .clickable-row{cursor:pointer;transition:background .12s}
+  .clickable-row td{transition:background .12s}
+  .clickable-row:hover td{background:#eff6ff !important}
+  .clickable-row:hover .row-action{background:#dbeafe}
+  @keyframes rowFlashBlue{
+    0%{background:#bfdbfe}
+    100%{background:transparent}
+  }
+  .clickable-row.flash td{animation:rowFlashBlue .5s ease-out}
+
+  /* —— Section title with light subtitle —— */
+  .section-title .text-mute{display:flex;align-items:center;gap:4px}
+
+  /* —— Scrollbar refinement (Webkit) —— */
+  .content::-webkit-scrollbar-thumb,
+  .tree::-webkit-scrollbar-thumb,
+  .modal-body::-webkit-scrollbar-thumb{
+    background:#d1d5db;border-color:transparent;border-radius:10px;
+  }
+
+</style>
+</head>
+<body>
+<div class="app">
+
+  <!-- ============ HEADER ============ -->
+  <div class="header">
+    <div class="logo">
+      <div class="logo-icon">采</div>
+      <div class="logo-text">采购管理系统<small>Procurement Management</small></div>
+    </div>
+    <div class="grow"></div>
+    <div class="top-nav">
+      <a class="header-icon-btn" title="消息中心" data-toast="您有 6 条未读消息">
+        <svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15 7A5 5 0 005 7c0 5-2 6-2 6h14s-2-1-2-6"/><path d="M8.5 16a1.7 1.7 0 003 0"/></svg>
+        <span class="badge-dot">6</span>
+      </a>
+    </div>
+    <div class="user-info">
+      <div class="user-avatar">山田</div>
+      <div class="user-meta">
+        <b>山田 健一</b>
+        <span class="user-dept">调达2課</span>
+      </div>
+      <a class="header-icon-btn user-menu-btn" title="更多" data-toast="账号设置菜单">
+        <svg viewBox="0 0 20 20" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 8l5 5 5-5"/></svg>
+      </a>
+    </div>
+  </div>
+
+  <!-- ============ BODY ============ -->
+  <div class="body">
+
+    <!-- Sidebar tree menu -->
+    <aside class="sidebar">
+      <div class="sidebar-head">
+        <span>菜单导航</span>
+        <span class="actions">
+          <span title="展开全部">⊞</span>
+          <span title="折叠全部">⊟</span>
+        </span>
+      </div>
+      <nav class="tree" id="tree">
+
+        <div class="tree-group open" data-grp="询价管理">
+          <div class="tree-group-head">
+            <span class="caret"></span>
+            <span class="ico-svg" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 2h6l3.5 3.5V14H3z"/><path d="M9 2v3.5h3.5"/><circle cx="7.5" cy="9.5" r="1.8"/><path d="M8.8 10.8l1.7 1.7"/></svg></span>
+            询价管理
+          </div>
+          <div class="tree-items">
+            <div class="tree-item active" data-view="rfq-list"><span class="doc-ico"></span>询价一览</div>
+          </div>
+        </div>
+
+        <div class="tree-group" data-grp="订单管理">
+          <div class="tree-group-head">
+            <span class="caret"></span>
+            <span class="ico-svg" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M1.5 2.5h2L5 11h8.2l1.3-5.5H4.4"/><circle cx="6" cy="13" r="1.1" fill="currentColor" stroke="none"/><circle cx="12" cy="13" r="1.1" fill="currentColor" stroke="none"/></svg></span>
+            订单管理
+          </div>
+          <div class="tree-items">
+            <div class="tree-item" data-view="purreq-list"><span class="doc-ico"></span>购入申请一览</div>
+            <div class="tree-item" data-view="order-list"><span class="doc-ico"></span>订单一览</div>
+          </div>
+        </div>
+
+        <div class="tree-group" data-grp="供应商门户">
+          <div class="tree-group-head">
+            <span class="caret"></span>
+            <span class="ico-svg" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M2 6.5V13h12V6.5"/><path d="M1 3.2L2 6.5h12L15 3.2z"/><path d="M4 6.5a1.5 1.8 0 003 0 1.5 1.8 0 003 0 1.5 1.8 0 003 0"/><path d="M6.5 13V9.5h3V13"/></svg></span>
+            供应商门户
+          </div>
+          <div class="tree-items">
+            <div class="tree-item" data-view="supplier-home"><span class="doc-ico"></span>供应商首页</div>
+            <div class="tree-item" data-view="delivery-note"><span class="doc-ico"></span>纳品书</div>
+            <div class="tree-item" data-view="invoice-list"><span class="doc-ico"></span>开票通知一览</div>
+          </div>
+        </div>
+
+        <div class="tree-group" data-grp="送货入库">
+          <div class="tree-group-head">
+            <span class="caret"></span>
+            <span class="ico-svg" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="1" y="4" width="8.5" height="7"/><path d="M9.5 6.5h3L14.5 9v2H9.5"/><circle cx="4" cy="12.5" r="1.4"/><circle cx="12" cy="12.5" r="1.4"/></svg></span>
+            送货 / 入库
+          </div>
+          <div class="tree-items">
+            <div class="tree-item" data-view="inbound"><span class="doc-ico"></span>订单接收入库</div>
+            <div class="tree-item" data-view="invoice-manual"><span class="doc-ico"></span>开票通知手工生成</div>
+          </div>
+        </div>
+
+        <div class="tree-group" data-grp="审批中心">
+          <div class="tree-group-head">
+            <span class="caret"></span>
+            <span class="ico-svg" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="10" height="11.5" rx="1"/><rect x="5.5" y="1.5" width="5" height="2.5" rx=".4" fill="currentColor" stroke="none"/><path d="M5.5 9l1.7 1.7L10.8 7" stroke-width="1.8"/></svg></span>
+            审批中心
+          </div>
+          <div class="tree-items">
+            <div class="tree-item" data-view="approval-list"><span class="doc-ico"></span>待审批一览</div>
+          </div>
+        </div>
+
+        <div class="tree-group" data-grp="主数据">
+          <div class="tree-group-head">
+            <span class="caret"></span>
+            <span class="ico-svg" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="8" cy="3.2" rx="5.2" ry="1.6"/><path d="M2.8 3.2v9.5c0 .9 2.3 1.7 5.2 1.7s5.2-.8 5.2-1.7V3.2"/><path d="M2.8 8c0 .9 2.3 1.6 5.2 1.6s5.2-.7 5.2-1.6"/></svg></span>
+            主数据管理
+          </div>
+          <div class="tree-items">
+            <div class="tree-item" data-view="master-supplier"><span class="doc-ico"></span>供应商数据</div>
+            <div class="tree-item" data-view="master-price"><span class="doc-ico"></span>单价一览</div>
+          </div>
+        </div>
+
+        <div class="tree-group" data-grp="预算/数据">
+          <div class="tree-group-head">
+            <span class="caret"></span>
+            <span class="ico-svg" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M2 14h12.5"/><rect x="3" y="9" width="2.4" height="5" fill="currentColor" fill-opacity=".15"/><rect x="6.8" y="5.5" width="2.4" height="8.5" fill="currentColor" fill-opacity=".15"/><rect x="10.6" y="7.5" width="2.4" height="6.5" fill="currentColor" fill-opacity=".15"/><path d="M3 7l3.5-3 3 2 3-3.5"/></svg></span>
+            预算与数据
+          </div>
+          <div class="tree-items">
+            <div class="tree-item" data-view="budget"><span class="doc-ico"></span>年采购预算</div>
+            <div class="tree-item" data-view="import-export"><span class="doc-ico"></span>导入 / 导出</div>
+          </div>
+        </div>
+
+      </nav>
+    </aside>
+
+    <!-- Main area -->
+    <main class="main">
+
+      <!-- Tab strip -->
+      <div class="tabs" id="tabs">
+        <div class="tab active" data-view="rfq-list">
+          <span>询价一览</span>
+          <span class="close" title="关闭">×</span>
+        </div>
+      </div>
+
+      <!-- Content -->
+      <div class="content-wrap">
+        <div class="content" id="content">
+
+          <!-- ============ VIEW: RFQ LIST ============ -->
+          <section class="view active" data-view="rfq-list">
+            <!-- Toolbar -->
+            <div class="toolbar">
+              <button class="tb-btn primary" id="btn-new-rfq"><span class="ico ico-add"></span>新增询价</button>
+              <button class="tb-btn"><span class="ico ico-edit"></span>修改</button>
+              <button class="tb-btn"><span class="ico ico-del"></span>删除</button>
+
+              <div style="flex:1"></div>
+
+              <div class="search-wrap">
+                <span class="search-ico" aria-hidden="true">
+                  <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="7" cy="7" r="5"/><path d="M14 14l-3.5-3.5"/></svg>
+                </span>
+                <input class="tb-input search-input" placeholder="搜索单号 / 物料 / 供应商">
+              </div>
+              <select class="tb-select"><option>全部类型</option><option>标准性</option><option selected>非标性</option></select>
+              <select class="tb-select"><option>全部状态</option><option>报价中</option><option>待审批</option><option>已通过</option></select>
+              <button class="tb-btn"><span class="ico ico-export"></span>导出</button>
+            </div>
+
+            <div class="view-body">
+
+              <div class="stat-row">
+                <div class="stat-card" data-jump="rfq-list-filter-active">
+                  <span class="stat-label">进行中询价</span>
+                  <span class="stat-value">23<span class="unit">件</span></span>
+                  <span class="stat-foot ok">↑ 本周 +4</span>
+                </div>
+                <div class="stat-card" data-jump="approval-list">
+                  <span class="stat-label">待我审批</span>
+                  <span class="stat-value">6<span class="unit">件</span></span>
+                  <span class="stat-foot warn">2 件已超期</span>
+                </div>
+                <div class="stat-card">
+                  <span class="stat-label">本月审批金额</span>
+                  <span class="stat-value">¥1,842,300</span>
+                  <span class="stat-foot ok">同比 ↑12.4%</span>
+                </div>
+                <div class="stat-card">
+                  <span class="stat-label">平均周期</span>
+                  <span class="stat-value">4.2<span class="unit">日</span></span>
+                  <span class="stat-foot ok">较上月 ↓0.6</span>
+                </div>
+              </div>
+
+              <div class="grid-wrap">
+                <table class="grid">
+                  <thead>
+                    <tr>
+                      <th class="cb-col"><input type="checkbox"></th>
+                      <th>询价单号<span class="sort">↓</span></th>
+                      <th class="center">类型</th>
+                      <th>标题</th>
+                      <th>邀请供应商</th>
+                      <th class="num">报价数</th>
+                      <th class="center">状态</th>
+                      <th>报价截止</th>
+                      <th>采购员</th>
+                      <th>更新时间</th>
+                      <th class="center">操作</th>
+                    </tr>
+                  </thead>
+                  <tbody id="rfq-tbody"></tbody>
+                </table>
+              </div>
+            </div>
+
+            <div class="pager">
+              <span class="pg-info">共 <b>47</b> 条 · 当前 1-10</span>
+              <div style="flex:1"></div>
+              <button class="pg-btn" disabled>‹ 上一页</button>
+              <span class="pg-info">第 <b>1</b> / 5 页</span>
+              <button class="pg-btn">下一页 ›</button>
+            </div>
+
+            <div class="status-bar">
+              <span class="si"><span class="dot"></span>就绪</span>
+              <span class="si">数据库连接正常</span>
+              <span class="si">响应时间: <b>128ms</b></span>
+              <div class="grow"></div>
+              <span class="si">用户: 山田 健一 · 调达2課</span>
+              <span class="si">2026-06-29 16:42:18 JST</span>
+            </div>
+          </section>
+
+
+          <!-- ============ VIEW: RFQ DETAIL ============ -->
+          <section class="view" data-view="rfq-detail">
+            <div class="toolbar">
+              <button class="tb-btn" data-back="rfq-list">
+                <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-right:4px"><path d="M10 12L6 8l4-4"/></svg>
+                返回一览
+              </button>
+              <div class="tb-sep"></div>
+              <button class="tb-btn primary" data-action="submit-approval"><span class="ico ico-submit"></span>提交审批</button>
+              <button class="tb-btn" data-action="save"><span class="ico ico-save"></span>保存</button>
+              <button class="tb-btn"><span class="ico ico-add"></span>追加供应商</button>
+              <div style="flex:1"></div>
+              <button class="tb-btn"><span class="ico ico-export"></span>导出</button>
+            </div>
+
+            <div class="view-body">
+
+              <div class="detail-panel">
+                <div class="detail-panel-head">
+                  <span>询价单 · <span class="mono" style="color:#1f6db5">RFQ202606-0042</span> · 定制铝合金支架 · 50 件</span>
+                  <span>
+                    <span class="type-tag type-nonstd">NSTD</span>
+                    <span class="tag tag-orange" style="margin-left:4px">报价中</span>
+                    <span style="font-size:11px;color:#666;margin-left:8px">截止: 2026-07-02 17:00 · 剩余 3 日 4 时</span>
+                  </span>
+                </div>
+                <div class="detail-panel-body" style="padding:0">
+                  <div class="info-grid">
+                    <div class="info-cell"><span class="ic-label">申请部门:</span><span class="ic-value">设备保全課</span></div>
+                    <div class="info-cell"><span class="ic-label">费用科目:</span><span class="ic-value">5302 · 设备消耗品</span></div>
+                    <div class="info-cell"><span class="ic-label">需求数量:</span><span class="ic-value mono">50 PCS</span></div>
+                    <div class="info-cell"><span class="ic-label">期望交期:</span><span class="ic-value mono">2026-07-20</span></div>
+                    <div class="info-cell"><span class="ic-label">交付地点:</span><span class="ic-value">蘇州工場 · A棟</span></div>
+                    <div class="info-cell"><span class="ic-label">预算余额:</span><span class="ic-value mono text-green">¥84,200</span></div>
+                    <div class="info-cell"><span class="ic-label">创建人:</span><span class="ic-value">山田 健一</span></div>
+                    <div class="info-cell"><span class="ic-label">创建时间:</span><span class="ic-value mono">2026-06-25 14:32</span></div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="two-col">
+                <div class="col-main">
+
+                  <div class="section-title">报价比对 · <span style="font-weight:normal;color:#666">3 / 4 家已报价</span></div>
+                  <div class="detail-panel" style="margin-top:0;border-top:none;border-radius:0 0 3px 3px">
+                    <div class="detail-panel-body" style="padding:0">
+                      <table class="compare-tbl">
+                        <thead>
+                          <tr>
+                            <th style="width:180px">明细</th>
+                            <th>蘇州精工有限</th>
+                            <th>東莞鴻基金属</th>
+                            <th>無錫アルテック</th>
+                            <th>常州製造所</th>
+                          </tr>
+                        </thead>
+                        <tbody>
+                          <tr>
+                            <td><b>铝合金 L-支架</b><div style="font-size:11px;color:#999">120×80×6mm · 6061-T6</div></td>
+                            <td class="price">¥142.00</td>
+                            <td class="price best">¥128.50</td>
+                            <td class="price">¥156.00</td>
+                            <td class="center text-mute">—</td>
+                          </tr>
+                          <tr>
+                            <td><b>不锈钢固定螺栓</b><div style="font-size:11px;color:#999">M8×25 · SUS304</div></td>
+                            <td class="price best">¥3.20</td>
+                            <td class="price">¥3.50</td>
+                            <td class="price">¥4.10</td>
+                            <td class="center text-mute">—</td>
+                          </tr>
+                          <tr>
+                            <td><b>橡胶减震垫</b><div style="font-size:11px;color:#999">NBR · 30×30×5mm</div></td>
+                            <td class="price">¥8.40</td>
+                            <td class="price best">¥7.20</td>
+                            <td class="price">¥9.00</td>
+                            <td class="center text-mute">—</td>
+                          </tr>
+                          <tr>
+                            <td class="lbl">小计 (50件)</td>
+                            <td class="price"><b>¥7,260</b></td>
+                            <td class="price best"><b>¥6,510</b></td>
+                            <td class="price"><b>¥8,455</b></td>
+                            <td class="center text-mute">未报价</td>
+                          </tr>
+                          <tr>
+                            <td class="lbl">交期</td>
+                            <td>14 日</td>
+                            <td class="text-green">10 日</td>
+                            <td>21 日</td>
+                            <td class="text-mute">—</td>
+                          </tr>
+                          <tr>
+                            <td class="lbl">支付条件</td>
+                            <td>月末 60 日</td>
+                            <td>月末 30 日</td>
+                            <td>月末 90 日</td>
+                            <td class="text-mute">—</td>
+                          </tr>
+                          <tr>
+                            <td class="lbl">中标选定</td>
+                            <td class="center"><input type="radio" name="winner"></td>
+                            <td class="center"><input type="radio" name="winner" checked> <span style="color:#3d8b3d;font-size:11px">推荐</span></td>
+                            <td class="center"><input type="radio" name="winner"></td>
+                            <td class="center text-mute">—</td>
+                          </tr>
+                        </tbody>
+                      </table>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="col-side">
+                  <div class="section-title">审批流程</div>
+                  <div class="detail-panel" style="margin-top:0;border-top:none;border-radius:0 0 3px 3px">
+                    <div class="detail-panel-body">
+                      <div class="wf">
+                        <div class="wf-step done"><div class="wf-dot">✓</div><div class="wf-body"><div class="wf-title">询价单创建</div><div class="wf-meta">山田 健一 · 06-25 14:32</div></div></div>
+                        <div class="wf-step done"><div class="wf-dot">✓</div><div class="wf-body"><div class="wf-title">发出至供应商</div><div class="wf-meta">4 家供应商 · 06-25 14:45</div></div></div>
+                        <div class="wf-step active"><div class="wf-dot">▶</div><div class="wf-body"><div class="wf-title">收集报价</div><div class="wf-meta">3/4 · 截止 07-02 17:00</div></div></div>
+                        <div class="wf-step"><div class="wf-dot">4</div><div class="wf-body"><div class="wf-title">提交审批</div><div class="wf-meta">待 · 田中 美香</div></div></div>
+                        <div class="wf-step"><div class="wf-dot">5</div><div class="wf-body"><div class="wf-title">生成订单</div><div class="wf-meta">审批通过后自动</div></div></div>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="section-title">附件 · 3 个</div>
+                  <div class="detail-panel" style="margin-top:0;border-top:none;border-radius:0 0 3px 3px">
+                    <div class="detail-panel-body">
+                      <ul class="file-list">
+                        <li><span><span class="fi-icon">📐</span>支架图纸_rev2.dwg</span><span class="mono text-mute" style="font-size:11px">2.4 MB</span></li>
+                        <li><span><span class="fi-icon">📋</span>技术规格_v1.3.pdf</span><span class="mono text-mute" style="font-size:11px">486 KB</span></li>
+                        <li><span><span class="fi-icon">📷</span>现场参考.jpg</span><span class="mono text-mute" style="font-size:11px">1.1 MB</span></li>
+                      </ul>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+            </div>
+
+            <div class="status-bar">
+              <span class="si"><span class="dot"></span>就绪</span>
+              <span class="si">RFQ202606-0042</span>
+              <div class="grow"></div>
+              <span class="si">最后保存: 2026-06-28 09:14</span>
+            </div>
+          </section>
+
+
+          <!-- ============ VIEW: SUPPLIER QUOTE ============ -->
+          <section class="view" data-view="supplier-quote">
+            <div class="toolbar">
+              <button class="tb-btn" data-back="supplier-home">
+                <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-right:4px"><path d="M10 12L6 8l4-4"/></svg>
+                返回工作台
+              </button>
+              <div class="tb-sep"></div>
+              <button class="tb-btn primary" data-action="submit-quote"><span class="ico ico-submit"></span>提交报价</button>
+              <button class="tb-btn" data-action="save-draft"><span class="ico ico-save"></span>暂存</button>
+              <div style="flex:1"></div>
+              <button class="tb-btn" data-toast="打印询价单功能"><span class="ico ico-print"></span>打印询价单</button>
+            </div>
+
+            <div class="view-body">
+
+              <!-- 上下文条: 明确告诉用户"你正在为哪张询价单填写报价" -->
+              <div class="context-bar">
+                <div class="ctx-crumb">
+                  <span class="crumb-link" data-back="supplier-home">供应商工作台</span>
+                  <span class="crumb-sep">›</span>
+                  <span class="crumb-cur">填写报价</span>
+                </div>
+                <div class="ctx-target">
+                  <span class="ctx-label">正在为询价单填写报价:</span>
+                  <b class="mono ctx-code">RFQ202606-0042</b>
+                  <span class="type-tag type-nonstd">NSTD</span>
+                  <span>定制铝合金支架 · 50 件</span>
+                  <span style="flex:1"></span>
+                  <span class="text-orange" style="font-size:12px">
+                    <svg viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px;margin-right:3px"><circle cx="8" cy="8" r="6.5"/><path d="M8 5v3l2 1.5"/></svg>
+                    截止 2026-07-02 17:00 · 剩余 3 日
+                  </span>
+                </div>
+              </div>
+
+              <div class="sp-banner">
+                <div>
+                  <div style="font-size:11px">SUPPLIER PORTAL · 供应商门户</div>
+                  <b>蘇州精工有限</b> · 当前账号: sales@suzhou-seiko.cn
+                </div>
+                <div style="text-align:right">
+                  <div style="font-size:11px">询价单号</div>
+                  <b class="mono">RFQ202606-0042</b>
+                </div>
+              </div>
+
+              <fieldset class="fieldset">
+                <legend>询价信息</legend>
+                <div class="fieldset-inner">
+                  <div class="info-grid">
+                    <div class="info-cell"><span class="ic-label">标题:</span><span class="ic-value">定制铝合金支架 · 50 件</span></div>
+                    <div class="info-cell"><span class="ic-label">类型:</span><span class="ic-value"><span class="type-tag type-nonstd">NSTD</span></span></div>
+                    <div class="info-cell"><span class="ic-label">报价截止:</span><span class="ic-value mono text-orange">2026-07-02 17:00 (剩余 3天)</span></div>
+                    <div class="info-cell"><span class="ic-label">期望交期:</span><span class="ic-value mono">2026-07-20</span></div>
+                  </div>
+                </div>
+              </fieldset>
+
+              <div class="section-title">报价明细 · 请逐行填写</div>
+              <div class="grid-wrap quote-tbl" style="margin-top:0;border-top:none;border-radius:0 0 3px 3px">
+                <table class="grid">
+                  <thead>
+                    <tr>
+                      <th class="num">行</th>
+                      <th>物料 / 规格</th>
+                      <th class="num">数量</th>
+                      <th class="num">单价 (¥)</th>
+                      <th>币种</th>
+                      <th class="num">交期 (日)</th>
+                      <th>备注</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td class="num mono">01</td>
+                      <td><b>铝合金 L-支架</b><div class="text-mute" style="font-size:11px">120×80×6mm · 6061-T6 · 阳极氧化</div></td>
+                      <td class="num">50 PCS</td>
+                      <td class="editable num"><input value="128.50" style="text-align:right"></td>
+                      <td class="editable"><select style="width:70px"><option>CNY</option><option>JPY</option></select></td>
+                      <td class="editable num"><input value="10" style="text-align:right;width:60px"></td>
+                      <td class="editable"><input placeholder="可填写说明"></td>
+                    </tr>
+                    <tr>
+                      <td class="num mono">02</td>
+                      <td><b>不锈钢固定螺栓</b><div class="text-mute" style="font-size:11px">M8×25 · SUS304</div></td>
+                      <td class="num">200 PCS</td>
+                      <td class="editable num"><input value="3.20" style="text-align:right"></td>
+                      <td class="editable"><select style="width:70px"><option>CNY</option></select></td>
+                      <td class="editable num"><input value="7" style="text-align:right;width:60px"></td>
+                      <td class="editable"><input></td>
+                    </tr>
+                    <tr>
+                      <td class="num mono">03</td>
+                      <td><b>橡胶减震垫</b><div class="text-mute" style="font-size:11px">NBR · 30×30×5mm</div></td>
+                      <td class="num">100 PCS</td>
+                      <td class="editable num"><input value="8.40" style="text-align:right"></td>
+                      <td class="editable"><select style="width:70px"><option>CNY</option></select></td>
+                      <td class="editable num"><input value="10" style="text-align:right;width:60px"></td>
+                      <td class="editable"><input></td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+
+              <fieldset class="fieldset">
+                <legend>整体条件</legend>
+                <div class="fieldset-inner">
+                  <div class="form-row">
+                    <div class="form-field"><label>付款条件:</label><div class="input-wrap"><select><option>月末 60 日</option><option>月末 30 日</option><option>货到 30 日</option></select></div></div>
+                    <div class="form-field"><label>报价有效期:</label><div class="input-wrap"><input type="date" value="2026-08-02"></div></div>
+                    <div class="form-field"><label>是否含税:</label><div class="input-wrap"><select><option>含税 13%</option><option>不含税</option></select></div></div>
+                    <div class="form-field"><label>含运费:</label><div class="input-wrap"><select><option>含到货</option><option>另议</option></select></div></div>
+                    <div class="form-field full"><label>备注:</label><div class="input-wrap"><textarea>本次报价基于图纸 rev2 版本。如设计变更可能影响单价，请贵司及时知会。</textarea></div></div>
+                  </div>
+                </div>
+              </fieldset>
+
+              <div class="notice ok">
+                <span class="ni">✓</span>
+                <div>提交后报价将不可修改。如需变更请联系采购员 山田 健一 (k.yamada@example.co.jp)。</div>
+              </div>
+
+            </div>
+          </section>
+
+
+          <!-- ============ VIEW: APPROVAL LIST ============ -->
+          <section class="view" data-view="approval-list">
+            <div class="toolbar">
+              <button class="tb-btn"><span class="ico ico-refresh"></span>刷新</button>
+              <button class="tb-btn"><span class="ico ico-export"></span>导出</button>
+              <div class="tb-sep"></div>
+              <span class="tb-label">类型:</span>
+              <select class="tb-select"><option>全部</option><option>询价</option><option>购入申请</option><option>订单取消</option><option>手工开票</option><option>预算变更</option></select>
+              <span class="tb-label">金额:</span>
+              <select class="tb-select"><option>不限</option><option>≥ ¥10,000</option><option>≥ ¥50,000</option></select>
+            </div>
+
+            <div class="view-body">
+
+              <div class="subtabs">
+                <div class="subtab active">待我审批<span class="badge">6</span></div>
+                <div class="subtab">我已审批<span class="badge" style="background:#999">142</span></div>
+                <div class="subtab">我发起的<span class="badge" style="background:#999">18</span></div>
+                <div class="subtab">全部审批</div>
+              </div>
+
+              <div class="appr-card">
+                <div>
+                  <div class="ac-title"><span class="type-tag type-nonstd" style="margin-right:4px">NSTD</span>RFQ202606-0042 · 定制铝合金支架 · 50 件</div>
+                  <div class="ac-meta">
+                    <span>申请人: <b>山田 健一</b></span>
+                    <span>金额: <b class="mono">¥6,510</b></span>
+                    <span>选定: <b>東莞鴻基金属</b></span>
+                    <span class="text-orange">⚠ 超期 12h</span>
+                  </div>
+                </div>
+                <div class="ac-actions">
+                  <button class="tb-btn"><span class="ico ico-detail"></span>详情</button>
+                  <button class="tb-btn danger"><span class="ico ico-x"></span>驳回</button>
+                  <button class="tb-btn primary"><span class="ico ico-check"></span>通过 → 生成订单</button>
+                </div>
+              </div>
+
+              <div class="appr-card">
+                <div>
+                  <div class="ac-title"><span class="type-tag type-std" style="margin-right:4px">STD</span>RFQ202606-0038 · Q3 标准件复价 · SUS304</div>
+                  <div class="ac-meta">
+                    <span>申请人: <b>佐藤 由美</b></span>
+                    <span>影响行: <b>3 个物料</b></span>
+                    <span>预计变化: <b class="text-green">-4.2%</b></span>
+                    <span>提交: 06-28 09:14</span>
+                  </div>
+                </div>
+                <div class="ac-actions">
+                  <button class="tb-btn"><span class="ico ico-detail"></span>详情</button>
+                  <button class="tb-btn danger"><span class="ico ico-x"></span>驳回</button>
+                  <button class="tb-btn primary"><span class="ico ico-check"></span>通过 → 更新单价主表</button>
+                </div>
+              </div>
+
+              <div class="appr-card">
+                <div>
+                  <div class="ac-title">📝 购入申请 · PR202606-0089 · 办公消耗品 Q3 补货</div>
+                  <div class="ac-meta">
+                    <span>申请人: <b>鈴木 大輔</b></span>
+                    <span>金额: <b class="mono">¥12,400</b></span>
+                    <span>部门: 総務課</span>
+                    <span>预算余额: <b class="text-green mono">¥28,600</b></span>
+                  </div>
+                </div>
+                <div class="ac-actions">
+                  <button class="tb-btn"><span class="ico ico-detail"></span>详情</button>
+                  <button class="tb-btn danger"><span class="ico ico-x"></span>驳回</button>
+                  <button class="tb-btn primary"><span class="ico ico-check"></span>通过</button>
+                </div>
+              </div>
+
+              <div class="appr-card">
+                <div>
+                  <div class="ac-title">⊘ 订单取消联络书 · CN202606-0011</div>
+                  <div class="ac-meta">
+                    <span>原订单: <b class="mono">PO202605-0234</b></span>
+                    <span>供应商: 無錫アルテック</span>
+                    <span>金额: <b class="mono">¥24,800</b></span>
+                    <span>原因: 设计变更</span>
+                  </div>
+                </div>
+                <div class="ac-actions">
+                  <button class="tb-btn"><span class="ico ico-detail"></span>详情</button>
+                  <button class="tb-btn danger"><span class="ico ico-x"></span>驳回</button>
+                  <button class="tb-btn primary"><span class="ico ico-check"></span>通过 → 通知供应商</button>
+                </div>
+              </div>
+
+              <div class="appr-card">
+                <div>
+                  <div class="ac-title">＋ 手工开票通知 · INV202606-MAN-003</div>
+                  <div class="ac-meta">
+                    <span>供应商: 常州製造所</span>
+                    <span>类型: <b>服务费补差</b></span>
+                    <span>金额: <b class="mono">¥3,200</b></span>
+                    <span class="text-red">⚠ 无对应入库</span>
+                  </div>
+                </div>
+                <div class="ac-actions">
+                  <button class="tb-btn"><span class="ico ico-detail"></span>详情</button>
+                  <button class="tb-btn danger"><span class="ico ico-x"></span>驳回</button>
+                  <button class="tb-btn primary"><span class="ico ico-check"></span>通过</button>
+                </div>
+              </div>
+
+              <div class="appr-card">
+                <div>
+                  <div class="ac-title">📊 年采购预算 v3 · 设备保全課</div>
+                  <div class="ac-meta">
+                    <span>申请人: <b>田中 浩</b></span>
+                    <span>变更: <b class="text-orange">+¥480,000</b></span>
+                    <span>原因: 新设备导入</span>
+                    <span>提交: 06-26 16:42</span>
+                  </div>
+                </div>
+                <div class="ac-actions">
+                  <button class="tb-btn"><span class="ico ico-detail"></span>详情</button>
+                  <button class="tb-btn danger"><span class="ico ico-x"></span>驳回</button>
+                  <button class="tb-btn primary"><span class="ico ico-check"></span>通过</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="status-bar">
+              <span class="si"><span class="dot"></span>就绪</span>
+              <span class="si">待办: <b style="color:#a02622">6 件</b></span>
+              <span class="si">超期: <b style="color:#a02622">2 件</b></span>
+              <div class="grow"></div>
+              <span class="si">自动刷新: 30秒</span>
+            </div>
+          </section>
+
+
+          <!-- ============ VIEW: ORDER LIST ============ -->
+          <section class="view" data-view="order-list">
+            <div class="toolbar">
+              <button class="tb-btn primary"><span class="ico ico-add"></span>新建订单</button>
+              <button class="tb-btn" id="btn-cancel-order"><span class="ico ico-x"></span>取消订单</button>
+              <button class="tb-btn"><span class="ico ico-import"></span>导入外部</button>
+
+              <div style="flex:1"></div>
+
+              <div class="search-wrap">
+                <span class="search-ico" aria-hidden="true">
+                  <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="7" cy="7" r="5"/><path d="M14 14l-3.5-3.5"/></svg>
+                </span>
+                <input class="tb-input search-input" placeholder="搜索订单号 / 供应商">
+              </div>
+              <select class="tb-select"><option>全部状态</option><option>未确认</option><option>已确认</option><option>部分纳品</option><option>已完了</option><option>取消中</option></select>
+              <select class="tb-select"><option>全部来源</option><option>询价</option><option>购入申请</option><option>京东</option><option>米思米</option></select>
+              <button class="tb-btn"><span class="ico ico-export"></span>导出</button>
+            </div>
+
+            <div class="view-body">
+              <div class="grid-wrap">
+                <table class="grid" id="order-tbl">
+                  <thead>
+                    <tr>
+                      <th class="cb-col"><input type="checkbox"></th>
+                      <th>订单号</th>
+                      <th>来源</th>
+                      <th>供应商</th>
+                      <th>明细</th>
+                      <th class="num">金额</th>
+                      <th>交期</th>
+                      <th>纳品进度</th>
+                      <th class="center">状态</th>
+                      <th class="center">操作</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr data-po="PO202606-0234" data-cancelable="1" data-supplier="東莞鴻基金属" data-amount="¥6,510" data-title="定制铝合金支架 等 3 项">
+                      <td class="cb-col"><input type="checkbox"></td>
+                      <td class="code">PO202606-0234</td>
+                      <td><span class="type-tag type-nonstd">NSTD</span></td>
+                      <td>東莞鴻基金属</td>
+                      <td>定制铝合金支架 等 3 项</td>
+                      <td class="num mono">¥6,510</td>
+                      <td class="code">2026-07-15</td>
+                      <td><span class="prog"><i style="width:0%"></i></span><span class="mono text-mute" style="font-size:11px">0 / 50</span></td>
+                      <td class="center"><span class="tag tag-blue">已确认</span></td>
+                      <td class="center"><a class="row-action row-detail">详情</a> <a class="row-action row-cancel">取消</a></td>
+                    </tr>
+                    <tr data-po="PO202606-0233" data-cancelable="0" data-supplier="蘇州精工有限" data-amount="¥17,500" data-title="六角螺栓 M8×25">
+                      <td class="cb-col"><input type="checkbox"></td>
+                      <td class="code">PO202606-0233</td>
+                      <td><span class="type-tag type-std">STD</span></td>
+                      <td>蘇州精工有限</td>
+                      <td>六角螺栓 M8×25</td>
+                      <td class="num mono">¥17,500</td>
+                      <td class="code">2026-07-08</td>
+                      <td><span class="prog"><i style="width:60%"></i></span><span class="mono text-mute" style="font-size:11px">3,000/5,000</span></td>
+                      <td class="center"><span class="tag tag-orange">部分纳品</span></td>
+                      <td class="center"><a class="row-action row-detail">详情</a> <a class="row-action row-inbound">入库</a></td>
+                    </tr>
+                    <tr data-po="PO202606-0232" data-cancelable="0" data-supplier="京东工业品" data-amount="¥4,238" data-title="办公消耗品 等 12 项">
+                      <td class="cb-col"><input type="checkbox"></td>
+                      <td class="code">PO202606-0232</td>
+                      <td><span class="tag tag-gray" style="font-size:10px">京东</span></td>
+                      <td>京东工业品</td>
+                      <td>办公消耗品 等 12 项</td>
+                      <td class="num mono">¥4,238</td>
+                      <td class="code">2026-07-02</td>
+                      <td><span class="prog full"><i style="width:100%"></i></span><span class="mono text-green" style="font-size:11px">已完了</span></td>
+                      <td class="center"><span class="tag tag-green">已完了</span></td>
+                      <td class="center"><a class="row-action row-detail">详情</a></td>
+                    </tr>
+                    <tr data-po="PO202606-0231" data-cancelable="1" data-supplier="MISUMI" data-amount="¥28,460" data-title="定位销 等 8 项">
+                      <td class="cb-col"><input type="checkbox"></td>
+                      <td class="code">PO202606-0231</td>
+                      <td><span class="tag tag-gray" style="font-size:10px">米思米</span></td>
+                      <td>MISUMI</td>
+                      <td>定位销 等 8 项</td>
+                      <td class="num mono">¥28,460</td>
+                      <td class="code">2026-07-10</td>
+                      <td><span class="prog"><i style="width:0%"></i></span><span class="mono text-mute" style="font-size:11px">未发货</span></td>
+                      <td class="center"><span class="tag tag-blue">已确认</span></td>
+                      <td class="center"><a class="row-action row-detail">详情</a> <a class="row-action row-cancel">取消</a></td>
+                    </tr>
+                    <tr data-po="PO202605-0228" data-cancelable="0" data-supplier="無錫アルテック" data-amount="¥24,800" data-title="定制夹具 · 2 套">
+                      <td class="cb-col"><input type="checkbox"></td>
+                      <td class="code">PO202605-0228</td>
+                      <td><span class="type-tag type-nonstd">NSTD</span></td>
+                      <td>無錫アルテック</td>
+                      <td>定制夹具 · 2 套</td>
+                      <td class="num mono">¥24,800</td>
+                      <td class="code">2026-07-20</td>
+                      <td><span class="text-red mono" style="font-size:11px">⊘ 取消申请中</span></td>
+                      <td class="center"><span class="tag tag-red">取消中</span></td>
+                      <td class="center"><a class="row-action row-detail">详情</a></td>
+                    </tr>
+                    <tr data-po="PO202605-0220" data-cancelable="0" data-supplier="常州製造所" data-amount="¥9,840" data-title="密封圈 等 5 项">
+                      <td class="cb-col"><input type="checkbox"></td>
+                      <td class="code">PO202605-0220</td>
+                      <td><span class="type-tag type-std">STD</span></td>
+                      <td>常州製造所</td>
+                      <td>密封圈 等 5 项</td>
+                      <td class="num mono">¥9,840</td>
+                      <td class="code">2026-06-30</td>
+                      <td><span class="prog full"><i style="width:100%"></i></span><span class="mono text-green" style="font-size:11px">已完了</span></td>
+                      <td class="center"><span class="tag tag-green">已完了</span></td>
+                      <td class="center"><a class="row-action row-detail">详情</a></td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            <div class="pager">
+              <span class="pg-info">共 <b>118</b> 条 · 当前 1-10</span>
+              <div style="flex:1"></div>
+              <button class="pg-btn" disabled>‹ 上一页</button>
+              <span class="pg-info">第 <b>1</b> / 12 页</span>
+              <button class="pg-btn">下一页 ›</button>
+            </div>
+          </section>
+
+
+          <!-- ============ VIEW: ORDER CANCEL ============ -->
+          <section class="view" data-view="order-cancel">
+            <div class="toolbar">
+              <button class="tb-btn" data-back="order-list">
+                <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-right:4px"><path d="M10 12L6 8l4-4"/></svg>
+                返回订单一览
+              </button>
+              <div class="tb-sep"></div>
+              <button class="tb-btn primary" data-action="submit-approval"><span class="ico ico-submit"></span>提交审批</button>
+              <button class="tb-btn" data-action="save-draft"><span class="ico ico-save"></span>保存草稿</button>
+            </div>
+
+            <div class="view-body">
+
+              <!-- 上下文条: 明确告诉用户"你正在取消哪张订单" -->
+              <div class="context-bar">
+                <div class="ctx-crumb">
+                  <span class="crumb-link" data-back="order-list">订单一览</span>
+                  <span class="crumb-sep">›</span>
+                  <span class="crumb-cur">申请取消订单</span>
+                </div>
+                <div class="ctx-target">
+                  <span class="ctx-label">正在申请取消订单:</span>
+                  <b class="mono ctx-code" id="cancel-ctx-po">PO202605-0228</b>
+                  <span id="cancel-ctx-supplier">無錫アルテック</span>
+                  <span class="text-mute">·</span>
+                  <span id="cancel-ctx-title">定制夹具 · 2 套</span>
+                  <span style="flex:1"></span>
+                  <span class="mono text-red" style="font-size:12px" id="cancel-ctx-amount">¥24,800</span>
+                </div>
+              </div>
+
+              <fieldset class="fieldset">
+                <legend>取消联络书 · <span class="mono" style="color:#1f6db5">CN202606-0011</span> · <span class="tag tag-gray">草稿</span></legend>
+                <div class="fieldset-inner">
+                  <div class="info-grid" style="margin-bottom:8px">
+                    <div class="info-cell"><span class="ic-label">原订单:</span><span class="ic-value mono" id="cancel-form-po">PO202605-0228</span></div>
+                    <div class="info-cell"><span class="ic-label">供应商:</span><span class="ic-value" id="cancel-form-supplier">無錫アルテック</span></div>
+                    <div class="info-cell"><span class="ic-label">订单金额:</span><span class="ic-value mono" id="cancel-form-amount">¥24,800</span></div>
+                    <div class="info-cell"><span class="ic-label">取消类型:</span><span class="ic-value">全部取消</span></div>
+                    <div class="info-cell"><span class="ic-label">原因分类:</span><span class="ic-value">设计变更</span></div>
+                    <div class="info-cell"><span class="ic-label">起算日:</span><span class="ic-value mono">2026-06-29</span></div>
+                    <div class="info-cell"><span class="ic-label">申请人:</span><span class="ic-value">山田 健一</span></div>
+                    <div class="info-cell"><span class="ic-label">部门:</span><span class="ic-value">调达2課</span></div>
+                  </div>
+                  <div class="form-row">
+                    <div class="form-field full"><label><span class="req">*</span>取消理由:</label><div class="input-wrap"><textarea rows="3">因产品设计变更，原订单中定制夹具的规格不再适用。请贵司停止生产并按已发生工时结算。具体补偿条款另行协商。</textarea></div></div>
+                    <div class="form-field full"><label>补偿条款:</label><div class="input-wrap"><textarea rows="2">已发生工时按实际进度结算 · 详情见附件「工时确认书」</textarea></div></div>
+                  </div>
+                </div>
+              </fieldset>
+
+              <fieldset class="fieldset">
+                <legend>审批路径</legend>
+                <div class="fieldset-inner">
+                  <div class="wf">
+                    <div class="wf-step active"><div class="wf-dot">1</div><div class="wf-body"><div class="wf-title">部门负责人 · 田中 浩</div><div class="wf-meta">当前节点 · 待审批</div></div></div>
+                    <div class="wf-step"><div class="wf-dot">2</div><div class="wf-body"><div class="wf-title">调达部长 · 中村 隆</div><div class="wf-meta">金额 ≥ ¥20,000 触发</div></div></div>
+                    <div class="wf-step"><div class="wf-dot">3</div><div class="wf-body"><div class="wf-title">自动通知供应商</div><div class="wf-meta">通过后执行 · 门户 + 邮件</div></div></div>
+                  </div>
+                </div>
+              </fieldset>
+
+            </div>
+          </section>
+
+
+          <!-- ============ VIEW: PURCHASE REQUEST LIST ============ -->
+          <section class="view" data-view="purreq-list">
+            <div class="toolbar">
+              <button class="tb-btn primary"><span class="ico ico-add"></span>新建申请</button>
+              <button class="tb-btn"><span class="ico ico-edit"></span>修改</button>
+              <button class="tb-btn"><span class="ico ico-del"></span>删除</button>
+              <button class="tb-btn"><span class="ico ico-submit"></span>提交审批</button>
+              <div class="tb-sep"></div>
+              <button class="tb-btn"><span class="ico ico-refresh"></span>刷新</button>
+              <button class="tb-btn"><span class="ico ico-export"></span>导出</button>
+              <div class="tb-sep"></div>
+              <span class="tb-label">状态:</span>
+              <select class="tb-select"><option>全部</option><option>草稿</option><option>审批中</option><option>已通过</option></select>
+              <span class="tb-label">部门:</span>
+              <select class="tb-select"><option>全部</option></select>
+              <input class="tb-input" placeholder="单号/标题" style="width:140px">
+              <button class="tb-btn"><span class="ico ico-search"></span>查询</button>
+            </div>
+
+            <div class="view-body">
+              <div class="grid-wrap">
+                <table class="grid">
+                  <thead>
+                    <tr>
+                      <th class="cb-col"><input type="checkbox"></th>
+                      <th>申请号</th>
+                      <th>标题</th>
+                      <th>申请人</th>
+                      <th>部门</th>
+                      <th class="num">预算金额</th>
+                      <th class="center">状态</th>
+                      <th>后续动作</th>
+                      <th>提交时间</th>
+                      <th class="center">操作</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr><td class="cb-col"><input type="checkbox"></td><td class="code">PR202606-0089</td><td><b>办公消耗品 Q3 补货</b></td><td>鈴木 大輔</td><td>総務課</td><td class="num mono">¥12,400</td><td class="center"><span class="tag tag-purple">审批中</span></td><td>→ 京东下单</td><td class="code">06-28 14:20</td><td class="center"><a class="row-action">详情</a></td></tr>
+                    <tr><td class="cb-col"><input type="checkbox"></td><td class="code">PR202606-0088</td><td><b>CNC 刀具 · 紧急补充</b></td><td>田中 浩</td><td>生产技術課</td><td class="num mono">¥38,200</td><td class="center"><span class="tag tag-green">已通过</span></td><td>→ 询价 RFQ-0042</td><td class="code">06-27 11:05</td><td class="center"><a class="row-action">详情</a></td></tr>
+                    <tr><td class="cb-col"><input type="checkbox"></td><td class="code">PR202606-0087</td><td><b>设备保全用具</b></td><td>佐藤 由美</td><td>设备保全課</td><td class="num mono">¥8,600</td><td class="center"><span class="tag tag-green">已通过</span></td><td>→ 米思米下单</td><td class="code">06-26 09:42</td><td class="center"><a class="row-action">详情</a></td></tr>
+                    <tr><td class="cb-col"><input type="checkbox"></td><td class="code">PR202606-0086</td><td><b>研究用试剂</b></td><td>山本 健</td><td>R&D</td><td class="num mono">¥15,000</td><td class="center"><span class="tag tag-red">已驳回</span></td><td class="text-mute">预算不足</td><td class="code">06-25 16:15</td><td class="center"><a class="row-action">详情</a></td></tr>
+                    <tr><td class="cb-col"><input type="checkbox"></td><td class="code">PR202606-0085</td><td><b>包装材料补给</b></td><td>井上 美紀</td><td>物流課</td><td class="num mono">¥22,800</td><td class="center"><span class="tag tag-gray">草稿</span></td><td class="text-mute">—</td><td class="code">06-24 10:30</td><td class="center"><a class="row-action">详情</a> <a class="row-action del">删除</a></td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            <div class="pager">
+              <button class="pg-btn">‹</button>
+              <span class="pg-info">第 1 页 / 共 4 页 · 共 38 条</span>
+              <button class="pg-btn">›</button>
+            </div>
+          </section>
+
+
+          <!-- ============ VIEW: SUPPLIER PORTAL HOME ============ -->
+          <section class="view" data-view="supplier-home">
+            <div class="toolbar">
+              <span class="tb-label" style="font-size:14px;color:#111827">供应商工作台</span>
+              <span class="text-mute" style="margin-left:10px">当前账号: sales@suzhou-seiko.cn</span>
+              <div style="flex:1"></div>
+              <button class="tb-btn"><span class="ico ico-refresh"></span>刷新</button>
+            </div>
+
+            <div class="view-body">
+
+              <div class="sp-banner">
+                <div>
+                  <div style="font-size:11px">SUPPLIER PORTAL · 供应商门户</div>
+                  <b>蘇州精工有限</b> · ようこそ
+                </div>
+                <div style="text-align:right;font-size:11px">
+                  <div>供应商编号: <b class="mono">S-00142</b></div>
+                  <div>联系人: <b>王 海涛</b></div>
+                </div>
+              </div>
+
+              <div class="stat-row">
+                <div class="stat-card" data-jump="supplier-rfq-list">
+                  <span class="stat-label">待报价询价</span>
+                  <span class="stat-value">3<span class="unit">件</span></span>
+                  <span class="stat-foot warn">1 件今日截止</span>
+                </div>
+                <div class="stat-card">
+                  <span class="stat-label">进行中订单</span>
+                  <span class="stat-value">8<span class="unit">件</span></span>
+                  <span class="stat-foot">总额 ¥142,800</span>
+                </div>
+                <div class="stat-card">
+                  <span class="stat-label">待出货</span>
+                  <span class="stat-value">5<span class="unit">件</span></span>
+                  <span class="stat-foot warn">2 件交期临近</span>
+                </div>
+                <div class="stat-card">
+                  <span class="stat-label">待收款</span>
+                  <span class="stat-value">¥84,200</span>
+                  <span class="stat-foot">3 张开票通知</span>
+                </div>
+              </div>
+
+              <!-- 主入口: 待报价询价单列表 -->
+              <div class="section-title">
+                <span>待报价询价单 · <span style="font-weight:normal;color:#6b7280">3 件</span></span>
+                <span class="text-mute" style="font-weight:normal;font-size:11px">点击询价单进入报价页面</span>
+              </div>
+              <div class="grid-wrap" id="supplier-rfq-wrap" style="margin-top:0;border-top:none;border-radius:0 0 10px 10px">
+                <table class="grid" id="supplier-rfq-tbl">
+                  <thead>
+                    <tr>
+                      <th>询价单号</th>
+                      <th class="center">类型</th>
+                      <th>询价标题</th>
+                      <th>采购方</th>
+                      <th class="num">明细行</th>
+                      <th>报价截止</th>
+                      <th class="center">状态</th>
+                      <th class="center">操作</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr data-rfq="RFQ202606-0042" class="clickable-row">
+                      <td class="code">RFQ202606-0042</td>
+                      <td class="center"><span class="type-tag type-nonstd">NSTD</span></td>
+                      <td><b>定制铝合金支架 · 50 件</b></td>
+                      <td>山田 健一 · 调达2課</td>
+                      <td class="num mono">3</td>
+                      <td class="code text-orange"><b>2026-07-02 17:00</b> · 剩余 3 日</td>
+                      <td class="center"><span class="tag tag-orange">未报价</span></td>
+                      <td class="center"><a class="row-action row-quote">去报价 →</a></td>
+                    </tr>
+                    <tr data-rfq="RFQ202606-0039" class="clickable-row">
+                      <td class="code">RFQ202606-0039</td>
+                      <td class="center"><span class="type-tag type-std">STD</span></td>
+                      <td><b>Q3 密封件年度复价</b></td>
+                      <td>山田 健一 · 调达2課</td>
+                      <td class="num mono">5</td>
+                      <td class="code">2026-07-08 17:00 · 剩余 9 日</td>
+                      <td class="center"><span class="tag tag-orange">未报价</span></td>
+                      <td class="center"><a class="row-action row-quote">去报价 →</a></td>
+                    </tr>
+                    <tr data-rfq="RFQ202606-0033" class="clickable-row">
+                      <td class="code">RFQ202606-0033</td>
+                      <td class="center"><span class="type-tag type-nonstd">NSTD</span></td>
+                      <td><b>试做品询价 · 精密加工</b></td>
+                      <td>山田 健一 · 调达2課</td>
+                      <td class="num mono">2</td>
+                      <td class="code text-red"><b>今日 17:00</b> · 剩余 4 时</td>
+                      <td class="center"><span class="tag tag-blue">已存草稿</span></td>
+                      <td class="center"><a class="row-action row-quote">继续报价 →</a></td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+
+              <!-- 次要区: 待发货 + 开票通知 -->
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:16px 20px">
+
+                <div class="detail-panel" style="margin:0">
+                  <div class="detail-panel-head"><span>待处理订单 · 2 件</span><a class="link" data-toast="全部订单请到订单一览查看">查看全部 »</a></div>
+                  <div class="detail-panel-body" style="padding:0">
+                    <table class="grid">
+                      <thead><tr><th>订单号</th><th>说明</th><th>期限</th><th class="center">操作</th></tr></thead>
+                      <tbody>
+                        <tr>
+                          <td class="code">PO202606-0233</td>
+                          <td>需生成纳品书</td>
+                          <td class="text-orange mono">07-08</td>
+                          <td class="center"><a class="row-action" data-goto="delivery-note">去发货 →</a></td>
+                        </tr>
+                        <tr>
+                          <td class="code">PO202606-0225</td>
+                          <td>需确认交期</td>
+                          <td class="mono">07-15</td>
+                          <td class="center"><a class="row-action" data-toast="订单交期确认功能">确认 →</a></td>
+                        </tr>
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+
+                <div class="detail-panel" style="margin:0">
+                  <div class="detail-panel-head"><span>近期开票通知</span><a class="link" data-goto="invoice-list">查看全部 »</a></div>
+                  <div class="detail-panel-body" style="padding:0">
+                    <table class="grid">
+                      <thead><tr><th>通知号</th><th class="num">金额</th><th class="center">状态</th></tr></thead>
+                      <tbody>
+                        <tr><td class="code">INV-202606-0084</td><td class="num mono">¥28,400</td><td class="center"><span class="tag tag-orange">待开票</span></td></tr>
+                        <tr><td class="code">INV-202606-0072</td><td class="num mono">¥17,500</td><td class="center"><span class="tag tag-orange">待开票</span></td></tr>
+                        <tr><td class="code">INV-202605-0064</td><td class="num mono">¥38,300</td><td class="center"><span class="tag tag-green">已收款</span></td></tr>
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+
+              </div>
+
+            </div>
+          </section>
+
+
+          <!-- ============ VIEW: DELIVERY NOTE ============ -->
+          <section class="view" data-view="delivery-note">
+            <div class="toolbar">
+              <button class="tb-btn primary"><span class="ico ico-submit"></span>提交 · 通知采购方</button>
+              <button class="tb-btn"><span class="ico ico-save"></span>保存草稿</button>
+              <button class="tb-btn"><span class="ico ico-print"></span>打印纳品书</button>
+            </div>
+
+            <div class="view-body">
+
+              <fieldset class="fieldset">
+                <legend>納品書 · DN202606-0118 · 対応注文: <span class="mono" style="color:#1f6db5">PO202606-0233</span></legend>
+                <div class="fieldset-inner">
+                  <div class="info-grid">
+                    <div class="info-cell"><span class="ic-label">納入先:</span><span class="ic-value">蘇州工場 · A棟 受入口</span></div>
+                    <div class="info-cell"><span class="ic-label">納品予定:</span><span class="ic-value mono">2026-07-05</span></div>
+                    <div class="info-cell"><span class="ic-label">運送方法:</span><span class="ic-value">陸運 · 順豊</span></div>
+                    <div class="info-cell"><span class="ic-label">追跡番号:</span><span class="ic-value mono">SF1234567890</span></div>
+                    <div class="info-cell"><span class="ic-label">担当者:</span><span class="ic-value">王 海涛</span></div>
+                    <div class="info-cell"><span class="ic-label">联系电话:</span><span class="ic-value mono">+86 138-0000-0000</span></div>
+                  </div>
+                </div>
+              </fieldset>
+
+              <div class="section-title">納品明細</div>
+              <div class="grid-wrap" style="margin-top:0;border-top:none;border-radius:0 0 3px 3px">
+                <table class="grid">
+                  <thead>
+                    <tr>
+                      <th class="num">行</th>
+                      <th>品名</th>
+                      <th>規格</th>
+                      <th class="num">注文数</th>
+                      <th class="num">既納品</th>
+                      <th class="num">今回納品</th>
+                      <th class="num">残</th>
+                      <th class="num">単価</th>
+                      <th class="num">金額</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td class="num mono">01</td>
+                      <td><b>六角螺栓 M8×25</b></td>
+                      <td>SUS304</td>
+                      <td class="num mono">5,000</td>
+                      <td class="num mono">3,000</td>
+                      <td class="editable num"><input value="2,000" style="text-align:right"></td>
+                      <td class="num mono text-green">0</td>
+                      <td class="num mono">¥3.50</td>
+                      <td class="num mono">¥7,000</td>
+                    </tr>
+                  </tbody>
+                  <tfoot>
+                    <tr style="background:#f8fbfd;font-weight:bold">
+                      <td colspan="5" style="text-align:right;color:#666;padding:6px 8px">合計 TOTAL:</td>
+                      <td class="num mono">2,000</td>
+                      <td></td>
+                      <td></td>
+                      <td class="num mono" style="font-size:13px;color:#1f6db5">¥7,000</td>
+                    </tr>
+                  </tfoot>
+                </table>
+              </div>
+
+              <div class="notice info">
+                <span class="ni">ⓘ</span>
+                本注文残数 = <b class="mono">0</b>。本纳品提出后、订单状态将自动切换至「已完了」。
+              </div>
+
+            </div>
+          </section>
+
+
+          <!-- ============ VIEW: INVOICE LIST ============ -->
+          <section class="view" data-view="invoice-list">
+            <div class="toolbar">
+              <button class="tb-btn"><span class="ico ico-refresh"></span>刷新</button>
+              <button class="tb-btn"><span class="ico ico-export"></span>导出</button>
+              <button class="tb-btn"><span class="ico ico-edit"></span>录入发票号</button>
+              <div class="tb-sep"></div>
+              <span class="tb-label">状态:</span>
+              <select class="tb-select"><option>全部</option><option>待开票</option><option>已开票</option><option>已收款</option></select>
+              <span class="tb-label">来源:</span>
+              <select class="tb-select"><option>全部</option><option>自动生成</option><option>手工生成</option></select>
+              <span class="tb-label">期间:</span>
+              <input class="tb-input" value="2026-06" style="width:90px">
+              <button class="tb-btn"><span class="ico ico-search"></span>查询</button>
+            </div>
+
+            <div class="view-body">
+              <div class="grid-wrap">
+                <table class="grid">
+                  <thead>
+                    <tr>
+                      <th class="cb-col"><input type="checkbox"></th>
+                      <th>通知号</th>
+                      <th>来源</th>
+                      <th>关联订单</th>
+                      <th>关联纳品</th>
+                      <th class="num">含税金额</th>
+                      <th>税率</th>
+                      <th class="center">状态</th>
+                      <th>发票号</th>
+                      <th>生成时间</th>
+                      <th class="center">操作</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td class="cb-col"><input type="checkbox"></td>
+                      <td class="code">INV-202606-0084</td>
+                      <td><span class="tag tag-blue">自动</span></td>
+                      <td class="code">PO202606-0233</td>
+                      <td class="code">DN-0118</td>
+                      <td class="num mono">¥28,400</td>
+                      <td class="center">13%</td>
+                      <td class="center"><span class="tag tag-orange">待开票</span></td>
+                      <td class="text-mute mono">未录入</td>
+                      <td class="code">06-28 18:42</td>
+                      <td class="center"><a class="row-action">录入</a> <a class="row-action">详情</a></td>
+                    </tr>
+                    <tr>
+                      <td class="cb-col"><input type="checkbox"></td>
+                      <td class="code">INV-202606-0072</td>
+                      <td><span class="tag tag-blue">自动</span></td>
+                      <td class="code">PO202606-0220</td>
+                      <td class="code">DN-0102</td>
+                      <td class="num mono">¥17,500</td>
+                      <td class="center">13%</td>
+                      <td class="center"><span class="tag tag-orange">待开票</span></td>
+                      <td class="text-mute mono">未录入</td>
+                      <td class="code">06-26 14:30</td>
+                      <td class="center"><a class="row-action">录入</a> <a class="row-action">详情</a></td>
+                    </tr>
+                    <tr>
+                      <td class="cb-col"><input type="checkbox"></td>
+                      <td class="code">INV-202605-0064</td>
+                      <td><span class="tag tag-blue">自动</span></td>
+                      <td class="code">PO202605-0198</td>
+                      <td class="code">DN-0089</td>
+                      <td class="num mono">¥38,300</td>
+                      <td class="center">13%</td>
+                      <td class="center"><span class="tag tag-green">已收款</span></td>
+                      <td class="code">FP-25060001</td>
+                      <td class="code">05-28 11:20</td>
+                      <td class="center"><a class="row-action">详情</a></td>
+                    </tr>
+                    <tr>
+                      <td class="cb-col"><input type="checkbox"></td>
+                      <td class="code">INV-202605-0058</td>
+                      <td><span class="tag tag-orange">手工</span></td>
+                      <td class="text-mute">—</td>
+                      <td class="text-mute">—</td>
+                      <td class="num mono">¥3,200</td>
+                      <td class="center">13%</td>
+                      <td class="center"><span class="tag tag-blue">已开票</span></td>
+                      <td class="code">FP-25058923</td>
+                      <td class="code">05-20 09:14</td>
+                      <td class="center"><a class="row-action">详情</a></td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </section>
+
+
+          <!-- ============ VIEW: INBOUND ============ -->
+          <section class="view" data-view="inbound">
+            <div class="toolbar">
+              <button class="tb-btn primary"><span class="ico ico-check"></span>确认入库 → 生成开票通知</button>
+              <button class="tb-btn"><span class="ico ico-save"></span>保存草稿</button>
+              <div class="tb-sep"></div>
+              <button class="tb-btn"><span class="ico ico-print"></span>打印检收单</button>
+            </div>
+
+            <div class="view-body">
+
+              <fieldset class="fieldset">
+                <legend>納品書 DN202606-0118 · 受入確認 · <span class="tag tag-orange">检收中</span></legend>
+                <div class="fieldset-inner">
+                  <div class="info-grid">
+                    <div class="info-cell"><span class="ic-label">供应商:</span><span class="ic-value">蘇州精工有限</span></div>
+                    <div class="info-cell"><span class="ic-label">关联订单:</span><span class="ic-value mono">PO202606-0233</span></div>
+                    <div class="info-cell"><span class="ic-label">送货时间:</span><span class="ic-value mono">2026-07-05 09:42</span></div>
+                    <div class="info-cell"><span class="ic-label">收货人:</span><span class="ic-value">高橋 太郎</span></div>
+                    <div class="info-cell"><span class="ic-label">仓库:</span><span class="ic-value">蘇州 · A棟 原材料仓</span></div>
+                    <div class="info-cell"><span class="ic-label">追跡番号:</span><span class="ic-value mono">SF1234567890</span></div>
+                  </div>
+                </div>
+              </fieldset>
+
+              <div class="section-title">检收明细 · 三数量对账</div>
+              <div class="grid-wrap" style="margin-top:0;border-top:none;border-radius:0 0 3px 3px">
+                <table class="grid">
+                  <thead>
+                    <tr>
+                      <th>品名</th>
+                      <th class="num">注文数</th>
+                      <th class="num">纳品申报</th>
+                      <th class="num">实际入库</th>
+                      <th class="num">差异</th>
+                      <th>差异原因</th>
+                      <th>合格判定</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td><b>六角螺栓 M8×25 · SUS304</b></td>
+                      <td class="num mono">5,000</td>
+                      <td class="num mono">2,000</td>
+                      <td class="editable num"><input value="1,985" style="text-align:right"></td>
+                      <td class="num mono text-orange">-15</td>
+                      <td class="editable"><select><option>短装</option><option>不良品</option><option>其它</option></select></td>
+                      <td class="editable"><select><option style="color:#3d8b3d">合格 1,985</option><option>部分不合格</option></select></td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+
+              <div class="notice info">
+                <span class="ni">ⓘ</span>
+                <div>确认入库后系统将自动生成开票通知 <b class="mono">INV-202607-xxxx</b>，并推送给供应商门户。</div>
+              </div>
+
+            </div>
+          </section>
+
+
+          <!-- ============ VIEW: INVOICE MANUAL ============ -->
+          <section class="view" data-view="invoice-manual">
+            <div class="toolbar">
+              <button class="tb-btn primary"><span class="ico ico-submit"></span>提交审批</button>
+              <button class="tb-btn"><span class="ico ico-save"></span>保存草稿</button>
+            </div>
+
+            <div class="view-body">
+
+              <fieldset class="fieldset">
+                <legend>手工开票通知 · <span class="mono" style="color:#1f6db5">INV202606-MAN-003</span> · <span class="tag tag-orange">New</span></legend>
+                <div class="fieldset-inner">
+                  <div class="form-row">
+                    <div class="form-field"><label><span class="req">*</span>供应商:</label><div class="input-wrap"><select><option>常州製造所</option></select></div></div>
+                    <div class="form-field"><label><span class="req">*</span>类型:</label><div class="input-wrap"><select><option>服务费</option><option>补差</option><option>调整</option><option>其它</option></select></div></div>
+                    <div class="form-field"><label>关联订单:</label><div class="input-wrap"><input placeholder="可选 · 若有关联订单请填写"></div></div>
+                    <div class="form-field"><label><span class="req">*</span>含税金额:</label><div class="input-wrap"><input value="3,200"></div></div>
+                    <div class="form-field"><label>税率:</label><div class="input-wrap"><select><option>13%</option><option>9%</option><option>6%</option><option>0%</option></select></div></div>
+                    <div class="form-field"><label>币种:</label><div class="input-wrap"><select><option>CNY</option><option>JPY</option></select></div></div>
+                    <div class="form-field full"><label><span class="req">*</span>原因说明:</label><div class="input-wrap"><textarea>2026 年 5 月技术支持服务费补付 · 原合同未涵盖部分。</textarea></div></div>
+                    <div class="form-field full"><label>附件:</label><div class="input-wrap"><div class="dropzone" style="margin:0;padding:14px">📎 拖拽文件至此处 或 <a class="link">浏览选择</a></div></div></div>
+                  </div>
+                </div>
+              </fieldset>
+
+              <div class="notice err">
+                <span class="ni">⚠</span>
+                <div><b>注意</b>：手工开票通知无对应入库记录，必须经过 部门负责人 + 财务 双重审批，并保留完整审计日志。</div>
+              </div>
+
+            </div>
+          </section>
+
+
+          <!-- ============ VIEW: MASTER SUPPLIER ============ -->
+          <section class="view" data-view="master-supplier">
+            <div class="toolbar">
+              <button class="tb-btn primary"><span class="ico ico-add"></span>新建供应商</button>
+              <button class="tb-btn"><span class="ico ico-edit"></span>修改</button>
+              <button class="tb-btn"><span class="ico ico-del"></span>停用</button>
+              <div class="tb-sep"></div>
+              <button class="tb-btn"><span class="ico ico-refresh"></span>刷新</button>
+              <button class="tb-btn"><span class="ico ico-export"></span>导出</button>
+              <button class="tb-btn"><span class="ico ico-import"></span>导入</button>
+              <div class="tb-sep"></div>
+              <span class="tb-label">状态:</span>
+              <select class="tb-select"><option>全部</option><option>合格</option><option>试用</option><option>停用</option></select>
+              <span class="tb-label">区域:</span>
+              <select class="tb-select"><option>全部</option><option>中国</option><option>日本</option></select>
+              <input class="tb-input" placeholder="名称/编号" style="width:140px">
+              <button class="tb-btn"><span class="ico ico-search"></span>查询</button>
+            </div>
+
+            <div class="view-body">
+              <div class="grid-wrap">
+                <table class="grid">
+                  <thead>
+                    <tr>
+                      <th class="cb-col"><input type="checkbox"></th>
+                      <th>编号</th>
+                      <th>供应商名称</th>
+                      <th>类别</th>
+                      <th>联系人</th>
+                      <th>付款条件</th>
+                      <th>门户账号</th>
+                      <th class="center">合格状态</th>
+                      <th>最近交易</th>
+                      <th class="center">操作</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr><td class="cb-col"><input type="checkbox"></td><td class="code">S-00142</td><td><b>蘇州精工有限</b></td><td>标准件 · 紧固件</td><td>王 海涛</td><td>月末 60 日</td><td class="code">sales@suzhou-seiko.cn</td><td class="center"><span class="tag tag-green">合格</span></td><td class="code">06-28</td><td class="center"><a class="row-action">详情</a> <a class="row-action">编辑</a></td></tr>
+                    <tr><td class="cb-col"><input type="checkbox"></td><td class="code">S-00156</td><td><b>東莞鴻基金属</b></td><td>金属加工</td><td>李 国强</td><td>月末 30 日</td><td class="code">order@dghongji.com</td><td class="center"><span class="tag tag-green">合格</span></td><td class="code">06-25</td><td class="center"><a class="row-action">详情</a> <a class="row-action">编辑</a></td></tr>
+                    <tr><td class="cb-col"><input type="checkbox"></td><td class="code">S-00203</td><td><b>無錫アルテック</b></td><td>定制加工</td><td>陈 文军</td><td>月末 90 日</td><td class="code">tanaka@wx-altec.cn</td><td class="center"><span class="tag tag-green">合格</span></td><td class="code">06-22</td><td class="center"><a class="row-action">详情</a> <a class="row-action">编辑</a></td></tr>
+                    <tr><td class="cb-col"><input type="checkbox"></td><td class="code">S-00218</td><td><b>常州製造所</b></td><td>密封件 · 橡胶</td><td>张 莉</td><td>月末 45 日</td><td class="code">li.zhang@cz-mfg.cn</td><td class="center"><span class="tag tag-green">合格</span></td><td class="code">06-20</td><td class="center"><a class="row-action">详情</a> <a class="row-action">编辑</a></td></tr>
+                    <tr><td class="cb-col"><input type="checkbox"></td><td class="code">S-00229</td><td><b>京东工业品</b></td><td>MRO · 平台</td><td class="text-mute">—</td><td>预付</td><td class="code">api-integration</td><td class="center"><span class="tag tag-green">合格</span></td><td class="code">06-29</td><td class="center"><a class="row-action">详情</a></td></tr>
+                    <tr><td class="cb-col"><input type="checkbox"></td><td class="code">S-00231</td><td><b>MISUMI</b></td><td>标准件 · 平台</td><td class="text-mute">—</td><td>月末 30 日</td><td class="code">api-integration</td><td class="center"><span class="tag tag-green">合格</span></td><td class="code">06-26</td><td class="center"><a class="row-action">详情</a></td></tr>
+                    <tr><td class="cb-col"><input type="checkbox"></td><td class="code">S-00245</td><td><b>浙江テクノ精工</b></td><td>金属加工</td><td>吴 强</td><td class="text-mute">—</td><td class="text-mute">未关联</td><td class="center"><span class="tag tag-orange">试用</span></td><td class="text-mute">—</td><td class="center"><a class="row-action">详情</a> <a class="row-action">编辑</a></td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            <div class="pager">
+              <button class="pg-btn">‹</button>
+              <span class="pg-info">第 1 页 / 共 8 页 · 共 142 条供应商</span>
+              <button class="pg-btn">›</button>
+            </div>
+          </section>
+
+
+          <!-- ============ VIEW: MASTER PRICE ============ -->
+          <section class="view" data-view="master-price">
+            <div class="toolbar">
+              <button class="tb-btn"><span class="ico ico-refresh"></span>刷新</button>
+              <button class="tb-btn"><span class="ico ico-export"></span>导出</button>
+              <button class="tb-btn"><span class="ico ico-detail"></span>查看版本历史</button>
+              <div class="tb-sep"></div>
+              <span class="tb-label">物料:</span>
+              <input class="tb-input" placeholder="编号或名称" style="width:140px">
+              <span class="tb-label">供应商:</span>
+              <select class="tb-select"><option>全部</option></select>
+              <span class="tb-label">显示:</span>
+              <select class="tb-select"><option>仅当前生效</option><option>含历史版本</option></select>
+              <button class="tb-btn"><span class="ico ico-search"></span>查询</button>
+            </div>
+
+            <div class="view-body">
+              <div class="grid-wrap">
+                <table class="grid">
+                  <thead>
+                    <tr>
+                      <th>物料编号</th>
+                      <th>物料名称</th>
+                      <th>供应商</th>
+                      <th class="num">单价</th>
+                      <th>币种</th>
+                      <th>版本</th>
+                      <th>有效期</th>
+                      <th>来源询价</th>
+                      <th class="num">变化</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr><td class="code">M-SS-00142</td><td><b>六角螺栓 M8×25</b></td><td>蘇州精工有限</td><td class="num mono">¥3.35</td><td class="center">CNY</td><td class="code">v.2026.07</td><td class="code">2026-07-01 ~ 12-31</td><td class="code">RFQ-0038</td><td class="num text-green mono">↓ -4.3%</td></tr>
+                    <tr><td class="code">M-SS-00142</td><td><b>六角螺栓 M8×25</b></td><td>東莞鴻基金属</td><td class="num mono">¥3.50</td><td class="center">CNY</td><td class="code">v.2026.07</td><td class="code">2026-07-01 ~ 12-31</td><td class="code">RFQ-0038</td><td class="num text-mute mono">→ 0%</td></tr>
+                    <tr><td class="code">M-SS-00156</td><td><b>平垫圈 M8</b></td><td>蘇州精工有限</td><td class="num mono">¥0.78</td><td class="center">CNY</td><td class="code">v.2026.07</td><td class="code">2026-07-01 ~ 12-31</td><td class="code">RFQ-0038</td><td class="num text-green mono">↓ -2.5%</td></tr>
+                    <tr><td class="code">M-SS-00156</td><td><b>平垫圈 M8</b></td><td>常州製造所</td><td class="num mono">¥0.82</td><td class="center">CNY</td><td class="code">v.2026.07</td><td class="code">2026-07-01 ~ 12-31</td><td class="code">RFQ-0038</td><td class="num text-orange mono">↑ +2.5%</td></tr>
+                    <tr><td class="code">M-SS-00203</td><td><b>圆头螺钉 M5×16</b></td><td>東莞鴻基金属</td><td class="num mono">¥1.15</td><td class="center">CNY</td><td class="code">v.2026.07</td><td class="code">2026-07-01 ~ 12-31</td><td class="code">RFQ-0038</td><td class="num text-green mono">↓ -4.2%</td></tr>
+                    <tr style="opacity:.55"><td class="code">M-SS-00203</td><td><b>圆头螺钉 M5×16</b></td><td>東莞鴻基金属</td><td class="num mono">¥1.20</td><td class="center">CNY</td><td class="code">v.2025.12 (归档)</td><td class="code">2025-12-01 ~ 2026-06-30</td><td class="code">RFQ-0011</td><td class="text-mute">—</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </section>
+
+
+          <!-- ============ VIEW: BUDGET ============ -->
+          <section class="view" data-view="budget">
+            <div class="toolbar">
+              <button class="tb-btn primary"><span class="ico ico-import"></span>导入 Excel</button>
+              <button class="tb-btn"><span class="ico ico-export"></span>下载模板</button>
+              <button class="tb-btn"><span class="ico ico-detail"></span>版本历史 (当前 v3)</button>
+              <div class="tb-sep"></div>
+              <button class="tb-btn"><span class="ico ico-refresh"></span>刷新</button>
+              <button class="tb-btn"><span class="ico ico-print"></span>打印</button>
+              <div class="tb-sep"></div>
+              <span class="tb-label">年度:</span>
+              <select class="tb-select"><option>FY2026</option><option>FY2025</option></select>
+              <span class="tb-label">部门:</span>
+              <select class="tb-select"><option>全部</option></select>
+            </div>
+
+            <div class="view-body">
+
+              <div class="stat-row">
+                <div class="stat-card">
+                  <span class="stat-label">年度预算总额</span>
+                  <span class="stat-value">¥24,800,000</span>
+                  <span class="stat-foot">FY2026 · v3 (生效中)</span>
+                </div>
+                <div class="stat-card">
+                  <span class="stat-label">已执行</span>
+                  <span class="stat-value">¥9,142,300</span>
+                  <span class="stat-foot ok">36.9% · YTD</span>
+                </div>
+                <div class="stat-card">
+                  <span class="stat-label">已承诺</span>
+                  <span class="stat-value">¥1,420,500</span>
+                  <span class="stat-foot">已下单未入库</span>
+                </div>
+                <div class="stat-card">
+                  <span class="stat-label">可用余额</span>
+                  <span class="stat-value" style="color:#3d8b3d">¥14,237,200</span>
+                  <span class="stat-foot ok">57.4%</span>
+                </div>
+              </div>
+
+              <div class="section-title">部门 × 费用科目 预算执行</div>
+              <div class="grid-wrap" style="margin-top:0;border-top:none;border-radius:0 0 3px 3px">
+                <table class="grid">
+                  <thead>
+                    <tr>
+                      <th>部门</th>
+                      <th>费用科目</th>
+                      <th class="num">年度预算</th>
+                      <th class="num">已执行</th>
+                      <th class="num">已承诺</th>
+                      <th class="num">余额</th>
+                      <th>执行进度</th>
+                      <th class="center">操作</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr><td>设备保全課</td><td>5302 · 设备消耗品</td><td class="num mono">¥3,200,000</td><td class="num mono">¥1,420,800</td><td class="num mono">¥86,200</td><td class="num mono text-green">¥1,693,000</td><td><span class="prog"><i style="width:47%"></i></span><span class="mono" style="font-size:11px">47.1%</span></td><td class="center"><a class="row-action">详情</a></td></tr>
+                    <tr><td>设备保全課</td><td>5301 · 原材料</td><td class="num mono">¥4,800,000</td><td class="num mono">¥2,180,400</td><td class="num mono">¥420,000</td><td class="num mono text-green">¥2,199,600</td><td><span class="prog"><i style="width:54%"></i></span><span class="mono" style="font-size:11px">54.2%</span></td><td class="center"><a class="row-action">详情</a></td></tr>
+                    <tr><td>生产技術課</td><td>5410 · 外注加工费</td><td class="num mono">¥6,000,000</td><td class="num mono">¥2,840,000</td><td class="num mono">¥580,000</td><td class="num mono text-green">¥2,580,000</td><td><span class="prog"><i style="width:57%"></i></span><span class="mono" style="font-size:11px">57.0%</span></td><td class="center"><a class="row-action">详情</a></td></tr>
+                    <tr style="background:#fbe8e6"><td>R&D</td><td>5601 · 研究开发费</td><td class="num mono">¥3,000,000</td><td class="num mono">¥2,810,000</td><td class="num mono">¥240,000</td><td class="num mono text-red"><b>¥-50,000</b></td><td><span class="prog bad"><i style="width:100%"></i></span><span class="mono text-red" style="font-size:11px">101.7% ⚠</span></td><td class="center"><a class="row-action">详情</a></td></tr>
+                    <tr><td>総務課</td><td>6101 · 办公用品</td><td class="num mono">¥800,000</td><td class="num mono">¥320,400</td><td class="num mono">¥18,300</td><td class="num mono text-green">¥461,300</td><td><span class="prog"><i style="width:42%"></i></span><span class="mono" style="font-size:11px">42.3%</span></td><td class="center"><a class="row-action">详情</a></td></tr>
+                    <tr><td>物流課</td><td>6201 · 包装材料</td><td class="num mono">¥1,500,000</td><td class="num mono">¥580,000</td><td class="num mono">¥28,000</td><td class="num mono text-green">¥892,000</td><td><span class="prog"><i style="width:40%"></i></span><span class="mono" style="font-size:11px">40.5%</span></td><td class="center"><a class="row-action">详情</a></td></tr>
+                  </tbody>
+                </table>
+              </div>
+
+              <div class="section-title">版本历史 · Version History</div>
+              <div class="grid-wrap" style="margin-top:0;border-top:none;border-radius:0 0 3px 3px">
+                <table class="grid">
+                  <thead><tr><th>版本</th><th class="center">状态</th><th>变更类型</th><th>变更人</th><th>提交时间</th><th>审批人</th><th>备注</th><th class="center">操作</th></tr></thead>
+                  <tbody>
+                    <tr><td class="code">v3</td><td class="center"><span class="tag tag-green">生效中</span></td><td>导入修订</td><td>田中 浩</td><td class="code">2026-06-26 16:42</td><td>中村 隆</td><td>设备保全課新设备导入预算 +480k</td><td class="center"><a class="row-action">详情</a></td></tr>
+                    <tr style="opacity:.6"><td class="code">v2</td><td class="center"><span class="tag tag-gray">已归档</span></td><td>导入修订</td><td>佐藤 由美</td><td class="code">2026-04-15 10:20</td><td>中村 隆</td><td>Q1 复盘调整</td><td class="center"><a class="row-action">查看</a></td></tr>
+                    <tr style="opacity:.6"><td class="code">v1</td><td class="center"><span class="tag tag-gray">已归档</span></td><td>初次导入</td><td>佐藤 由美</td><td class="code">2026-01-08 09:00</td><td>中村 隆</td><td>FY2026 年初基准</td><td class="center"><a class="row-action">查看</a></td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </section>
+
+
+          <!-- ============ VIEW: IMPORT EXPORT ============ -->
+          <section class="view" data-view="import-export">
+            <div class="toolbar">
+              <button class="tb-btn"><span class="ico ico-refresh"></span>刷新</button>
+              <button class="tb-btn"><span class="ico ico-export"></span>下载模板</button>
+            </div>
+
+            <div class="view-body">
+
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px">
+
+                <fieldset class="fieldset" style="margin:0">
+                  <legend>↓ 外部订单导入 · 京东 / 米思米</legend>
+                  <div class="fieldset-inner">
+                    <div class="dropzone">
+                      <div style="font-size:24px;color:#a5b8cc">📥</div>
+                      <div>拖拽文件至此处 或 <a class="link">点击选择文件</a></div>
+                      <div class="text-mute mono" style="font-size:11px;margin-top:4px">支持 CSV / XLSX · 最大 10MB</div>
+                    </div>
+                    <div class="text-mute" style="font-size:11px;line-height:1.7">
+                      <b>流程</b>：上传 → 校验（物料/供应商/金额）→ 异常预览 → 用户确认 → 生成订单<br>
+                      <a class="link">📥 京东映射模板.xlsx</a> · <a class="link">📥 米思米映射模板.xlsx</a>
+                    </div>
+                  </div>
+                </fieldset>
+
+                <fieldset class="fieldset" style="margin:0">
+                  <legend>↑ 财务数据导出 · 固定格式</legend>
+                  <div class="fieldset-inner">
+                    <div class="form-row">
+                      <div class="form-field full"><label>导出期间:</label><div class="input-wrap"><input value="2026-06"></div></div>
+                      <div class="form-field full"><label>导出范围:</label><div class="input-wrap"><select><option>已入库订单</option><option>已开票订单</option><option>全部</option></select></div></div>
+                      <div class="form-field full"><label>分组方式:</label><div class="input-wrap"><select><option>按订单</option><option>按纳品书</option><option>按供应商汇总</option></select></div></div>
+                      <div class="form-field full"><label>格式:</label><div class="input-wrap"><select><option>财务系统标准 v2</option><option>CSV 通用</option></select></div></div>
+                    </div>
+                    <button class="tb-btn primary" style="margin-top:8px;width:100%"><span class="ico ico-export"></span>生成导出文件</button>
+                  </div>
+                </fieldset>
+              </div>
+
+              <div class="section-title">导入 / 导出履历</div>
+              <div class="grid-wrap" style="margin-top:0;border-top:none;border-radius:0 0 3px 3px">
+                <table class="grid">
+                  <thead><tr><th>时间</th><th class="center">类型</th><th>来源 / 目标</th><th>文件名</th><th class="num">行数</th><th class="center">状态</th><th>操作人</th><th class="center">操作</th></tr></thead>
+                  <tbody>
+                    <tr><td class="code">2026-06-29 09:42</td><td class="center"><span class="tag tag-blue">导入</span></td><td>米思米</td><td class="code">misumi-202606-batch4.xlsx</td><td class="num mono">8</td><td class="center"><span class="tag tag-green">完了</span></td><td>山田 健一</td><td class="center"><a class="row-action">详情</a></td></tr>
+                    <tr><td class="code">2026-06-28 18:15</td><td class="center"><span class="tag tag-orange">导出</span></td><td>财务系统</td><td class="code">finance-export-202606.csv</td><td class="num mono">142</td><td class="center"><span class="tag tag-green">完了</span></td><td>田中 美香</td><td class="center"><a class="row-action">下载</a></td></tr>
+                    <tr><td class="code">2026-06-28 14:20</td><td class="center"><span class="tag tag-blue">导入</span></td><td>京东</td><td class="code">jd-orders-202606.csv</td><td class="num mono">23</td><td class="center"><span class="tag tag-orange">部分成功 21/23</span></td><td>山田 健一</td><td class="center"><a class="row-action">查看异常</a></td></tr>
+                    <tr><td class="code">2026-06-25 11:08</td><td class="center"><span class="tag tag-blue">导入</span></td><td>京东</td><td class="code">jd-orders-202606w3.csv</td><td class="num mono">15</td><td class="center"><span class="tag tag-green">完了</span></td><td>山田 健一</td><td class="center"><a class="row-action">详情</a></td></tr>
+                  </tbody>
+                </table>
+              </div>
+
+            </div>
+          </section>
+
+        </div>
+      </div>
+    </main>
+  </div>
+</div>
+
+<!-- ============ MODAL: 选择询价类型 ============ -->
+<div class="modal-overlay" id="modal-chooser" role="dialog" aria-modal="true" aria-labelledby="m-chooser-title">
+  <div class="modal-dialog chooser">
+    <div class="modal-head">
+      <div class="m-title" id="m-chooser-title">
+        <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="8" r="6.5"/><path d="M8 5v3l2 1.5"/></svg>
+        新建询价单 · 请选择类型
+      </div>
+      <button class="m-close" data-close-modal aria-label="关闭">×</button>
+    </div>
+    <div class="chooser-body">
+      <div class="ch-hint">请根据询价对象选择对应类型。两种类型审批通过后处理流程不同。</div>
+      <div class="chooser-options">
+        <div class="chooser-card" data-open-modal="modal-rfq-nonstd">
+          <div class="ch-title"><span class="type-tag type-nonstd">NSTD</span>非标性询价</div>
+          <div class="ch-desc">新物料 / 定制品。报价 → 审批 → <b style="color:#a06e1f">自动生成订单草稿</b>。</div>
+        </div>
+        <div class="chooser-card" data-open-modal="modal-rfq-std">
+          <div class="ch-title"><span class="type-tag type-std">STD</span>标准性询价</div>
+          <div class="ch-desc">物料主表已知物料,多家比价 → 审批 → <b style="color:#1f6db5">更新单价主表</b>。</div>
+        </div>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <div class="foot-info">操作员: 山田 健一 · 调达2課</div>
+      <button class="tb-btn" data-close-modal>取消</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============ MODAL: 新建非标询价 ============ -->
+<div class="modal-overlay" id="modal-rfq-nonstd" role="dialog" aria-modal="true" aria-labelledby="m-nonstd-title">
+  <div class="modal-dialog">
+    <div class="modal-head">
+      <div class="m-title" id="m-nonstd-title">
+        <span class="type-tag type-nonstd">NSTD</span>
+        新建非标性询价 · 预分配单号 RFQ202606-0043
+      </div>
+      <button class="m-close" data-close-modal aria-label="关闭">×</button>
+    </div>
+    <div class="modal-body">
+      <fieldset class="fieldset">
+        <legend>基本信息</legend>
+        <div class="fieldset-inner">
+          <div class="form-row">
+            <div class="form-field"><label><span class="req">*</span>询价标题:</label><div class="input-wrap"><input value="定制铝合金支架 · 50 件"></div></div>
+            <div class="form-field"><label><span class="req">*</span>询价类型:</label><div class="input-wrap"><select><option>非标性 NSTD</option><option>标准性 STD</option></select></div></div>
+            <div class="form-field"><label><span class="req">*</span>申请部门:</label><div class="input-wrap"><select><option>设备保全課</option><option>调达2課</option><option>生产技術課</option></select></div></div>
+            <div class="form-field"><label><span class="req">*</span>费用科目:</label><div class="input-wrap"><select><option>5302 · 设备消耗品</option><option>5301 · 原材料</option><option>5410 · 外注加工费</option></select></div></div>
+            <div class="form-field"><label><span class="req">*</span>期望交期:</label><div class="input-wrap"><input type="date" value="2026-07-20"></div></div>
+            <div class="form-field"><label><span class="req">*</span>报价截止:</label><div class="input-wrap"><input type="datetime-local" value="2026-07-02T17:00"></div></div>
+            <div class="form-field"><label>交付地点:</label><div class="input-wrap"><input value="蘇州工場 · A棟"></div></div>
+            <div class="form-field"><label>币种:</label><div class="input-wrap"><select><option>JPY</option><option>CNY</option><option>USD</option></select></div></div>
+            <div class="form-field full"><label>备注:</label><div class="input-wrap"><textarea placeholder="可填写图纸版本、特殊要求等"></textarea></div></div>
+          </div>
+        </div>
+      </fieldset>
+
+      <div class="section-title">
+        <span>明细行 (Detail Lines)</span>
+        <button class="tb-btn"><span class="ico ico-add"></span>追加行</button>
+      </div>
+
+      <div class="grid-wrap" style="margin-top:0;border-top:none;border-radius:0 0 3px 3px">
+        <table class="grid">
+          <thead>
+            <tr>
+              <th class="cb-col"><input type="checkbox"></th>
+              <th class="num">行号</th>
+              <th>物料名称</th>
+              <th>规格 / 备注</th>
+              <th class="num">数量</th>
+              <th>单位</th>
+              <th>图纸</th>
+              <th class="center">操作</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="cb-col"><input type="checkbox"></td>
+              <td class="num mono">01</td>
+              <td class="editable"><input value="铝合金 L-支架"></td>
+              <td class="editable"><input value="120×80×6mm · 6061-T6 · 阳极氧化"></td>
+              <td class="editable num"><input value="50" style="text-align:right"></td>
+              <td class="editable"><input value="PCS" style="width:50px"></td>
+              <td><a class="link">📎 rev2.dwg</a></td>
+              <td class="center"><a class="row-action del">删除</a></td>
+            </tr>
+            <tr>
+              <td class="cb-col"><input type="checkbox"></td>
+              <td class="num mono">02</td>
+              <td class="editable"><input value="不锈钢固定螺栓"></td>
+              <td class="editable"><input value="M8×25 · SUS304"></td>
+              <td class="editable num"><input value="200" style="text-align:right"></td>
+              <td class="editable"><input value="PCS" style="width:50px"></td>
+              <td><a class="link">+ 添加</a></td>
+              <td class="center"><a class="row-action del">删除</a></td>
+            </tr>
+            <tr>
+              <td class="cb-col"><input type="checkbox"></td>
+              <td class="num mono">03</td>
+              <td class="editable"><input value="橡胶减震垫"></td>
+              <td class="editable"><input value="NBR · 30×30×5mm"></td>
+              <td class="editable num"><input value="100" style="text-align:right"></td>
+              <td class="editable"><input value="PCS" style="width:50px"></td>
+              <td><a class="link">+ 添加</a></td>
+              <td class="center"><a class="row-action del">删除</a></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <fieldset class="fieldset">
+        <legend>邀请供应商</legend>
+        <div class="fieldset-inner">
+          <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px">
+            <span class="tag tag-blue">蘇州精工有限 ×</span>
+            <span class="tag tag-blue">東莞鴻基金属 ×</span>
+            <span class="tag tag-blue">無錫アルテック ×</span>
+            <span class="tag tag-blue">常州製造所 ×</span>
+            <button class="tb-btn"><span class="ico ico-add"></span>从主数据选择</button>
+          </div>
+          <div class="text-mute" style="font-size:11px">已选 4 家。发出后系统将通过供应商门户通知,并发送邮件提醒。</div>
+        </div>
+      </fieldset>
+    </div>
+    <div class="modal-foot">
+      <div class="foot-info">
+        <span class="dot"></span>
+        <span>未保存 · 字段必填项 6 / 6 已填写</span>
+      </div>
+      <button class="tb-btn" data-close-modal>取消</button>
+      <button class="tb-btn" data-action="save-draft"><span class="ico ico-save"></span>保存草稿</button>
+      <button class="tb-btn primary" data-action="submit-rfq-nonstd"><span class="ico ico-submit"></span>发出 · 通知供应商</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============ MODAL: 新建标准询价 ============ -->
+<div class="modal-overlay" id="modal-rfq-std" role="dialog" aria-modal="true" aria-labelledby="m-std-title">
+  <div class="modal-dialog">
+    <div class="modal-head">
+      <div class="m-title" id="m-std-title">
+        <span class="type-tag type-std">STD</span>
+        新建标准性询价 · 预分配单号 RFQ202606-0044
+      </div>
+      <button class="m-close" data-close-modal aria-label="关闭">×</button>
+    </div>
+    <div class="modal-body">
+      <fieldset class="fieldset">
+        <legend>基本信息</legend>
+        <div class="fieldset-inner">
+          <div class="form-row">
+            <div class="form-field"><label><span class="req">*</span>询价标题:</label><div class="input-wrap"><input value="Q3 标准件复价 · SUS304 系列"></div></div>
+            <div class="form-field"><label>询价类型:</label><div class="input-wrap"><input value="标准性 STD · 自动锁定" disabled></div></div>
+            <div class="form-field"><label>申请部门:</label><div class="input-wrap"><select><option>调达2課</option></select></div></div>
+            <div class="form-field"><label><span class="req">*</span>报价截止:</label><div class="input-wrap"><input type="datetime-local" value="2026-07-05T17:00"></div></div>
+          </div>
+        </div>
+      </fieldset>
+
+      <div class="section-title">
+        <span>物料明细 · 从主数据选择</span>
+        <button class="tb-btn"><span class="ico ico-add"></span>从主表选择</button>
+      </div>
+
+      <div class="grid-wrap" style="margin-top:0;border-top:none;border-radius:0 0 3px 3px">
+        <table class="grid">
+          <thead>
+            <tr>
+              <th class="cb-col"><input type="checkbox"></th>
+              <th>物料编号</th>
+              <th>名称</th>
+              <th>规格</th>
+              <th class="num">数量</th>
+              <th class="num">当前单价</th>
+              <th>版本</th>
+              <th>推荐供应商</th>
+              <th>有效期至</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="cb-col"><input type="checkbox" checked></td>
+              <td class="code">M-SS-00142</td>
+              <td><b>六角螺栓 M8×25</b></td>
+              <td>SUS304</td>
+              <td class="num">5,000</td>
+              <td class="num">¥3.50</td>
+              <td class="code">v.2025.12</td>
+              <td>蘇州精工 · 東莞鴻基</td>
+              <td class="code">2026-07-31</td>
+            </tr>
+            <tr>
+              <td class="cb-col"><input type="checkbox" checked></td>
+              <td class="code">M-SS-00156</td>
+              <td><b>平垫圈 M8</b></td>
+              <td>SUS304</td>
+              <td class="num">10,000</td>
+              <td class="num">¥0.80</td>
+              <td class="code">v.2025.12</td>
+              <td>蘇州精工 · 常州製造所</td>
+              <td class="code">2026-07-31</td>
+            </tr>
+            <tr>
+              <td class="cb-col"><input type="checkbox" checked></td>
+              <td class="code">M-SS-00203</td>
+              <td><b>圆头螺钉 M5×16</b></td>
+              <td>SUS304</td>
+              <td class="num">3,000</td>
+              <td class="num">¥1.20</td>
+              <td class="code">v.2025.12</td>
+              <td>東莞鴻基 · 無錫アルテック</td>
+              <td class="code">2026-07-31</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="notice warn">
+        <span class="ni">⚠</span>
+        <div><b>审批通过后</b>,本次询价的最优报价将自动写入<b>单价主表</b>,生成新版本(v.2026.07)并将旧版本(v.2025.12)归档。所有正在使用旧单价的下游订单不受影响。</div>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <div class="foot-info">
+        <span class="dot"></span>
+        <span>未保存 · 已选 3 个物料</span>
+      </div>
+      <button class="tb-btn" data-close-modal>取消</button>
+      <button class="tb-btn" data-action="save-draft"><span class="ico ico-save"></span>保存草稿</button>
+      <button class="tb-btn primary" data-action="submit-rfq-std"><span class="ico ico-submit"></span>发出 · 通知供应商</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  // RFQ table data
+  const rfqs = [
+    ['RFQ202606-0042','nonstd','定制铝合金支架 · 50 件','蘇州精工/東莞鴻基/無錫アルテック/常州製造所','3 / 4','tag-orange','报价中','07-02 17:00','山田 健一','06-28 09:14'],
+    ['RFQ202606-0041','std','Q3 标准件复价 · SUS304 系列','蘇州精工/東莞鴻基/常州製造所','3 / 3','tag-purple','待审批','07-05 17:00','佐藤 由美','06-28 11:42'],
+    ['RFQ202606-0040','nonstd','CNC 刀具 · 紧急补充','東莞鴻基/無錫アルテック','2 / 2','tag-green','已通过','—','田中 浩','06-27 16:20'],
+    ['RFQ202606-0039','std','密封件年度复价','常州製造所/蘇州精工','1 / 2','tag-orange','报价中','07-08 17:00','山田 健一','06-27 14:30'],
+    ['RFQ202606-0038','std','Q3 标准件复价 · 紧固件','蘇州精工/東莞鴻基/常州製造所','3 / 3','tag-green','已通过','—','佐藤 由美','06-26 10:15'],
+    ['RFQ202606-0037','nonstd','定制夹具 · 设计变更','無錫アルテック','0 / 1','tag-red','已驳回','—','田中 浩','06-25 17:42'],
+    ['RFQ202606-0036','std','橡胶件复价','常州製造所','1 / 1','tag-green','已通过','—','山田 健一','06-24 09:30'],
+    ['RFQ202606-0035','nonstd','定制铝型材','東莞鴻基/蘇州精工','2 / 2','tag-gray','已关闭','—','佐藤 由美','06-23 15:20'],
+    ['RFQ202606-0034','std','轴承类标准件复价','日精ベアリング','1 / 1','tag-green','已通过','—','田中 浩','06-22 11:05'],
+    ['RFQ202606-0033','nonstd','试做品询价','無錫アルテック/浙江テクノ精工','1 / 2','tag-blue','报价中','07-01 17:00','山田 健一','06-21 16:48'],
+  ];
+  const tbody = document.getElementById('rfq-tbody');
+  tbody.innerHTML = rfqs.map(r => {
+    const typeCell = r[1]==='std'
+      ? '<span class="type-tag type-std">STD</span>'
+      : '<span class="type-tag type-nonstd">NSTD</span>';
+    return `<tr data-type="${r[1]}" data-status="${r[6]}">
+      <td class="cb-col"><input type="checkbox"></td>
+      <td class="code">${r[0]}</td>
+      <td class="center">${typeCell}</td>
+      <td><b>${r[2]}</b></td>
+      <td class="text-mute" style="font-size:11px">${r[3]}</td>
+      <td class="num mono">${r[4]}</td>
+      <td class="center"><span class="tag ${r[5]}">${r[6]}</span></td>
+      <td class="code">${r[7]}</td>
+      <td>${r[8]}</td>
+      <td class="code">${r[9]}</td>
+      <td class="center"><a class="row-action row-detail">详情</a> <a class="row-action row-edit">编辑</a></td>
+    </tr>`;
+  }).join('');
+
+  // Tree menu toggle
+  document.querySelectorAll('.tree-group-head').forEach(h => {
+    h.addEventListener('click', () => {
+      h.parentElement.classList.toggle('open');
+    });
+  });
+
+  // Nav switching & tab management
+  const tabs = document.getElementById('tabs');
+  const content = document.getElementById('content');
+  const views = document.querySelectorAll('.view');
+  const treeItems = document.querySelectorAll('.tree-item');
+
+  const titleMap = {};
+  treeItems.forEach(t => titleMap[t.dataset.view] = t.textContent.trim());
+
+  function activateView(viewName) {
+    // activate view
+    views.forEach(v => v.classList.toggle('active', v.dataset.view === viewName));
+    // activate tree item
+    treeItems.forEach(t => t.classList.toggle('active', t.dataset.view === viewName));
+    // activate tab (add if missing)
+    let tab = tabs.querySelector(`.tab[data-view="${viewName}"]`);
+    if (!tab) {
+      tab = document.createElement('div');
+      tab.className = 'tab';
+      tab.dataset.view = viewName;
+      tab.innerHTML = `<span>${titleMap[viewName] || viewName}</span><span class="close" title="关闭">×</span>`;
+      tabs.appendChild(tab);
+      attachTabHandlers(tab);
+    }
+    tabs.querySelectorAll('.tab').forEach(t => t.classList.toggle('active', t === tab));
+    content.scrollTop = 0;
+  }
+
+  function attachTabHandlers(tab) {
+    tab.addEventListener('click', e => {
+      if (e.target.classList.contains('close')) {
+        e.stopPropagation();
+        const wasActive = tab.classList.contains('active');
+        const sibling = tab.previousElementSibling || tab.nextElementSibling;
+        tab.remove();
+        if (wasActive && sibling) {
+          activateView(sibling.dataset.view);
+        }
+        return;
+      }
+      activateView(tab.dataset.view);
+    });
+  }
+
+  document.querySelectorAll('.tab').forEach(attachTabHandlers);
+
+  treeItems.forEach(t => {
+    t.addEventListener('click', () => activateView(t.dataset.view));
+  });
+
+  // Row click behavior — click row/details → open detail; click edit → open modal
+  document.getElementById('rfq-tbody').addEventListener('click', e => {
+    // 复选框: 交给自身,只更新按钮状态
+    if (e.target.type === 'checkbox') {
+      updateRowSelectionButtons();
+      return;
+    }
+    const tr = e.target.closest('tr');
+    if (!tr) return;
+
+    if (e.target.classList.contains('row-detail')) {
+      e.stopPropagation();
+      tr.classList.add('flash');
+      setTimeout(() => tr.classList.remove('flash'), 500);
+      setTimeout(() => activateView('rfq-detail'), 120);
+      return;
+    }
+    if (e.target.classList.contains('row-edit')) {
+      e.stopPropagation();
+      const isStd = tr.dataset.type === 'std';
+      openModal(isStd ? 'modal-rfq-std' : 'modal-rfq-nonstd');
+      return;
+    }
+    // 点击行的其余部分 → 打开详情
+    tr.classList.add('flash');
+    setTimeout(() => tr.classList.remove('flash'), 500);
+    setTimeout(() => activateView('rfq-detail'), 120);
+  });
+
+  // Update clock in status bars
+  function updateClock() {
+    const d = new Date();
+    const jst = new Date(d.getTime() + (d.getTimezoneOffset() + 9*60)*60000);
+    const pad = n => String(n).padStart(2,'0');
+    const str = `${jst.getFullYear()}-${pad(jst.getMonth()+1)}-${pad(jst.getDate())} ${pad(jst.getHours())}:${pad(jst.getMinutes())}:${pad(jst.getSeconds())} JST`;
+    document.querySelectorAll('.status-bar .si').forEach(si => {
+      if (si.textContent.includes('JST')) si.textContent = str;
+    });
+  }
+  setInterval(updateClock, 1000);
+
+  // ==== Modal handling ====
+  const overlays = document.querySelectorAll('.modal-overlay');
+
+  function openModal(id) {
+    // 关闭所有其他弹窗(用于"类型选择 → 表单弹窗"切换)
+    overlays.forEach(o => o.classList.remove('show'));
+    const m = document.getElementById(id);
+    if (!m) return;
+    m.classList.add('show');
+    document.body.classList.add('modal-open');
+    // 自动聚焦第一个可输入元素
+    setTimeout(() => {
+      const focusable = m.querySelector('input:not([disabled]),select:not([disabled]),textarea:not([disabled])');
+      if (focusable) focusable.focus();
+    }, 50);
+  }
+
+  function closeAllModals() {
+    overlays.forEach(o => o.classList.remove('show'));
+    document.body.classList.remove('modal-open');
+  }
+
+  // 触发:工具栏 "新增" 按钮 → 打开类型选择弹窗
+  const btnNew = document.getElementById('btn-new-rfq');
+  if (btnNew) btnNew.addEventListener('click', () => openModal('modal-chooser'));
+
+  // 弹窗内 [data-open-modal] 按钮 → 切换到目标弹窗
+  document.querySelectorAll('[data-open-modal]').forEach(el => {
+    el.addEventListener('click', e => {
+      e.stopPropagation();
+      openModal(el.getAttribute('data-open-modal'));
+    });
+  });
+
+  // 关闭按钮
+  document.querySelectorAll('[data-close-modal]').forEach(el => {
+    el.addEventListener('click', e => {
+      e.stopPropagation();
+      closeAllModals();
+    });
+  });
+
+  // 点击弹窗遮罩(空白处)关闭
+  overlays.forEach(o => {
+    o.addEventListener('click', e => {
+      if (e.target === o) closeAllModals();
+    });
+  });
+
+  // ESC 键关闭
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape' && document.querySelector('.modal-overlay.show')) {
+      closeAllModals();
+    }
+  });
+
+  // ============================================
+  // ==== Toast 通知系统 ====
+  // ============================================
+  const toastIcons = { ok:'✓', info:'i', warn:'!', err:'×' };
+  window.toast = function(msg, type = 'ok', duration = 3000) {
+    let c = document.querySelector('.toast-container');
+    if (!c) {
+      c = document.createElement('div');
+      c.className = 'toast-container';
+      document.body.appendChild(c);
+    }
+    const t = document.createElement('div');
+    t.className = 'toast ' + type;
+    t.innerHTML = `<span class="t-icon">${toastIcons[type] || 'i'}</span><span>${msg}</span>`;
+    c.appendChild(t);
+    setTimeout(() => {
+      t.classList.add('leaving');
+      setTimeout(() => t.remove(), 260);
+    }, duration);
+  };
+
+  // ============================================
+  // ==== Stat cards 关联跳转 ====
+  // ============================================
+  document.querySelectorAll('.stat-card[data-jump]').forEach(card => {
+    card.addEventListener('click', () => {
+      const target = card.getAttribute('data-jump');
+      if (target === 'approval-list') {
+        activateView('approval-list');
+        toast('已切换到待审批一览', 'info', 2000);
+      } else if (target === 'rfq-list-filter-active') {
+        // 已在rfq-list,仅筛选到"报价中"
+        const statusSel = document.querySelector('.view[data-view="rfq-list"] .toolbar .tb-select:nth-of-type(2)');
+        if (statusSel) {
+          statusSel.value = '报价中';
+          applyRfqFilters();
+        }
+        toast('已筛选状态为"报价中"的询价', 'info', 2000);
+      }
+    });
+  });
+
+  // ============================================
+  // ==== 询价一览: 搜索 + 筛选 ====
+  // ============================================
+  function applyRfqFilters() {
+    const view = document.querySelector('.view[data-view="rfq-list"]');
+    const searchInput = view.querySelector('.search-input');
+    const selects = view.querySelectorAll('.toolbar .tb-select');
+    const typeSel = selects[0], statusSel = selects[1];
+
+    const q = (searchInput.value || '').toLowerCase().trim();
+    const typeVal = typeSel.value;
+    const statusVal = statusSel.value;
+
+    let visible = 0;
+    document.querySelectorAll('#rfq-tbody tr').forEach(tr => {
+      let show = true;
+      if (q && !tr.textContent.toLowerCase().includes(q)) show = false;
+      if (show && typeVal !== '全部类型') {
+        const typeText = tr.querySelector('.type-tag').textContent;
+        if (typeVal === '标准性' && typeText !== 'STD') show = false;
+        if (typeVal === '非标性' && typeText !== 'NSTD') show = false;
+      }
+      if (show && statusVal !== '全部状态') {
+        const stat = tr.dataset.status || '';
+        if (stat !== statusVal) show = false;
+      }
+      tr.style.display = show ? '' : 'none';
+      if (show) visible++;
+    });
+    // 更新计数
+    const pi = document.querySelector('.view[data-view="rfq-list"] .pager .pg-info');
+    if (pi) pi.innerHTML = `共 <b>${visible}</b> 条 · 当前 1-${Math.min(visible, 10)}`;
+  }
+
+  (function bindRfqFilters(){
+    const view = document.querySelector('.view[data-view="rfq-list"]');
+    if (!view) return;
+    const searchInput = view.querySelector('.search-input');
+    const selects = view.querySelectorAll('.toolbar .tb-select');
+    if (searchInput) searchInput.addEventListener('input', applyRfqFilters);
+    selects.forEach(sel => sel.addEventListener('change', applyRfqFilters));
+  })();
+
+  // ============================================
+  // ==== 修改/删除按钮 随选择状态启用/禁用 ====
+  // ============================================
+  function updateRowSelectionButtons() {
+    const view = document.querySelector('.view[data-view="rfq-list"]');
+    if (!view) return;
+    const buttons = view.querySelectorAll('.toolbar .tb-btn');
+    // buttons[0] = 新增, [1] = 修改, [2] = 删除
+    const anyChecked = view.querySelectorAll('#rfq-tbody input[type=checkbox]:checked').length > 0;
+    if (buttons[1]) buttons[1].disabled = !anyChecked;
+    if (buttons[2]) buttons[2].disabled = !anyChecked;
+  }
+  // 全选复选框
+  const headerCheckbox = document.querySelector('.view[data-view="rfq-list"] .grid thead input[type=checkbox]');
+  if (headerCheckbox) {
+    headerCheckbox.addEventListener('change', () => {
+      document.querySelectorAll('#rfq-tbody input[type=checkbox]').forEach(cb => {
+        if (cb.closest('tr').style.display !== 'none') cb.checked = headerCheckbox.checked;
+      });
+      updateRowSelectionButtons();
+    });
+  }
+  updateRowSelectionButtons();
+
+  // ============================================
+  // ==== 删除按钮 · 二次确认(toast形式) ====
+  // ============================================
+  const rfqListButtons = document.querySelectorAll('.view[data-view="rfq-list"] .toolbar .tb-btn');
+  if (rfqListButtons[1]) {
+    rfqListButtons[1].addEventListener('click', () => {
+      if (rfqListButtons[1].disabled) return;
+      const count = document.querySelectorAll('#rfq-tbody input[type=checkbox]:checked').length;
+      const tr = document.querySelector('#rfq-tbody input[type=checkbox]:checked')?.closest('tr');
+      if (tr) {
+        const isStd = tr.dataset.type === 'std';
+        openModal(isStd ? 'modal-rfq-std' : 'modal-rfq-nonstd');
+        toast(`已进入编辑模式(${count} 项已选)`, 'info', 2000);
+      }
+    });
+  }
+  if (rfqListButtons[2]) {
+    rfqListButtons[2].addEventListener('click', () => {
+      if (rfqListButtons[2].disabled) return;
+      const count = document.querySelectorAll('#rfq-tbody input[type=checkbox]:checked').length;
+      document.querySelectorAll('#rfq-tbody input[type=checkbox]:checked').forEach(cb => {
+        const tr = cb.closest('tr');
+        tr.style.transition = 'all .3s';
+        tr.style.opacity = '0';
+        tr.style.transform = 'translateX(20px)';
+        setTimeout(() => tr.remove(), 300);
+      });
+      setTimeout(() => {
+        updateRowSelectionButtons();
+        applyRfqFilters();
+      }, 320);
+      toast(`已删除 ${count} 条询价单`, 'ok');
+    });
+  }
+
+  // ============================================
+  // ==== 返回按钮 (data-back) ====
+  // ============================================
+  document.querySelectorAll('[data-back]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      activateView(btn.getAttribute('data-back'));
+    });
+  });
+
+  // ============================================
+  // ==== 通用 data-action 按钮 ====
+  // ============================================
+  document.querySelectorAll('[data-action]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const action = btn.getAttribute('data-action');
+      switch (action) {
+        case 'submit-approval':
+          toast('已提交审批,预计 1 个工作日内完成', 'ok');
+          setTimeout(() => activateView('rfq-list'), 600);
+          break;
+        case 'save':
+          toast('已保存', 'ok', 1800);
+          break;
+        case 'save-draft':
+          toast('草稿已保存', 'info', 1800);
+          break;
+        case 'submit-rfq-nonstd':
+          closeAllModals();
+          setTimeout(() => toast('非标询价单已发出,已通知 4 家供应商', 'ok'), 100);
+          break;
+        case 'submit-rfq-std':
+          closeAllModals();
+          setTimeout(() => toast('标准询价单已发出,已通知 3 家供应商', 'ok'), 100);
+          break;
+      }
+    });
+  });
+
+  // ============================================
+  // ==== data-toast 按钮 (占位提示) ====
+  // ============================================
+  document.querySelectorAll('[data-toast]').forEach(el => {
+    el.addEventListener('click', e => {
+      e.preventDefault();
+      toast(el.getAttribute('data-toast'), 'info', 2200);
+    });
+  });
+
+  // ============================================
+  // ==== 审批一览: 通过/驳回/详情 ====
+  // ============================================
+  document.querySelectorAll('.appr-card').forEach(card => {
+    const buttons = card.querySelectorAll('.tb-btn');
+    buttons.forEach(btn => {
+      const label = btn.textContent.trim();
+      if (btn.classList.contains('primary')) {
+        // 通过
+        btn.addEventListener('click', () => {
+          card.classList.add('removing');
+          toast('已通过 · ' + label.split(' ').pop(), 'ok', 2200);
+          setTimeout(() => card.remove(), 260);
+        });
+      } else if (btn.classList.contains('danger')) {
+        // 驳回
+        btn.addEventListener('click', () => {
+          card.classList.add('removing');
+          toast('已驳回', 'warn', 2200);
+          setTimeout(() => card.remove(), 260);
+        });
+      } else if (label === '详情') {
+        // 详情 → 跳询价详情页(简化,统一跳同一个详情)
+        btn.addEventListener('click', () => {
+          activateView('rfq-detail');
+        });
+      }
+    });
+  });
+
+  // ============================================
+  // ==== 供应商首页 · 询价行点击 → 报价页面 ====
+  // ============================================
+  const supplierRfqTbl = document.getElementById('supplier-rfq-tbl');
+  if (supplierRfqTbl) {
+    supplierRfqTbl.addEventListener('click', e => {
+      const tr = e.target.closest('tr.clickable-row');
+      if (!tr) return;
+      const rfqNo = tr.dataset.rfq;
+      tr.classList.add('flash');
+      setTimeout(() => tr.classList.remove('flash'), 500);
+      setTimeout(() => {
+        activateView('supplier-quote');
+        toast(`已进入 ${rfqNo} 的报价页面`, 'info', 2200);
+      }, 120);
+    });
+  }
+
+  // 供应商首页的"待处理订单"里 [data-goto] 快捷跳转
+  document.querySelectorAll('[data-goto]').forEach(el => {
+    el.addEventListener('click', e => {
+      e.preventDefault();
+      e.stopPropagation();
+      activateView(el.getAttribute('data-goto'));
+    });
+  });
+
+  // Context bar 面包屑的点击返回
+  document.querySelectorAll('.crumb-link[data-back]').forEach(el => {
+    el.addEventListener('click', () => {
+      activateView(el.getAttribute('data-back'));
+    });
+  });
+
+  // 供应商stat卡"待报价询价"点击 → 滚到列表
+  const supplierRfqStat = document.querySelector('.stat-card[data-jump="supplier-rfq-list"]');
+  if (supplierRfqStat) {
+    supplierRfqStat.addEventListener('click', () => {
+      const wrap = document.getElementById('supplier-rfq-wrap');
+      if (wrap) {
+        wrap.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        // 短暂高亮
+        wrap.style.transition = 'box-shadow .3s';
+        wrap.style.boxShadow = '0 0 0 3px rgba(31,109,181,.25)';
+        setTimeout(() => wrap.style.boxShadow = '', 800);
+      }
+    });
+  }
+
+  // 提交报价的data-action处理
+  document.querySelectorAll('[data-action="submit-quote"]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      toast('报价已提交,采购方将在收到通知后审核', 'ok');
+      setTimeout(() => activateView('supplier-home'), 600);
+    });
+  });
+
+  // ============================================
+  // ==== 订单一览 · 行内动作 & 取消订单入口 ====
+  // ============================================
+  function openOrderCancelFor(tr) {
+    if (!tr) return;
+    const po = tr.dataset.po;
+    const supplier = tr.dataset.supplier || '';
+    const amount = tr.dataset.amount || '';
+    const title = tr.dataset.title || '';
+
+    // 写入上下文条 + 表单内的原订单信息
+    const set = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
+    set('cancel-ctx-po', po);
+    set('cancel-ctx-supplier', supplier);
+    set('cancel-ctx-title', title);
+    set('cancel-ctx-amount', amount);
+    set('cancel-form-po', po);
+    set('cancel-form-supplier', supplier);
+    set('cancel-form-amount', amount);
+
+    activateView('order-cancel');
+    toast(`已进入 ${po} 的取消联络书`, 'info', 2200);
+  }
+
+  const orderTbl = document.getElementById('order-tbl');
+  if (orderTbl) {
+    orderTbl.addEventListener('click', e => {
+      if (e.target.type === 'checkbox') return;
+      const tr = e.target.closest('tr');
+      if (!tr) return;
+
+      if (e.target.classList.contains('row-cancel')) {
+        e.stopPropagation();
+        if (tr.dataset.cancelable !== '1') {
+          toast('此订单当前状态不支持取消', 'warn');
+          return;
+        }
+        openOrderCancelFor(tr);
+        return;
+      }
+      if (e.target.classList.contains('row-inbound')) {
+        e.stopPropagation();
+        activateView('inbound');
+        toast(`已进入 ${tr.dataset.po} 的入库处理`, 'info', 2200);
+        return;
+      }
+      if (e.target.classList.contains('row-detail')) {
+        e.stopPropagation();
+        toast(`${tr.dataset.po} 详情页 (开发中)`, 'info');
+        return;
+      }
+    });
+  }
+
+  // 工具栏"取消订单"批量入口
+  const btnCancelOrder = document.getElementById('btn-cancel-order');
+  if (btnCancelOrder) {
+    btnCancelOrder.addEventListener('click', () => {
+      const checked = document.querySelectorAll('#order-tbl tbody input[type=checkbox]:checked');
+      if (checked.length === 0) {
+        toast('请先勾选要取消的订单', 'warn');
+        return;
+      }
+      if (checked.length > 1) {
+        toast('取消联络书一次只能针对一张订单,请只勾选 1 项', 'warn');
+        return;
+      }
+      const tr = checked[0].closest('tr');
+      if (tr.dataset.cancelable !== '1') {
+        toast(`订单 ${tr.dataset.po} 状态为「${tr.querySelector('.tag').textContent.trim()}」,不支持取消`, 'warn', 3500);
+        return;
+      }
+      openOrderCancelFor(tr);
+    });
+  }
+
+  // 订单一览 · 搜索 + 筛选 实时过滤
+  (function bindOrderFilters(){
+    const view = document.querySelector('.view[data-view="order-list"]');
+    if (!view) return;
+    const searchInput = view.querySelector('.search-input');
+    const selects = view.querySelectorAll('.toolbar .tb-select');
+    function applyFilters(){
+      const q = (searchInput.value||'').toLowerCase().trim();
+      const st = selects[0].value, src = selects[1].value;
+      document.querySelectorAll('#order-tbl tbody tr').forEach(tr => {
+        let show = true;
+        if (q && !tr.textContent.toLowerCase().includes(q)) show = false;
+        if (show && st !== '全部状态'){
+          const stTag = tr.querySelector('td.center .tag');
+          if (!stTag || !stTag.textContent.includes(st)) show = false;
+        }
+        if (show && src !== '全部来源'){
+          const srcCell = tr.querySelectorAll('td')[2].textContent;
+          if (!srcCell.includes(src === '询价' ? '' : src)) {
+            // 特殊: NSTD/STD 都是"询价"来源
+            if (src === '询价' && !srcCell.match(/STD|NSTD/)) show = false;
+            else if (src !== '询价' && !srcCell.includes(src)) show = false;
+          }
+        }
+        tr.style.display = show ? '' : 'none';
+      });
+    }
+    if (searchInput) searchInput.addEventListener('input', applyFilters);
+    selects.forEach(sel => sel.addEventListener('change', applyFilters));
+  })();
+
+  // ============================================
+  // ==== 页面加载完成后,做一次友好的欢迎 ====
+  // ============================================
+  setTimeout(() => {
+    toast('欢迎回来,山田健一 · 您有 6 件待审批', 'info', 3500);
+  }, 400);
+</script>
+
+</body>
+</html>
