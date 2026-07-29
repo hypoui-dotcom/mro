@@ -588,8 +588,13 @@
             title: '采购管理',
             icon: 'fa fa-shopping-cart',
             expanded: false,
-            children: Array.from({ length: 5 }, (_, i) => ({ key: 'p' + (i + 1), name: '预留菜单' + (i + 1), placeholder: true,
-                href: '#' }))
+            children: [
+                    { key: 'purchase_inquiry', name: '采购询价管理', href: 'purchase_inquiry.html' },
+                    { key: 'p1', name: '预留菜单1', placeholder: true, href: '#' },
+                    { key: 'p2', name: '预留菜单2', placeholder: true, href: '#' },
+                    { key: 'p3', name: '预留菜单3', placeholder: true, href: '#' },
+                    { key: 'p4', name: '预留菜单4', placeholder: true, href: '#' },
+                 ]
         },
         {
             key: 'inventory',

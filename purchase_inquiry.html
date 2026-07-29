@@ -1,0 +1,1943 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MRO系统 - 采购询价管理</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: "Helvetica Neue", Helvetica, "PingFang SC", "Microsoft YaHei", Arial, sans-serif;
+            background: #f0f2f5;
+            min-height: 100vh;
+            overflow: hidden;
+        }
+
+        .main-container {
+            display: flex;
+            height: 100vh;
+        }
+
+        /* ========== 左侧菜单 ========== */
+        .sidebar {
+            width: 260px;
+            background: #304156;
+            color: #bfcbd9;
+            overflow-y: auto;
+            overflow-x: hidden;
+            flex-shrink: 0;
+            box-shadow: 2px 0 6px rgba(0, 0, 0, 0.06);
+            display: flex;
+            flex-direction: column;
+            padding: 0;
+        }
+        .sidebar .logo-area {
+            padding: 16px 20px 12px;
+            font-size: 16px;
+            font-weight: 700;
+            color: #fff;
+            letter-spacing: 1px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            white-space: nowrap;
+        }
+        .sidebar .logo-area i {
+            font-size: 20px;
+            color: #409eff;
+        }
+        .sidebar .menu-list {
+            list-style: none;
+            padding: 6px 0;
+            flex: 1;
+        }
+        .sidebar .menu-list .level-0 {
+            position: relative;
+        }
+        .sidebar .menu-list .level-0 > a {
+            display: flex;
+            align-items: center;
+            padding: 13px 20px;
+            font-size: 14px;
+            font-weight: 600;
+            color: #e0e6ed;
+            text-decoration: none;
+            transition: background 0.2s;
+            white-space: nowrap;
+            cursor: pointer;
+        }
+        .sidebar .menu-list .level-0 > a:hover {
+            background: rgba(255, 255, 255, 0.04);
+        }
+        .sidebar .menu-list .level-0.active > a {
+            background: rgba(64, 158, 255, 0.15);
+            color: #409eff;
+        }
+        .sidebar .menu-list .level-0 .arrow {
+            margin-left: auto;
+            font-size: 12px;
+            transition: transform 0.25s;
+            opacity: 0.7;
+        }
+        .sidebar .menu-list .level-0.expanded .arrow {
+            transform: rotate(90deg);
+        }
+        .sidebar .submenu {
+            list-style: none;
+            overflow: hidden;
+            max-height: 0;
+            transition: max-height 0.3s ease;
+            background: rgba(0, 0, 0, 0.08);
+        }
+        .sidebar .level-0.expanded .submenu {
+            max-height: 600px;
+        }
+        .sidebar .submenu li a {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 20px 10px 44px;
+            font-size: 13px;
+            color: #b3bfcc;
+            text-decoration: none;
+            border-left: 3px solid transparent;
+            transition: all 0.2s;
+            white-space: nowrap;
+            cursor: pointer;
+        }
+        .sidebar .submenu li a:hover {
+            background: rgba(255, 255, 255, 0.06);
+            color: #d3dce6;
+        }
+        .sidebar .submenu li.active a {
+            background: rgba(64, 158, 255, 0.15);
+            color: #409eff;
+            border-left-color: #409eff;
+            font-weight: 600;
+        }
+        .sidebar .submenu li a .menu-icon {
+            font-size: 6px;
+            width: 12px;
+            text-align: center;
+            opacity: 0.5;
+        }
+        .sidebar .submenu li.active a .menu-icon {
+            opacity: 1;
+            color: #409eff;
+        }
+        .sidebar .menu-divider {
+            height: 1px;
+            background: rgba(255, 255, 255, 0.06);
+            margin: 4px 0;
+        }
+        .sidebar .submenu li.placeholder-item a {
+            color: #5a6a7a;
+            font-style: italic;
+            cursor: default;
+        }
+        .sidebar .submenu li.placeholder-item a:hover {
+            background: transparent;
+            color: #5a6a7a;
+        }
+
+        /* ========== 右侧内容 ========== */
+        .content-area {
+            flex: 1;
+            overflow-y: auto;
+            background: #f0f2f5;
+            padding: 20px;
+        }
+        .content-card {
+            background: #fff;
+            border-radius: 6px;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
+            padding: 20px 24px;
+            min-height: calc(100vh - 40px);
+        }
+        .page-title {
+            font-size: 16px;
+            font-weight: 600;
+            color: #303133;
+            margin-bottom: 18px;
+            padding-bottom: 14px;
+            border-bottom: 1px solid #ebeef5;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .page-title::before {
+            content: '';
+            width: 4px;
+            height: 18px;
+            background: #409eff;
+            border-radius: 2px;
+        }
+        .page-title .total-badge {
+            background: #ecf5ff;
+            color: #409eff;
+            padding: 0 12px;
+            border-radius: 12px;
+            font-size: 13px;
+            font-weight: 400;
+            margin-left: 8px;
+        }
+
+        /* ========== 查询区域 ========== */
+        .search-box {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px 16px;
+            align-items: center;
+            padding: 16px 20px;
+            background: #fafbfc;
+            border-radius: 6px;
+            margin-bottom: 16px;
+            border: 1px solid #ebeef5;
+        }
+        .search-box .search-item {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .search-box .search-item .label {
+            font-size: 13px;
+            color: #606266;
+            font-weight: 500;
+            white-space: nowrap;
+            width: 70px;
+            text-align: right;
+            flex-shrink: 0;
+        }
+        .search-box .search-item input,
+        .search-box .search-item select {
+            padding: 8px 12px;
+            border: 1px solid #dcdfe6;
+            border-radius: 4px;
+            font-size: 13px;
+            outline: none;
+            background: #fff;
+            width: 160px;
+            flex-shrink: 0;
+        }
+        .search-box .search-item input:focus,
+        .search-box .search-item select:focus {
+            border-color: #409eff;
+            box-shadow: 0 0 0 2px rgba(64, 158, 255, 0.1);
+        }
+        .search-box .search-item .date-range {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+        .search-box .search-item .date-range input {
+            width: 140px;
+        }
+        .search-box .search-item .date-range span {
+            font-size: 13px;
+            color: #909399;
+        }
+        .search-box .search-item.btn-group {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-left: auto;
+        }
+        .search-box .search-item.btn-group .btn {
+            padding: 8px 18px;
+        }
+
+        /* ========== 统计栏 ========== */
+        .stat-bar {
+            display: flex;
+            gap: 24px;
+            padding: 8px 0 12px 0;
+            flex-wrap: wrap;
+            border-bottom: 1px solid #ebeef5;
+            margin-bottom: 14px;
+        }
+        .stat-bar .stat-item {
+            font-size: 13px;
+            color: #888;
+        }
+        .stat-bar .stat-item .num {
+            font-weight: 600;
+            color: #333;
+            margin-right: 2px;
+        }
+        .stat-bar .stat-item .num.blue {
+            color: #409eff;
+        }
+        .stat-bar .stat-item .num.green {
+            color: #67c23a;
+        }
+        .stat-bar .stat-item .num.orange {
+            color: #e6a23c;
+        }
+        .stat-bar .stat-item .num.gray {
+            color: #909399;
+        }
+        .stat-bar .stat-item .num.red {
+            color: #f56c6c;
+        }
+
+        /* ========== 工具栏 ========== */
+        .toolbar-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 14px;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+        .toolbar-row .left {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        .toolbar-row .right {
+            font-size: 13px;
+            color: #909399;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .toolbar-row .right .count {
+            color: #409eff;
+            font-weight: 600;
+        }
+
+        /* ========== 通用按钮 ========== */
+        .btn {
+            padding: 8px 18px;
+            border-radius: 4px;
+            font-size: 13px;
+            cursor: pointer;
+            border: 1px solid #dcdfe6;
+            background: #fff;
+            color: #606266;
+            transition: all 0.2s;
+            font-weight: 500;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            white-space: nowrap;
+        }
+        .btn:hover {
+            color: #409eff;
+            border-color: #c6e2ff;
+            background: #ecf5ff;
+        }
+        .btn.primary {
+            background: #409eff;
+            color: #fff;
+            border-color: #409eff;
+        }
+        .btn.primary:hover {
+            background: #337ecc;
+            border-color: #337ecc;
+        }
+        .btn.success {
+            background: #67c23a;
+            color: #fff;
+            border-color: #67c23a;
+        }
+        .btn.success:hover {
+            background: #5daf34;
+        }
+        .btn.warning {
+            background: #e6a23c;
+            color: #fff;
+            border-color: #e6a23c;
+        }
+        .btn.warning:hover {
+            background: #cf9236;
+        }
+        .btn.danger {
+            background: #f56c6c;
+            color: #fff;
+            border-color: #f56c6c;
+        }
+        .btn.danger:hover {
+            background: #d94040;
+        }
+        .btn.small {
+            padding: 5px 12px;
+            font-size: 12px;
+        }
+
+        /* 下拉菜单按钮 */
+        .dropdown-btn {
+            position: relative;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+        }
+        .dropdown-btn .dropdown-icon {
+            font-size: 12px;
+            margin-left: 2px;
+        }
+        .dropdown-menu {
+            display: none;
+            position: absolute;
+            top: 100%;
+            left: 0;
+            background: #fff;
+            border: 1px solid #dcdfe6;
+            border-radius: 4px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
+            z-index: 100;
+            min-width: 140px;
+            padding: 4px 0;
+        }
+        .dropdown-menu.show {
+            display: block;
+        }
+        .dropdown-menu .dropdown-item {
+            padding: 8px 18px;
+            font-size: 13px;
+            color: #303133;
+            cursor: pointer;
+            transition: background 0.15s;
+        }
+        .dropdown-menu .dropdown-item:hover {
+            background: #ecf5ff;
+            color: #409eff;
+        }
+
+        /* ========== 表格 - 优化列宽 + 操作列固定 ========== */
+        .table-wrap {
+            overflow-x: auto;
+            margin-top: 4px;
+            position: relative;
+        }
+        .data-table {
+            width: 100%;
+            border-collapse: separate;
+            border-spacing: 0;
+            font-size: 13px;
+            min-width: 1400px;
+        }
+        .data-table thead th {
+            background: #f5f7fa;
+            color: #606266;
+            font-weight: 600;
+            padding: 10px 10px;
+            text-align: left;
+            border-bottom: 2px solid #e4e7ed;
+            font-size: 12px;
+            white-space: nowrap;
+            position: sticky;
+            top: 0;
+            z-index: 10;
+        }
+        .data-table tbody td {
+            padding: 9px 10px;
+            border-bottom: 1px solid #ebeef5;
+            color: #303133;
+            vertical-align: middle;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        .data-table tbody tr:hover {
+            background: #f5f7fa;
+        }
+
+        /* ---------- 每列宽度优化 ---------- */
+        .data-table .col-checkbox { width: 40px; min-width: 40px; max-width: 40px; text-align: center; }
+        .data-table .col-code { width: 130px; min-width: 130px; max-width: 130px; }
+        .data-table .col-type { width: 70px; min-width: 70px; max-width: 70px; text-align: center; }
+        .data-table .col-dept { width: 90px; min-width: 90px; max-width: 90px; }
+        .data-table .col-subject { width: 150px; min-width: 150px; max-width: 180px; }
+        .data-table .col-subject .ellipsis {
+            display: inline-block;
+            max-width: 150px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+        .data-table .col-status { width: 90px; min-width: 90px; max-width: 90px; text-align: center; }
+        .data-table .col-supplier-count { width: 70px; min-width: 70px; max-width: 70px; text-align: center; }
+        .data-table .col-quoted-count { width: 70px; min-width: 70px; max-width: 70px; text-align: center; }
+        .data-table .col-max-price { width: 100px; min-width: 100px; max-width: 100px; text-align: right; }
+        .data-table .col-min-price { width: 100px; min-width: 100px; max-width: 100px; text-align: right; }
+        .data-table .col-approve { width: 90px; min-width: 90px; max-width: 90px; text-align: center; }
+        .data-table .col-creator { width: 80px; min-width: 80px; max-width: 80px; text-align: center; }
+        .data-table .col-date { width: 100px; min-width: 100px; max-width: 100px; text-align: center; }
+
+        /* ---------- 操作列固定（始终可见） ---------- */
+        .data-table .col-operation {
+            position: sticky;
+            right: 0;
+            background: #fff;
+            z-index: 5;
+            box-shadow: -4px 0 12px rgba(0, 0, 0, 0.06);
+            min-width: 200px;
+            max-width: 240px;
+            white-space: nowrap;
+        }
+        .data-table thead .col-operation {
+            background: #f5f7fa;
+            z-index: 12;
+            box-shadow: -4px 0 12px rgba(0, 0, 0, 0.06);
+        }
+        .data-table tbody tr:hover .col-operation {
+            background: #f5f7fa;
+        }
+
+        /* ---------- 状态标签 ---------- */
+        .status-tag {
+            display: inline-block;
+            padding: 2px 10px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: 500;
+            white-space: nowrap;
+        }
+        .status-tag.draft {
+            background: #f4f4f5;
+            color: #909399;
+        }
+        .status-tag.submitted {
+            background: #e6f0ff;
+            color: #409eff;
+        }
+        .status-tag.inquiry {
+            background: #fef0e6;
+            color: #e6a23c;
+        }
+        .status-tag.quoted {
+            background: #e6f7e6;
+            color: #389e0d;
+        }
+        .status-tag.approving {
+            background: #f0e6ff;
+            color: #7a3bcc;
+        }
+        .status-tag.rejected {
+            background: #fff1f0;
+            color: #cf1322;
+        }
+        .status-tag.purchased {
+            background: #e6f7ff;
+            color: #1890ff;
+        }
+        .status-tag.cancelled {
+            background: #f5f5f5;
+            color: #bfbfbf;
+        }
+        .status-tag.closed {
+            background: #f5f5f5;
+            color: #bfbfbf;
+        }
+
+        .approve-tag {
+            display: inline-block;
+            padding: 2px 10px;
+            border-radius: 10px;
+            font-size: 12px;
+            font-weight: 500;
+            white-space: nowrap;
+        }
+        .approve-tag.pending {
+            background: #fef0e6;
+            color: #e6a23c;
+        }
+        .approve-tag.approving {
+            background: #e6f7ff;
+            color: #1890ff;
+        }
+        .approve-tag.approved {
+            background: #f6ffed;
+            color: #52c41a;
+        }
+        .approve-tag.rejected {
+            background: #fef0f0;
+            color: #f56c6c;
+        }
+        .approve-tag.none {
+            background: #f5f5f5;
+            color: #bbb;
+        }
+
+        /* ---------- 操作按钮 ---------- */
+        .action-link {
+            color: #409eff;
+            cursor: pointer;
+            text-decoration: none;
+            font-size: 12px;
+            margin-right: 2px;
+            transition: color 0.2s;
+            display: inline-block;
+            padding: 2px 4px;
+            white-space: nowrap;
+            border-radius: 2px;
+        }
+        .action-link:hover {
+            color: #337ecc;
+            background: rgba(64, 158, 255, 0.08);
+            text-decoration: none;
+        }
+        
+        .action-link.danger {
+            color: #f56c6c;
+        }
+        .action-link.danger:hover {
+            color: #d94040;
+            background: rgba(245, 108, 108, 0.08);
+        }
+        .action-divider {
+            color: #dcdfe6;
+            font-size: 12px;
+            user-select: none;
+            padding: 0 1px;
+        }
+
+        /* ========== 分页 ========== */
+        .pagination-wrap {
+            display: flex;
+            justify-content: flex-end;
+            align-items: center;
+            margin-top: 16px;
+            gap: 16px;
+            font-size: 13px;
+            color: #606266;
+            border-top: 1px solid #ebeef5;
+            padding-top: 16px;
+        }
+        .pagination-wrap .page-btn {
+            padding: 6px 14px;
+            border: 1px solid #dcdfe6;
+            border-radius: 4px;
+            background: #fff;
+            cursor: pointer;
+            font-size: 13px;
+            transition: all 0.2s;
+            color: #606266;
+        }
+        .pagination-wrap .page-btn:hover:not(:disabled) {
+            color: #409eff;
+            border-color: #c6e2ff;
+            background: #ecf5ff;
+        }
+        .pagination-wrap .page-btn:disabled {
+            color: #c0c4cc;
+            cursor: not-allowed;
+            background: #f5f7fa;
+        }
+        .pagination-wrap .page-info {
+            color: #909399;
+        }
+        .pagination-wrap .page-jump {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .pagination-wrap .page-jump input {
+            width: 50px;
+            padding: 5px 8px;
+            border: 1px solid #dcdfe6;
+            border-radius: 4px;
+            font-size: 13px;
+            text-align: center;
+            outline: none;
+        }
+        .pagination-wrap .page-jump input:focus {
+            border-color: #409eff;
+        }
+
+        /* ========== 弹窗 ========== */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.45);
+            z-index: 2000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .modal {
+            background: #fff;
+            border-radius: 8px;
+            width: 720px;
+            max-height: 90vh;
+            overflow-y: auto;
+            box-shadow: 0 8px 30px rgba(0, 0, 0, 0.18);
+        }
+        .modal-header {
+            padding: 16px 24px;
+            border-bottom: 1px solid #ebeef5;
+            font-size: 16px;
+            font-weight: 600;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            background: #fff;
+            z-index: 10;
+        }
+        .modal-header .close-btn {
+            cursor: pointer;
+            font-size: 20px;
+            color: #909399;
+        }
+        .modal-header .close-btn:hover {
+            color: #303133;
+        }
+        .modal-body {
+            padding: 20px 24px;
+        }
+        .modal-body .section-title {
+            font-size: 14px;
+            font-weight: 600;
+            color: #303133;
+            margin: 16px 0 10px 0;
+            padding-bottom: 6px;
+            border-bottom: 1px dashed #dcdfe6;
+        }
+        .modal-body .section-title:first-of-type {
+            margin-top: 0;
+        }
+
+        .detail-row {
+            display: flex;
+            padding: 6px 0;
+            font-size: 13px;
+            align-items: baseline;
+        }
+        .detail-row .label {
+            width: 100px;
+            color: #606266;
+            flex-shrink: 0;
+            font-weight: 500;
+        }
+        .detail-row .value {
+            color: #303133;
+        }
+
+        .detail-table-wrap {
+            overflow-x: auto;
+            margin: 8px 0 12px 0;
+        }
+        .detail-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 13px;
+        }
+        .detail-table thead th {
+            background: #f5f7fa;
+            color: #606266;
+            font-weight: 600;
+            padding: 8px 10px;
+            text-align: left;
+            border-bottom: 2px solid #e4e7ed;
+            font-size: 12px;
+            white-space: nowrap;
+        }
+        .detail-table tbody td {
+            padding: 8px 10px;
+            border-bottom: 1px solid #ebeef5;
+            color: #303133;
+            vertical-align: middle;
+        }
+        .detail-table tbody tr:hover {
+            background: #fafbfc;
+        }
+
+        .modal-footer {
+            padding: 14px 24px;
+            border-top: 1px solid #ebeef5;
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+            position: sticky;
+            bottom: 0;
+            background: #fff;
+            z-index: 10;
+            flex-wrap: wrap;
+        }
+        .modal-footer .btn {
+            min-width: 80px;
+        }
+        .modal-footer .spacer {
+            flex: 1;
+        }
+
+        /* ===== 选择类型弹窗 ===== */
+        .option-item {
+            display: flex;
+            align-items: center;
+            padding: 14px 18px;
+            border: 1px solid #dcdfe6;
+            border-radius: 6px;
+            margin-bottom: 12px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .option-item:hover {
+            border-color: #409eff;
+            background: #ecf5ff;
+        }
+        .option-item .icon {
+            font-size: 28px;
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 14px;
+            flex-shrink: 0;
+        }
+        .option-item .icon.standard {
+            background: #e6f7ff;
+            color: #1890ff;
+        }
+        .option-item .icon.nonstandard {
+            background: #fef0e6;
+            color: #e6a23c;
+        }
+        .option-item .info .title {
+            font-size: 15px;
+            font-weight: 600;
+            color: #303133;
+        }
+        .option-item .info .desc {
+            font-size: 13px;
+            color: #909399;
+            margin-top: 2px;
+        }
+
+        /* ========== Toast ========== */
+        .toast-container {
+            position: fixed;
+            top: 30px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 9999;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+            pointer-events: none;
+        }
+        .toast-item {
+            padding: 10px 24px;
+            border-radius: 4px;
+            font-size: 13px;
+            color: #fff;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+            animation: toastIn 0.3s ease;
+        }
+        .toast-item.success { background: #67c23a; }
+        .toast-item.error { background: #f56c6c; }
+        .toast-item.warning { background: #e6a23c; }
+        .toast-item.info { background: #409eff; }
+
+        @keyframes toastIn {
+            from { opacity: 0; transform: translateY(-20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* ========== 响应式 ========== */
+        @media (max-width: 768px) {
+            .sidebar { width: 60px; }
+            .sidebar .logo-area span,
+            .sidebar .submenu li a span:not(.menu-icon) { display: none; }
+            .search-box .search-item input,
+            .search-box .search-item select { width: 120px; }
+            .search-box .search-item .label { width: 60px; font-size: 12px; }
+            .modal { width: 95%; margin: 10px; }
+            .modal-footer { flex-direction: column; align-items: stretch; }
+            .modal-footer .btn { width: 100%; }
+            .modal-footer .spacer { display: none; }
+            .toolbar-row { flex-direction: column; align-items: stretch; }
+            .toolbar-row .left { justify-content: flex-start; }
+            .search-box .search-item.btn-group { margin-left: 0; width: 100%; justify-content: flex-start; }
+            .search-box .search-item .date-range input { width: 110px; }
+            .stat-bar { gap: 12px; }
+            .detail-row { flex-wrap: wrap; }
+            .detail-row .label { width: 100%; }
+            .data-table .col-operation { min-width: 140px; max-width: 160px; }
+            .data-table .col-subject { max-width: 100px; }
+            .data-table .col-subject .ellipsis { max-width: 100px; }
+        }
+        @media (max-width: 480px) {
+            .search-box .search-item { width: 100%; }
+            .search-box .search-item input,
+            .search-box .search-item select { flex: 1; width: auto; }
+            .data-table .col-operation { min-width: 120px; max-width: 140px; }
+            .action-link { font-size: 11px; padding: 1px 2px; margin-right: 1px; }
+            .action-divider { display: none; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="main-container">
+    <!-- 左侧菜单 -->
+    <aside class="sidebar">
+        <div class="logo-area"><i class="fa fa-wrench"></i><span>MRO 管理系统</span></div>
+        <ul class="menu-list" id="menuTree"></ul>
+    </aside>
+
+    <!-- 右侧内容 -->
+    <main class="content-area" id="contentArea"></main>
+</div>
+
+<!-- 弹窗容器 -->
+<div id="modalContainer"></div>
+<!-- Toast 容器 -->
+<div class="toast-container" id="toastContainer"></div>
+
+<script>
+    // ========================================================================
+    // 1. 菜单配置
+    // ========================================================================
+
+    const menuTreeConfig = [{
+        key: 'base',
+        title: '基础数据',
+        icon: 'fa fa-database',
+        expanded: true,
+        children: [
+            { key: 'material', name: '物料管理', href: 'material.html' },
+            { key: 'supplier', name: '供应商管理', href: 'supplier.html' },
+            { key: 'material_supplier', name: '物料供应商管理', href: 'material_supplier.html' },
+            { key: 'standard_price', name: '标准件价格管理', href: 'standard_price.html' },
+            { key: 'dept', name: '部门管理', href: 'dept.html' },
+            { key: 'expense', name: '费用科目管理', href: 'expense.html' },
+            { key: 'dept_expense', name: '部门费用科目设置', href: 'dept_expense.html' },
+        ]
+    }, {
+        key: 'purchase',
+        title: '采购管理',
+        icon: 'fa fa-shopping-cart',
+        expanded: true,
+        children: [
+            { key: 'purchase_inquiry', name: '采购询价管理', href: 'purchase_inquiry.html' },
+            { key: 'p1', name: '预留菜单1', placeholder: true, href: '#' },
+            { key: 'p2', name: '预留菜单2', placeholder: true, href: '#' },
+            { key: 'p3', name: '预留菜单3', placeholder: true, href: '#' },
+            { key: 'p4', name: '预留菜单4', placeholder: true, href: '#' },
+        ]
+    }, {
+        key: 'inventory',
+        title: '库存管理',
+        icon: 'fa fa-cubes',
+        expanded: false,
+        children: Array.from({ length: 5 }, (_, i) => ({ key: 'i' + (i + 1), name: '预留菜单' + (i + 1), placeholder: true,
+            href: '#' }))
+    }, {
+        key: 'workorder',
+        title: '工单管理',
+        icon: 'fa fa-wrench',
+        expanded: false,
+        children: Array.from({ length: 5 }, (_, i) => ({ key: 'w' + (i + 1), name: '预留菜单' + (i + 1), placeholder: true,
+            href: '#' }))
+    }, {
+        key: 'report',
+        title: '报表分析',
+        icon: 'fa fa-bar-chart',
+        expanded: false,
+        children: Array.from({ length: 5 }, (_, i) => ({ key: 'r' + (i + 1), name: '预留菜单' + (i + 1), placeholder: true,
+            href: '#' }))
+    }];
+
+    // ========================================================================
+    // 2. 模拟数据
+    // ========================================================================
+
+    const statusList = [
+        '草稿', '已提交', '询价中', '报价完成',
+        '报价审批中', '审批驳回结束', '审批通过已转采购', '取消'
+    ];
+
+    const statusColorMap = {
+        '草稿': 'draft',
+        '已提交': 'submitted',
+        '询价中': 'inquiry',
+        '报价完成': 'quoted',
+        '报价审批中': 'approving',
+        '审批驳回结束': 'rejected',
+        '审批通过已转采购': 'purchased',
+        '取消': 'cancelled'
+    };
+
+    const supplierList = [
+        { code: 'S001', name: 'SKF' },
+        { code: 'S002', name: 'XX机械' },
+        { code: 'S003', name: 'YY设备' },
+        { code: 'S004', name: 'NSK' },
+    ];
+
+    // 询价单数据
+    let rfqData = [{
+        id: 1,
+        code: 'RFQ20260001',
+        type: '非标准',
+        dept: '设备课',
+        subject: '设备维修零件定制加工',
+        supplierCount: 3,
+        quotedCount: 2,
+        maxPrice: 12500,
+        minPrice: 11800,
+        status: '询价中',
+        approveStatus: '审批中',
+        approveClass: 'approving',
+        creator: '张三',
+        date: '2026-07-01',
+        detailType: '非标准',
+        source: '维修需求',
+        expectDate: '2026-08-10',
+        remark: '紧急维修使用',
+        items: [
+            { name: '设备维修零件', spec: '按图纸加工，304不锈钢', qty: 2, unit: '件', tech: '304不锈钢，按图纸加工' }
+        ],
+        suppliers: ['S001', 'S002', 'S003'],
+        supplierStatus: { S001: '已发送', S002: '已发送', S003: '已发送' },
+        quoteStatus: { S001: '待报价', S002: '已报价', S003: '待报价' }
+    }, {
+        id: 2,
+        code: 'RFQ20260002',
+        type: '标准',
+        dept: '生产一部',
+        subject: '轴承6205ZZ采购',
+        supplierCount: 2,
+        quotedCount: 2,
+        maxPrice: 560,
+        minPrice: 420,
+        status: '报价完成',
+        approveStatus: '未提交',
+        approveClass: 'none',
+        creator: '李四',
+        date: '2026-07-02',
+        detailType: '标准',
+        source: '采购需求PR',
+        expectDate: '2026-08-15',
+        remark: '',
+        items: [
+            { code: 'M00001', name: '轴承', spec: '6205ZZ', qty: 20, unit: 'PCS', price: 50.00 }
+        ],
+        suppliers: ['S001', 'S004'],
+        supplierStatus: { S001: '已发送', S004: '已发送' },
+        quoteStatus: { S001: '已报价', S004: '已报价' }
+    }, {
+        id: 3,
+        code: 'RFQ20260003',
+        type: '标准',
+        dept: '设备课',
+        subject: '润滑油采购（46# 10桶）',
+        supplierCount: 3,
+        quotedCount: 0,
+        maxPrice: null,
+        minPrice: null,
+        status: '草稿',
+        approveStatus: '-',
+        approveClass: 'none',
+        creator: '王五',
+        date: '2026-07-03',
+        detailType: '标准',
+        source: '临时采购',
+        expectDate: '2026-08-20',
+        remark: '',
+        items: [
+            { code: 'M00002', name: '润滑油', spec: '46#', qty: 10, unit: '桶', price: 120.00 }
+        ],
+        suppliers: ['S001', 'S003', 'S004'],
+        supplierStatus: { S001: '未发送', S003: '未发送', S004: '未发送' },
+        quoteStatus: { S001: '待报价', S003: '待报价', S004: '待报价' }
+    }, {
+        id: 4,
+        code: 'RFQ20260004',
+        type: '非标准',
+        dept: '质检部',
+        subject: '检测工装定制加工',
+        supplierCount: 2,
+        quotedCount: 2,
+        maxPrice: 8600,
+        minPrice: 8600,
+        status: '报价审批中',
+        approveStatus: '审批中',
+        approveClass: 'approving',
+        creator: '赵六',
+        date: '2026-07-04',
+        detailType: '非标准',
+        source: '紧急采购',
+        expectDate: '2026-08-25',
+        remark: '需加急处理',
+        items: [
+            { name: '检测工装', spec: '精密加工，配合现有设备', qty: 1, unit: '套', tech: '精密加工，配合现有设备' }
+        ],
+        suppliers: ['S002', 'S003'],
+        supplierStatus: { S002: '已发送', S003: '已发送' },
+        quoteStatus: { S002: '已报价', S003: '已报价' }
+    }, {
+        id: 5,
+        code: 'RFQ20260005',
+        type: '非标准',
+        dept: '设备课',
+        subject: '冲压机大修服务',
+        supplierCount: 3,
+        quotedCount: 3,
+        maxPrice: 4500,
+        minPrice: 3800,
+        status: '报价完成',
+        approveStatus: '已通过',
+        approveClass: 'approved',
+        creator: '李四',
+        date: '2026-06-29',
+        detailType: '非标准',
+        source: '维修需求',
+        expectDate: '2026-07-30',
+        remark: '需提供维修方案',
+        items: [
+            { name: '冲压机大修', spec: '全套维修服务', qty: 1, unit: '项', tech: '包含零部件更换、调试' }
+        ],
+        suppliers: ['S002', 'S003', 'S004'],
+        supplierStatus: { S002: '已发送', S003: '已发送', S004: '已发送' },
+        quoteStatus: { S002: '已报价', S003: '已报价', S004: '已报价' }
+    }, {
+        id: 6,
+        code: 'RFQ20260006',
+        type: '标准',
+        dept: '生产一部',
+        subject: 'M8×20 螺栓采购（10000PCS）',
+        supplierCount: 5,
+        quotedCount: 5,
+        maxPrice: 320,
+        minPrice: 280,
+        status: '报价完成',
+        approveStatus: '已驳回',
+        approveClass: 'rejected',
+        creator: '张三',
+        date: '2026-06-28',
+        detailType: '标准',
+        source: '采购需求PR',
+        expectDate: '2026-07-20',
+        remark: '需提供材质报告',
+        items: [
+            { code: 'M00003', name: '螺栓', spec: 'M8×20', qty: 10000, unit: 'PCS', price: 0.32 }
+        ],
+        suppliers: ['S001', 'S002', 'S003', 'S004', 'S005'],
+        supplierStatus: { S001: '已发送', S002: '已发送', S003: '已发送', S004: '已发送', S005: '已发送' },
+        quoteStatus: { S001: '已报价', S002: '已报价', S003: '已报价', S004: '已报价', S005: '已报价' }
+    }, {
+        id: 7,
+        code: 'RFQ20260007',
+        type: '非标准',
+        dept: '设备课',
+        subject: '精密齿轮修复加工',
+        supplierCount: 2,
+        quotedCount: 1,
+        maxPrice: 3200,
+        minPrice: 3200,
+        status: '询价中',
+        approveStatus: '-',
+        approveClass: 'none',
+        creator: '王五',
+        date: '2026-06-27',
+        detailType: '非标准',
+        source: '临时采购',
+        expectDate: '2026-07-25',
+        remark: '需加急加工',
+        items: [
+            { name: '精密齿轮', spec: '模数2.5，齿数28', qty: 2, unit: '件', tech: '渗碳淬火处理' }
+        ],
+        suppliers: ['S002', 'S003'],
+        supplierStatus: { S002: '已发送', S003: '已发送' },
+        quoteStatus: { S002: '已报价', S003: '待报价' }
+    }];
+
+    // ========================================================================
+    // 3. 渲染左侧菜单
+    // ========================================================================
+
+    function renderSidebar() {
+        const menuTreeEl = document.getElementById('menuTree');
+        let html = '';
+        const currentPath = window.location.pathname.split('/').pop() || 'purchase_inquiry.html';
+
+        menuTreeConfig.forEach((group, index) => {
+            const expandedClass = group.expanded ? ' expanded' : '';
+            const hasActiveChild = group.children.some(child => child.href === currentPath);
+            const activeGroupClass = hasActiveChild ? ' active' : '';
+
+            html += `<li class="level-0${expandedClass}${activeGroupClass}" data-group-key="${group.key}">`;
+            html += `<a href="javascript:void(0)" class="menu-toggle" data-toggle="${group.key}">
+                        <i class="${group.icon} menu-icon"></i> ${group.title}
+                        <i class="fa fa-angle-right arrow"></i>
+                    </a>`;
+            html += `<ul class="submenu">`;
+
+            group.children.forEach(child => {
+                const isActive = (child.href === currentPath);
+                const placeholderClass = child.placeholder ? ' placeholder-item' : '';
+                const activeClass = isActive ? ' active' : '';
+                const onclickAttr = child.placeholder ?
+                    ` onclick="event.preventDefault(); showToast('该菜单页面尚未创建，请手动添加页面文件后替换此预留位置。', 'warning');"` :
+                    '';
+
+                html += `<li class="${activeClass}${placeholderClass}" data-menu-id="${group.key}:${child.key}">
+                            <a href="${child.href}" ${onclickAttr}>
+                                <i class="fa fa-circle-thin menu-icon"></i> ${child.name}
+                                ${child.placeholder ? '<span style="font-size:10px;opacity:0.5;">（待配置）</span>' : ''}
+                            </a>
+                        </li>`;
+            });
+
+            html += `</ul></li>`;
+            if (index < menuTreeConfig.length - 1) {
+                html += `<li class="menu-divider"></li>`;
+            }
+        });
+
+        menuTreeEl.innerHTML = html;
+
+        document.querySelectorAll('.menu-toggle').forEach(toggle => {
+            toggle.addEventListener('click', function(e) {
+                e.preventDefault();
+                const groupKey = this.getAttribute('data-toggle');
+                toggleSubmenu(groupKey);
+            });
+        });
+    }
+
+    function toggleSubmenu(groupKey) {
+        const level0 = document.querySelector(`.level-0[data-group-key="${groupKey}"]`);
+        if (!level0) return;
+        const isExpanded = level0.classList.contains('expanded');
+        if (isExpanded) {
+            level0.classList.remove('expanded');
+        } else {
+            level0.classList.add('expanded');
+        }
+        const group = menuTreeConfig.find(g => g.key === groupKey);
+        if (group) group.expanded = !isExpanded;
+    }
+
+    // ========================================================================
+    // 4. 主列表渲染
+    // ========================================================================
+
+    let currentPage = 1;
+    const pageSize = 10;
+    let selectedIds = [];
+
+    function renderContent() {
+        const container = document.getElementById('contentArea');
+
+        // 获取查询条件
+        const searchCode = document.getElementById('searchCode')?.value || '';
+        const searchType = document.getElementById('searchType')?.value || '';
+        const searchStatus = document.getElementById('searchStatus')?.value || '';
+        const searchSupplier = document.getElementById('searchSupplier')?.value || '';
+        const searchDateStart = document.getElementById('searchDateStart')?.value || '';
+        const searchDateEnd = document.getElementById('searchDateEnd')?.value || '';
+
+        // 过滤数据
+        let filtered = rfqData.filter(item => {
+            if (searchCode && !item.code.toLowerCase().includes(searchCode.toLowerCase())) return false;
+            if (searchType && item.type !== searchType) return false;
+            if (searchStatus && item.status !== searchStatus) return false;
+            if (searchSupplier) {
+                const hasSupplier = item.suppliers.some(s => {
+                    const sup = supplierList.find(sp => sp.code === s);
+                    return sup && sup.name.includes(searchSupplier);
+                });
+                if (!hasSupplier) return false;
+            }
+            if (searchDateStart && item.date < searchDateStart) return false;
+            if (searchDateEnd && item.date > searchDateEnd) return false;
+            return true;
+        });
+
+        filtered.sort((a, b) => b.id - a.id);
+
+        const total = filtered.length;
+        const totalPages = Math.ceil(total / pageSize) || 1;
+        if (currentPage > totalPages) currentPage = totalPages;
+        const start = (currentPage - 1) * pageSize;
+        const pageData = filtered.slice(start, start + pageSize);
+
+        // --- 统计各状态数量 ---
+        const statusCount = { draft: 0, submitted: 0, inquiry: 0, quoted: 0, approving: 0, rejected: 0, purchased: 0,
+            cancelled: 0 };
+        rfqData.forEach(item => {
+            const key = Object.keys(statusColorMap).find(k => k === item.status);
+            if (key === '草稿') statusCount.draft++;
+            else if (key === '已提交') statusCount.submitted++;
+            else if (key === '询价中') statusCount.inquiry++;
+            else if (key === '报价完成') statusCount.quoted++;
+            else if (key === '报价审批中') statusCount.approving++;
+            else if (key === '审批驳回结束') statusCount.rejected++;
+            else if (key === '审批通过已转采购') statusCount.purchased++;
+            else if (key === '取消') statusCount.cancelled++;
+        });
+
+        // --- 构建表格行 ---
+        let tableRows = '';
+        if (pageData.length === 0) {
+            tableRows =
+                `<tr><td colspan="14" style="text-align:center;padding:40px;color:#c0c4cc;">暂无数据</td></tr>`;
+        } else {
+            pageData.forEach(item => {
+                const statusCls = statusColorMap[item.status] || 'draft';
+                const approveCls = item.approveClass || 'none';
+                const approveText = item.approveStatus || '-';
+                const maxPriceText = (item.maxPrice !== null && item.maxPrice !== undefined) ?
+                    '¥' + item.maxPrice.toFixed(2) :
+                    '-';
+                const minPriceText = (item.minPrice !== null && item.minPrice !== undefined) ?
+                    '¥' + item.minPrice.toFixed(2) :
+                    '-';
+
+                // 判断操作按钮
+                const isDraft = item.status === '草稿';
+                const isSubmitted = item.status === '已提交';
+                const isInquiry = item.status === '询价中';
+                const isQuoted = item.status === '报价完成';
+                const isApproving = item.status === '报价审批中';
+                const isRejected = item.status === '审批驳回结束';
+                const isPurchased = item.status === '审批通过已转采购';
+                const isCancelled = item.status === '取消';
+
+                let actionsHtml = '';
+                actionsHtml +=
+                    `<a class="action-link" onclick="viewRfq(${item.id})">查看</a>`;
+
+                if (isDraft) {
+                    actionsHtml += `<span class="action-divider">|</span>`;
+                    actionsHtml +=
+                        `<a class="action-link success" onclick="openEditRfq(${item.id})">编辑</a>`;
+                    actionsHtml += `<span class="action-divider">|</span>`;
+                    actionsHtml +=
+                        `<a class="action-link warning" onclick="updateStatus(${item.id}, '已提交')">提交</a>`;
+                }
+
+                if (isSubmitted) {
+                    actionsHtml += `<span class="action-divider">|</span>`;
+                    actionsHtml +=
+                        `<a class="action-link warning" onclick="updateStatus(${item.id}, '询价中')">发送询价</a>`;
+                }
+
+                if (isInquiry) {
+                    actionsHtml += `<span class="action-divider">|</span>`;
+                    actionsHtml +=
+                        `<a class="action-link warning" onclick="updateStatus(${item.id}, '询价中')">发送询价</a>`;
+                    actionsHtml += `<span class="action-divider">|</span>`;
+                    actionsHtml +=
+                        `<a class="action-link primary" onclick="updateStatus(${item.id}, '报价完成')">结束</a>`;
+                }
+
+                if (isQuoted && item.approveStatus === '未提交') {
+                    actionsHtml += `<span class="action-divider">|</span>`;
+                    actionsHtml +=
+                        `<a class="action-link primary" onclick="updateStatus(${item.id}, '报价审批中')">提交审批</a>`;
+                }
+
+                if (isApproving) {
+                    actionsHtml += `<span class="action-divider">|</span>`;
+                    actionsHtml +=
+                        `<a class="action-link success" onclick="updateStatus(${item.id}, '审批通过已转采购')">通过</a>`;
+                    actionsHtml += `<span class="action-divider">|</span>`;
+                    actionsHtml +=
+                        `<a class="action-link danger" onclick="updateStatus(${item.id}, '审批驳回结束')">驳回</a>`;
+                }
+
+                if (isRejected) {
+                    actionsHtml += `<span class="action-divider">|</span>`;
+                    actionsHtml +=
+                        `<a class="action-link primary" onclick="updateStatus(${item.id}, '草稿')">重新编辑</a>`;
+                }
+
+                if (isPurchased) {
+                    actionsHtml += `<span class="action-divider">|</span>`;
+                    actionsHtml +=
+                        `<a class="action-link success" onclick="handleGeneratePR(${item.id})">生成购入申请</a>`;
+                }
+
+                if (!isCancelled && !isPurchased && !isRejected && !isApproving) {
+                    actionsHtml += `<span class="action-divider">|</span>`;
+                    actionsHtml +=
+                        `<a class="action-link danger" onclick="updateStatus(${item.id}, '取消')">取消</a>`;
+                }
+
+                const isChecked = selectedIds.includes(item.id) ? 'checked' : '';
+
+                tableRows += `
+                        <tr>
+                            <td class="col-checkbox"><input type="checkbox" class="row-checkbox" value="${item.id}" ${isChecked} onchange="toggleRowSelect(${item.id}, this)"></td>
+                            <td class="col-code"><strong><a class="action-link" onclick="viewRfq(${item.id})">${escHtml(item.code)}</a></strong></td>
+                            <td class="col-type"><span style="color:${item.type === '非标准' ? '#e6a23c' : '#409eff'};">${escHtml(item.type)}</span></td>
+                            <td class="col-dept">${escHtml(item.dept)}</td>
+                            <td class="col-subject"><span class="ellipsis" title="${escHtml(item.subject)}">${escHtml(item.subject)}</span></td>
+                            <td class="col-status"><span class="status-tag ${statusCls}">${item.status}</span></td>
+                            <td class="col-supplier-count">${item.supplierCount}</td>
+                            <td class="col-quoted-count">${item.quotedCount}</td>
+                            <td class="col-max-price">${maxPriceText}</td>
+                            <td class="col-min-price" style="color:#67c23a;font-weight:500;">${minPriceText}</td>
+                            <td class="col-approve"><span class="approve-tag ${approveCls}">${approveText}</span></td>
+                            <td class="col-creator">${escHtml(item.creator)}</td>
+                            <td class="col-date">${item.date}</td>
+                            <td class="col-operation">${actionsHtml}</td>
+                        </tr>`;
+            });
+        }
+
+        // --- 查询下拉选项 ---
+        const typeOpts = `
+                <option value="">全部</option>
+                <option value="标准">标准</option>
+                <option value="非标准">非标准</option>
+            `;
+        const statusOpts = `
+                <option value="">全部</option>
+                ${statusList.map(s => `<option value="${s}">${s}</option>`).join('')}
+            `;
+
+        container.innerHTML = `
+                <div class="content-card">
+                    <div class="page-title">
+                        采购询价管理                      
+                    </div>
+
+                    <!-- 查询区域 -->
+                    <div class="search-box">
+                        <div class="search-item">
+                            <span class="label">询价编号：</span>
+                            <input id="searchCode" type="text" placeholder="请输入" value="${escHtml(searchCode)}">
+                        </div>
+                        <div class="search-item">
+                            <span class="label">类型：</span>
+                            <select id="searchType">${typeOpts}</select>
+                        </div>
+                        <div class="search-item">
+                            <span class="label">状态：</span>
+                            <select id="searchStatus">${statusOpts}</select>
+                        </div>
+                        <div class="search-item">
+                            <span class="label">供应商：</span>
+                            <input id="searchSupplier" type="text" placeholder="请输入" value="${escHtml(searchSupplier)}">
+                        </div>
+                        <div class="search-item">
+                            <span class="label">日期：</span>
+                            <div class="date-range">
+                                <input id="searchDateStart" type="date" value="${searchDateStart}">
+                                <span>~</span>
+                                <input id="searchDateEnd" type="date" value="${searchDateEnd}">
+                            </div>
+                        </div>
+                        <div class="search-item btn-group">
+                            <button class="btn primary" onclick="handleSearch()">查询</button>
+                            <button class="btn" onclick="handleReset()">重置</button>
+                        </div>
+                    </div>
+
+                
+
+                    <!-- 工具栏 -->
+                    <div class="toolbar-row">
+                        <div class="left">
+                            <div class="dropdown-btn" style="position:relative;">
+                                <button class="btn primary" onclick="toggleDropdown()">
+                                    <i class="fa fa-plus"></i> 新建询价 <i class="fa fa-angle-down dropdown-icon"></i>
+                                </button>
+                                <div class="dropdown-menu" id="newDropdown">
+                                    <div class="dropdown-item" onclick="goToStandard()">标准询价</div>
+                                    <div class="dropdown-item" onclick="goToNonStandard()">非标准询价</div>
+                                </div>
+                            </div>
+                            <button class="btn" onclick="handleExport()"><i class="fa fa-download"></i> 导出</button>
+                        </div>
+                        <div class="right">
+                            <span>已选 <span class="count" id="selectedCount">${selectedIds.length}</span> 项</span>
+                            <span style="color:#ddd;">|</span>
+                            <span>每页 <span class="count">${pageSize}</span> 条</span>
+                        </div>
+                    </div>
+
+                    <!-- 表格 -->
+                    <div class="table-wrap">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th class="col-checkbox"><input type="checkbox" id="selectAll" onchange="toggleAllSelect(this)" ${selectedIds.length === rfqData.length && rfqData.length > 0 ? 'checked' : ''}></th>
+                                    <th class="col-code">询价编号</th>
+                                    <th class="col-type">类型</th>
+                                    <th class="col-dept">申请部门</th>
+                                    <th class="col-subject">需求主题</th>
+                                    <th class="col-status">状态</th>
+                                    <th class="col-supplier-count">供应商数</th>
+                                    <th class="col-quoted-count">已报价</th>
+                                    <th class="col-max-price">最高价</th>
+                                    <th class="col-min-price">最低价</th>
+                                    <th class="col-approve">审批状态</th>
+                                    <th class="col-creator">创建人</th>
+                                    <th class="col-date">创建日期</th>
+                                    <th class="col-operation">操作</th>
+                                </tr>
+                            </thead>
+                            <tbody>${tableRows}</tbody>
+                        </table>
+                    </div>
+
+                    <!-- 分页 -->
+                    <div class="pagination-wrap">
+                        <span class="page-info">第 ${currentPage} 页 / 共 ${totalPages} 页</span>
+                        <button class="page-btn" onclick="goPage(${currentPage - 1})" ${currentPage <= 1 ? 'disabled' : ''}>上一页</button>
+                        <button class="page-btn" onclick="goPage(${currentPage + 1})" ${currentPage >= totalPages ? 'disabled' : ''}>下一页</button>
+                        <div class="page-jump">
+                            跳至 <input id="jumpPage" type="number" min="1" max="${totalPages}" value="${currentPage}" onkeydown="if(event.key==='Enter') jumpToPage()"> 页
+                            <button class="page-btn" onclick="jumpToPage()">GO</button>
+                        </div>
+                    </div>
+                </div>`;
+
+        // 更新全选状态
+        const selectAll = document.getElementById('selectAll');
+        if (selectAll) {
+            const checkboxes = document.querySelectorAll('.row-checkbox');
+            const checkedCount = document.querySelectorAll('.row-checkbox:checked').length;
+            selectAll.checked = checkboxes.length > 0 && checkedCount === checkboxes.length;
+        }
+    }
+
+    // ========================================================================
+    // 5. 查询 & 分页
+    // ========================================================================
+
+    function handleSearch() {
+        currentPage = 1;
+        renderContent();
+    }
+
+    function handleReset() {
+        document.getElementById('searchCode').value = '';
+        document.getElementById('searchType').value = '';
+        document.getElementById('searchStatus').value = '';
+        document.getElementById('searchSupplier').value = '';
+        document.getElementById('searchDateStart').value = '';
+        document.getElementById('searchDateEnd').value = '';
+        selectedIds = [];
+        currentPage = 1;
+        renderContent();
+        showToast('已重置查询条件', 'info');
+    }
+
+    function goPage(page) {
+        const total = rfqData.length;
+        const totalPages = Math.ceil(total / pageSize) || 1;
+        if (page < 1 || page > totalPages) return;
+        currentPage = page;
+        renderContent();
+    }
+
+    function jumpToPage() {
+        const input = document.getElementById('jumpPage');
+        if (!input) return;
+        const page = parseInt(input.value);
+        const total = rfqData.length;
+        const totalPages = Math.ceil(total / pageSize) || 1;
+        if (isNaN(page) || page < 1 || page > totalPages) { showToast('请输入有效页码', 'warning'); return; }
+        currentPage = page;
+        renderContent();
+    }
+
+    // ========================================================================
+    // 6. 全选/多选
+    // ========================================================================
+
+    function toggleAllSelect(el) {
+        const checked = el.checked;
+        const checkboxes = document.querySelectorAll('.row-checkbox');
+        checkboxes.forEach(cb => cb.checked = checked);
+        if (checked) {
+            selectedIds = rfqData.map(item => item.id);
+        } else {
+            selectedIds = [];
+        }
+        updateSelectedCount();
+    }
+
+    function toggleRowSelect(id, el) {
+        if (el.checked) {
+            if (!selectedIds.includes(id)) selectedIds.push(id);
+        } else {
+            selectedIds = selectedIds.filter(i => i !== id);
+        }
+        updateSelectedCount();
+        // 更新全选状态
+        const selectAll = document.getElementById('selectAll');
+        if (selectAll) {
+            const checkboxes = document.querySelectorAll('.row-checkbox');
+            const checkedCount = document.querySelectorAll('.row-checkbox:checked').length;
+            selectAll.checked = checkboxes.length > 0 && checkedCount === checkboxes.length;
+        }
+    }
+
+    function updateSelectedCount() {
+        const el = document.getElementById('selectedCount');
+        if (el) el.textContent = selectedIds.length;
+    }
+
+    // ========================================================================
+    // 7. 新建询价 - 下拉菜单
+    // ========================================================================
+
+    let dropdownOpen = false;
+
+    function toggleDropdown() {
+        const menu = document.getElementById('newDropdown');
+        if (!menu) return;
+        dropdownOpen = !dropdownOpen;
+        menu.classList.toggle('show', dropdownOpen);
+    }
+
+    document.addEventListener('click', function(e) {
+        const container = document.querySelector('.dropdown-btn');
+        if (container && !container.contains(e.target)) {
+            const menu = document.getElementById('newDropdown');
+            if (menu) {
+                menu.classList.remove('show');
+                dropdownOpen = false;
+            }
+        }
+    });
+
+    function goToStandard() {
+        const menu = document.getElementById('newDropdown');
+        if (menu) menu.classList.remove('show');
+        dropdownOpen = false;
+        window.open('inquiry_standard.html', '_blank');
+    }
+
+    function goToNonStandard() {
+        const menu = document.getElementById('newDropdown');
+        if (menu) menu.classList.remove('show');
+        dropdownOpen = false;
+        window.open('inquiry_nonstandard.html', '_blank');
+    }
+
+    // ========================================================================
+    // 8. 查看详情弹窗
+    // ========================================================================
+
+    function viewRfq(id) {
+        const rfq = rfqData.find(r => r.id === id);
+        if (!rfq) { showToast('询价单不存在', 'error'); return; }
+
+        const statusCls = statusColorMap[rfq.status] || 'draft';
+
+        let itemsHtml = '';
+        if (rfq.items && rfq.items.length > 0) {
+            rfq.items.forEach(item => {
+                if (rfq.type === '标准') {
+                    itemsHtml += `
+                            <tr>
+                                <td>${escHtml(item.code || '-')}</td>
+                                <td>${escHtml(item.name)}</td>
+                                <td>${escHtml(item.spec || '-')}</td>
+                                <td>${item.qty}</td>
+                                <td>${escHtml(item.unit)}</td>
+                                <td>${item.price ? item.price.toFixed(2) + ' 元' : '无'}</td>
+                            </tr>`;
+                } else {
+                    itemsHtml += `
+                            <tr>
+                                <td>-</td>
+                                <td>${escHtml(item.name)}</td>
+                                <td>${escHtml(item.spec || '-')}</td>
+                                <td>${item.qty}</td>
+                                <td>${escHtml(item.unit)}</td>
+                                <td>${escHtml(item.tech || '-')}</td>
+                            </tr>`;
+                }
+            });
+        } else {
+            itemsHtml =
+                `<tr><td colspan="6" style="text-align:center;padding:15px;color:#c0c4cc;">暂无物料</td></tr>`;
+        }
+
+        let supplierHtml = '';
+        if (rfq.suppliers && rfq.suppliers.length > 0) {
+            rfq.suppliers.forEach(s => {
+                const sup = supplierList.find(sp => sp.code === s);
+                const status = rfq.supplierStatus[s] || '未发送';
+                const quote = rfq.quoteStatus[s] || '待报价';
+                supplierHtml += `
+                        <tr>
+                            <td>${sup ? escHtml(sup.name) : s}</td>
+                            <td><span class="status-tag ${status === '已发送' ? 'submitted' : status === '已报价' ? 'quoted' : 'draft'}">${status}</span></td>
+                            <td><span class="status-tag ${quote === '已报价' ? 'quoted' : 'draft'}">${quote}</span></td>
+                        </tr>`;
+            });
+        } else {
+            supplierHtml =
+                `<tr><td colspan="3" style="text-align:center;padding:15px;color:#c0c4cc;">暂无供应商</td></tr>`;
+        }
+
+        let actionButtons = '';
+        const status = rfq.status;
+        if (status === '草稿') {
+            actionButtons +=
+                `<button class="btn primary" onclick="updateStatusAndClose(${rfq.id}, '已提交')">提交询价</button>`;
+            actionButtons +=
+                `<button class="btn danger" onclick="updateStatusAndClose(${rfq.id}, '取消')">取消询价</button>`;
+        } else if (status === '已提交') {
+            actionButtons +=
+                `<button class="btn warning" onclick="updateStatusAndClose(${rfq.id}, '询价中')">发送询价</button>`;
+            actionButtons +=
+                `<button class="btn danger" onclick="updateStatusAndClose(${rfq.id}, '取消')">取消询价</button>`;
+        } else if (status === '询价中') {
+            actionButtons +=
+                `<button class="btn warning" onclick="updateStatusAndClose(${rfq.id}, '询价中')">发送询价</button>`;
+            actionButtons +=
+                `<button class="btn primary" onclick="updateStatusAndClose(${rfq.id}, '报价完成')">结束询价</button>`;
+            actionButtons +=
+                `<button class="btn danger" onclick="updateStatusAndClose(${rfq.id}, '取消')">取消询价</button>`;
+        } else if (status === '报价完成') {
+            if (rfq.approveStatus === '未提交') {
+                actionButtons +=
+                    `<button class="btn primary" onclick="updateStatusAndClose(${rfq.id}, '报价审批中')">提交审批</button>`;
+            }
+            actionButtons +=
+                `<button class="btn danger" onclick="updateStatusAndClose(${rfq.id}, '取消')">取消询价</button>`;
+        } else if (status === '报价审批中') {
+            actionButtons +=
+                `<button class="btn success" onclick="updateStatusAndClose(${rfq.id}, '审批通过已转采购')">审批通过</button>`;
+            actionButtons +=
+                `<button class="btn danger" onclick="updateStatusAndClose(${rfq.id}, '审批驳回结束')">审批驳回</button>`;
+            actionButtons +=
+                `<button class="btn danger" onclick="updateStatusAndClose(${rfq.id}, '取消')">取消询价</button>`;
+        } else if (status === '审批驳回结束') {
+            actionButtons +=
+                `<button class="btn primary" onclick="updateStatusAndClose(${rfq.id}, '草稿')">重新编辑</button>`;
+        } else if (status === '审批通过已转采购') {
+            actionButtons +=
+                `<button class="btn success" onclick="handleGeneratePR(${rfq.id})">生成购入申请</button>`;
+        }
+
+        const modalHtml = `
+                <div class="modal-overlay" id="modalOverlay" onclick="closeModal(event)">
+                    <div class="modal" onclick="event.stopPropagation()">
+                        <div class="modal-header">
+                            <span>询价详情 - ${escHtml(rfq.code)}</span>
+                            <span class="close-btn" onclick="closeModal()">✕</span>
+                        </div>
+                        <div class="modal-body">
+                            <div class="section-title">基本信息</div>
+                            <div class="detail-row">
+                                <span class="label">类型：</span>
+                                <span class="value">${escHtml(rfq.type)}</span>
+                            </div>
+                            <div class="detail-row">
+                                <span class="label">申请部门：</span>
+                                <span class="value">${escHtml(rfq.dept)}</span>
+                            </div>
+                            <div class="detail-row">
+                                <span class="label">状态：</span>
+                                <span class="value"><span class="status-tag ${statusCls}">${rfq.status}</span></span>
+                            </div>
+                            ${rfq.source ? `<div class="detail-row"><span class="label">需求来源：</span><span class="value">${escHtml(rfq.source)}</span></div>` : ''}
+                            ${rfq.expectDate ? `<div class="detail-row"><span class="label">期望交期：</span><span class="value">${rfq.expectDate}</span></div>` : ''}
+                            ${rfq.remark ? `<div class="detail-row"><span class="label">备注：</span><span class="value">${escHtml(rfq.remark)}</span></div>` : ''}
+
+                            <div class="section-title">询价明细</div>
+                            <div class="detail-table-wrap">
+                                <table class="detail-table">
+                                    <thead>
+                                        <tr>
+                                            ${rfq.type === '标准' ? '<th>物料编码</th><th>物料名称</th><th>规格型号</th><th>数量</th><th>单位</th><th>参考价格</th>' : '<th>物料编码</th><th>物料名称</th><th>规格/要求</th><th>数量</th><th>单位</th><th>技术要求</th>'}
+                                        </tr>
+                                    </thead>
+                                    <tbody>${itemsHtml}</tbody>
+                                </table>
+                            </div>
+
+                            <div class="section-title">询价供应商</div>
+                            <div class="detail-table-wrap">
+                                <table class="detail-table">
+                                    <thead>
+                                        <tr>
+                                            <th>供应商</th>
+                                            <th style="width:120px;">状态</th>
+                                            <th style="width:120px;">报价状态</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>${supplierHtml}</tbody>
+                                </table>
+                            </div>
+                        </div>
+                        <div class="modal-footer">
+                            ${actionButtons ? actionButtons + `<span class="spacer"></span>` : ''}
+                            <button class="btn" onclick="closeModal()">关闭</button>
+                        </div>
+                    </div>
+                </div>`;
+
+        document.getElementById('modalContainer').innerHTML = modalHtml;
+    }
+
+    // ========================================================================
+    // 9. 编辑询价
+    // ========================================================================
+
+    function openEditRfq(id) {
+        const rfq = rfqData.find(r => r.id === id);
+        if (!rfq) { showToast('询价单不存在', 'error'); return; }
+        showToast(`编辑询价单: ${rfq.code}（跳转至编辑页面）`, 'info');
+    }
+
+    // ========================================================================
+    // 10. 状态更新
+    // ========================================================================
+
+    function updateStatus(id, newStatus) {
+        const rfq = rfqData.find(r => r.id === id);
+        if (!rfq) { showToast('询价单不存在', 'error'); return; }
+
+        const flowMap = {
+            '草稿': ['已提交', '取消'],
+            '已提交': ['询价中', '取消'],
+            '询价中': ['报价完成', '取消'],
+            '报价完成': ['报价审批中', '取消'],
+            '报价审批中': ['审批通过已转采购', '审批驳回结束', '取消'],
+            '审批驳回结束': ['草稿'],
+            '审批通过已转采购': [],
+            '取消': []
+        };
+
+        if (!flowMap[rfq.status] || !flowMap[rfq.status].includes(newStatus)) {
+            if (newStatus !== '取消' && rfq.status !== '取消') {
+                showToast(`当前状态"${rfq.status}"不能直接变为"${newStatus}"`, 'warning');
+                return;
+            }
+        }
+
+        if (newStatus === '询价中') {
+            rfq.suppliers.forEach(s => {
+                rfq.supplierStatus[s] = '已发送';
+                rfq.quoteStatus[s] = '待报价';
+            });
+        }
+        if (newStatus === '报价完成') {
+            rfq.suppliers.forEach(s => {
+                rfq.quoteStatus[s] = '已报价';
+            });
+            rfq.quotedCount = rfq.suppliers.length;
+        }
+        if (newStatus === '报价审批中') {
+            rfq.approveStatus = '审批中';
+            rfq.approveClass = 'approving';
+        }
+        if (newStatus === '审批通过已转采购') {
+            rfq.approveStatus = '已通过';
+            rfq.approveClass = 'approved';
+        }
+        if (newStatus === '审批驳回结束') {
+            rfq.approveStatus = '已驳回';
+            rfq.approveClass = 'rejected';
+        }
+        if (newStatus === '草稿' && rfq.status === '审批驳回结束') {
+            rfq.approveStatus = '-';
+            rfq.approveClass = 'none';
+        }
+        if (newStatus === '取消') {
+            rfq.approveStatus = '-';
+            rfq.approveClass = 'none';
+        }
+
+        rfq.status = newStatus;
+        renderContent();
+        showToast(`状态已更新为：${newStatus}`, 'success');
+    }
+
+    function updateStatusAndClose(id, newStatus) {
+        closeModal();
+        setTimeout(() => {
+            updateStatus(id, newStatus);
+        }, 300);
+    }
+
+    // ========================================================================
+    // 11. 生成购入申请
+    // ========================================================================
+
+    function handleGeneratePR(id) {
+        const rfq = rfqData.find(r => r.id === id);
+        if (!rfq) { showToast('询价单不存在', 'error'); return; }
+        showToast(`正在为 ${rfq.code} 生成购入申请...`, 'info');
+        setTimeout(() => {
+            showToast(`购入申请已生成！`, 'success');
+        }, 800);
+    }
+
+    // ========================================================================
+    // 12. 导出
+    // ========================================================================
+
+    function handleExport() {
+        showToast('导出中，请稍后...', 'info');
+        setTimeout(() => {
+            showToast(`导出成功！共 ${rfqData.length} 条记录`, 'success');
+        }, 1000);
+    }
+
+    // ========================================================================
+    // 13. 通用工具
+    // ========================================================================
+
+    function closeModal(event) {
+        if (event && event.target !== document.getElementById('modalOverlay')) return;
+        document.getElementById('modalContainer').innerHTML = '';
+    }
+
+    function showToast(message, type = 'info') {
+        const container = document.getElementById('toastContainer');
+        const item = document.createElement('div');
+        item.className = `toast-item ${type}`;
+        item.textContent = message;
+        container.appendChild(item);
+        setTimeout(() => {
+            item.style.opacity = '0';
+            item.style.transform = 'translateY(-10px)';
+            item.style.transition = 'all 0.3s';
+            setTimeout(() => item.remove(), 300);
+        }, 2500);
+    }
+
+    function escHtml(str) {
+        if (!str) return '';
+        return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
+            .replace(/'/g, '&#39;');
+    }
+
+    document.addEventListener('keydown', e => {
+        if (e.key === 'Escape') {
+            const modal = document.getElementById('modalContainer');
+            if (modal && modal.innerHTML) {
+                document.getElementById('modalContainer').innerHTML = '';
+            }
+        }
+    });
+
+    // ========================================================================
+    // 14. 初始化
+    // ========================================================================
+
+    renderSidebar();
+    renderContent();
+</script>
+</body>
+</html>
