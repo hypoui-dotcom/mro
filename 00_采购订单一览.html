@@ -1,0 +1,1129 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>采购订单一览 - 采购管理</title>
+
+    <!-- 若依框架核心样式 -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/admin-lte@3.2/dist/css/adminlte.min.css" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/select2-bootstrap4-theme@1.0.2/dist/select2-bootstrap4.min.css" />
+
+    <style>
+        /* ===== 若依框架风格微调 ===== */
+        body {
+            background-color: #f0f2f5;
+            font-family: "Helvetica Neue", Arial, "PingFang SC", "Microsoft YaHei", sans-serif;
+            font-size: 13px;
+            color: #333;
+            overflow-x: hidden;
+        }
+        .content-wrapper {
+            background-color: #f0f2f5;
+        }
+        .content-header {
+            padding: 15px 20px 0 20px;
+        }
+        .content-header h1 {
+            font-size: 20px;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 6px;
+        }
+        .content-header .breadcrumb {
+            background: transparent;
+            padding: 0;
+            margin: 0;
+            font-size: 14px;
+        }
+        .content-header .breadcrumb-item a {
+            color: #337ab7;
+            cursor: pointer;
+        }
+        .content-header .breadcrumb-item.active {
+            color: #666;
+        }
+
+        .card {
+            border-radius: 6px;
+            box-shadow: 0 1px 4px rgba(0, 0, 0, 0.06);
+            border: 1px solid #e8ecf1;
+            margin-bottom: 20px;
+        }
+        .card-header {
+            background-color: #fff;
+            border-bottom: 1px solid #e8ecf1;
+            padding: 12px 20px;
+            font-weight: 600;
+            font-size: 15px;
+            color: #333;
+            border-radius: 6px 6px 0 0;
+        }
+        .card-header .card-tools {
+            float: right;
+        }
+        .card-body {
+            padding: 20px;
+            background-color: #fff;
+        }
+        .card-footer {
+            background-color: #f8fbfd;
+            border-top: 1px solid #e8ecf1;
+            padding: 12px 20px;
+        }
+
+        /* ===== 表单控件 - 增强下拉框可见性 ===== */
+        .form-group label {
+            font-weight: 500;
+            color: #333;
+            font-size: 13px;
+            margin-bottom: 4px;
+            display: block;
+        }
+        .form-control,
+        .custom-select {
+            border-radius: 4px;
+            border: 1px solid #d9d9d9;
+            font-size: 13px;
+            height: 34px;
+            padding: 0 12px;
+            transition: border-color 0.2s;
+            background: #fff;
+            color: #333;
+        }
+        .form-control:focus,
+        .custom-select:focus {
+            border-color: #80bdff;
+            box-shadow: 0 0 0 0.2rem rgba(0, 123, 255, 0.15);
+        }
+        .form-control-sm {
+            height: 30px;
+            font-size: 12px;
+        }
+
+        /* ----- 原生下拉框样式增强 ----- */
+        select.form-control,
+        select.custom-select {
+            appearance: auto;
+            -webkit-appearance: auto;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M0 0l5 6 5-6z' fill='%23999'/%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 12px center;
+            background-size: 10px 6px;
+            padding-right: 32px;
+            cursor: pointer;
+        }
+        select.form-control:hover,
+        select.custom-select:hover {
+            border-color: #1f6db5;
+            background-color: #fafbfc;
+        }
+        select.form-control option,
+        select.custom-select option {
+            padding: 4px 8px;
+        }
+
+        /* ----- Select2 风格增强（用于初始化后的下拉） ----- */
+        .select2-container--bootstrap4 .select2-selection {
+            border-radius: 4px;
+            border: 1px solid #d9d9d9;
+            height: 34px;
+            background: #fff;
+            transition: border-color 0.2s;
+            cursor: pointer;
+        }
+        .select2-container--bootstrap4 .select2-selection:hover {
+            border-color: #1f6db5;
+        }
+        .select2-container--bootstrap4 .select2-selection--single .select2-selection__rendered {
+            line-height: 34px;
+            padding-left: 12px;
+            color: #333;
+            font-size: 13px;
+        }
+        .select2-container--bootstrap4 .select2-selection--single .select2-selection__arrow {
+            height: 34px;
+            right: 8px;
+        }
+        .select2-container--bootstrap4 .select2-selection--single .select2-selection__arrow b {
+            border-color: #999 transparent transparent transparent;
+            border-width: 5px 4px 0 4px;
+        }
+        .select2-container--bootstrap4.select2-container--open .select2-selection {
+            border-color: #80bdff;
+            box-shadow: 0 0 0 0.2rem rgba(0, 123, 255, 0.15);
+        }
+        .select2-container--bootstrap4 .select2-dropdown {
+            border-color: #d9d9d9;
+            border-radius: 4px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        }
+        .select2-container--bootstrap4 .select2-results__option {
+            padding: 6px 12px;
+            font-size: 13px;
+        }
+        .select2-container--bootstrap4 .select2-results__option--highlighted {
+            background-color: #e8f1fa;
+            color: #1f6db5;
+        }
+
+        /* 查询条件区域的下拉框更明显 */
+        .search-fields select.form-control,
+        .search-fields select.custom-select {
+            background-color: #fff;
+            border-color: #d1d5db;
+            font-weight: 400;
+        }
+        .search-fields select.form-control:focus,
+        .search-fields select.custom-select:focus {
+            border-color: #80bdff;
+            box-shadow: 0 0 0 0.2rem rgba(0, 123, 255, 0.15);
+        }
+
+        /* 让下拉框的占位文字更明显 */
+        .select2-container--bootstrap4 .select2-selection--single .select2-selection__placeholder {
+            color: #999;
+        }
+
+        /* ===== 按钮 ===== */
+        .btn {
+            border-radius: 4px;
+            font-weight: 500;
+            padding: 6px 16px;
+            font-size: 13px;
+            border: 1px solid transparent;
+            cursor: pointer;
+            transition: all 0.15s;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+        }
+        .btn-primary {
+            background-color: #1890ff;
+            border-color: #1890ff;
+            color: #fff;
+        }
+        .btn-primary:hover {
+            background-color: #40a9ff;
+            border-color: #40a9ff;
+            color: #fff;
+        }
+        .btn-success {
+            background-color: #52c41a;
+            border-color: #52c41a;
+            color: #fff;
+        }
+        .btn-success:hover {
+            background-color: #73d13d;
+            border-color: #73d13d;
+            color: #fff;
+        }
+        .btn-warning {
+            background-color: #faad14;
+            border-color: #faad14;
+            color: #fff;
+        }
+        .btn-warning:hover {
+            background-color: #ffc53d;
+            border-color: #ffc53d;
+            color: #fff;
+        }
+        .btn-danger {
+            background-color: #dc3545;
+            border-color: #dc3545;
+            color: #fff;
+        }
+        .btn-danger:hover {
+            background-color: #c82333;
+            border-color: #c82333;
+            color: #fff;
+        }
+        .btn-outline-secondary {
+            background-color: #fff;
+            border-color: #d9d9d9;
+            color: #666;
+        }
+        .btn-outline-secondary:hover {
+            background-color: #f5f5f5;
+            border-color: #bfbfbf;
+        }
+        .btn-link {
+            color: #999;
+            text-decoration: none;
+        }
+        .btn-link:hover {
+            color: #666;
+            text-decoration: none;
+        }
+        .btn-sm {
+            padding: 4px 10px;
+            font-size: 12px;
+        }
+
+        /* ===== 表格 ===== */
+        .table-wrap {
+            overflow-x: auto;
+        }
+        .table thead th {
+            background-color: #fafafa;
+            border-bottom: 1px solid #e8ecf1;
+            font-weight: 600;
+            color: #333;
+            font-size: 12px;
+            padding: 10px 8px;
+            white-space: nowrap;
+            text-align: center;
+        }
+        .table tbody td {
+            padding: 8px 8px;
+            vertical-align: middle;
+            font-size: 13px;
+            border-bottom: 1px solid #f0f0f0;
+            text-align: center;
+        }
+        .table tbody tr:hover {
+            background-color: #f5f9ff;
+        }
+        .table .text-muted {
+            color: #999;
+        }
+        .table .row-action {
+            color: #1f6db5;
+            cursor: pointer;
+            margin: 0 3px;
+            font-size: 12px;
+            white-space: nowrap;
+            display: inline-block;
+            padding: 2px 4px;
+            border-radius: 2px;
+        }
+        .table .row-action:hover {
+            text-decoration: underline;
+            background: #eff6ff;
+        }
+        .table .row-action.del {
+            color: #dc3545;
+        }
+        .table .row-action.del:hover {
+            background: #fef2f2;
+        }
+        .table .row-action.primary {
+            color: #1890ff;
+        }
+        .table .row-action.success {
+            color: #52c41a;
+        }
+        .table .row-action.warn {
+            color: #faad14;
+        }
+        .table .row-action.disabled {
+            color: #ccc;
+            cursor: not-allowed;
+            pointer-events: none;
+        }
+
+        /* ===== 标签（状态等） ===== */
+        .tag {
+            display: inline-block;
+            padding: 2px 10px;
+            border-radius: 10px;
+            font-size: 12px;
+            font-weight: 500;
+            border: 1px solid;
+            line-height: 1.4;
+        }
+        .tag-gray {
+            background: #f0f0f0;
+            color: #666;
+            border-color: #ccc;
+        }
+        .tag-green {
+            background: #e8f6e8;
+            color: #3d8b3d;
+            border-color: #a3d6a3;
+        }
+        .tag-orange {
+            background: #fbf2e1;
+            color: #a06e1f;
+            border-color: #e0c794;
+        }
+        .tag-red {
+            background: #fbe8e6;
+            color: #a02622;
+            border-color: #e0a8a3;
+        }
+        .tag-blue {
+            background: #e8f1fa;
+            color: #1f6db5;
+            border-color: #a5c6e1;
+        }
+        .tag-purple {
+            background: #efe8f5;
+            color: #6b4a96;
+            border-color: #c4afdc;
+        }
+
+        /* ===== 状态图例 ===== */
+        .legend-dot {
+            display: inline-block;
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            margin-right: 4px;
+            border: 1px solid rgba(0, 0, 0, 0.1);
+        }
+
+        /* ===== 分页 ===== */
+        .pager-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            padding: 10px 0 0 0;
+        }
+        .pager-row .pg-info {
+            font-size: 13px;
+            color: #666;
+        }
+        .pager-row .pg-btns .btn {
+            margin: 0 2px;
+        }
+
+        /* ===== 工具条 ===== */
+        .toolbar {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            align-items: center;
+        }
+
+        /* ===== 模态框 ===== */
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(15, 23, 42, 0.55);
+            display: none;
+            align-items: flex-start;
+            justify-content: center;
+            z-index: 1000;
+            padding: 60px 20px 20px;
+            overflow-y: auto;
+            backdrop-filter: blur(1px);
+        }
+        .modal-overlay.show {
+            display: flex;
+            animation: overlayIn 0.15s ease-out;
+        }
+        @keyframes overlayIn {
+            from {
+                opacity: 0;
+            }
+            to {
+                opacity: 1;
+            }
+        }
+        .modal-dialog {
+            background: #fff;
+            border-radius: 8px;
+            width: 560px;
+            max-width: 100%;
+            max-height: calc(100vh - 60px);
+            display: flex;
+            flex-direction: column;
+            box-shadow: 0 12px 40px rgba(0, 0, 0, 0.25);
+            animation: modalIn 0.18s ease-out;
+        }
+        @keyframes modalIn {
+            from {
+                transform: translateY(-12px) scale(0.985);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0) scale(1);
+                opacity: 1;
+            }
+        }
+        .modal-head {
+            height: 48px;
+            background: #fff;
+            border-bottom: 1px solid #e5e7eb;
+            border-radius: 8px 8px 0 0;
+            padding: 0 18px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-shrink: 0;
+        }
+        .modal-head .m-title {
+            font-size: 15px;
+            font-weight: 600;
+            color: #111827;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .modal-head .m-close {
+            background: transparent;
+            border: none;
+            font-size: 22px;
+            cursor: pointer;
+            color: #6b7280;
+            padding: 0 4px;
+            line-height: 1;
+        }
+        .modal-head .m-close:hover {
+            color: #111827;
+        }
+        .modal-body {
+            flex: 1;
+            overflow: auto;
+            padding: 20px 24px;
+            background: #fafbfc;
+        }
+        .modal-body .form-group label {
+            font-weight: 500;
+            font-size: 13px;
+            color: #374151;
+        }
+        .modal-body .form-group textarea {
+            border-radius: 4px;
+            border: 1px solid #d9d9d9;
+            font-size: 13px;
+            padding: 8px 12px;
+            resize: vertical;
+            min-height: 80px;
+            width: 100%;
+        }
+        .modal-body .form-group textarea:focus {
+            border-color: #80bdff;
+            box-shadow: 0 0 0 0.2rem rgba(0, 123, 255, 0.15);
+        }
+        .modal-body .order-info {
+            background: #f8fafc;
+            border-radius: 4px;
+            padding: 10px 14px;
+            margin-bottom: 16px;
+            border: 1px solid #e5e7eb;
+            font-size: 13px;
+        }
+        .modal-body .order-info .label {
+            color: #6b7280;
+            font-weight: 500;
+        }
+        .modal-body .order-info .value {
+            color: #1f2937;
+            font-weight: 600;
+        }
+        .modal-foot {
+            padding: 12px 18px;
+            background: #fff;
+            border-top: 1px solid #e5e7eb;
+            border-radius: 0 0 8px 8px;
+            display: flex;
+            justify-content: flex-end;
+            gap: 8px;
+            flex-shrink: 0;
+        }
+        .modal-foot .btn {
+            min-width: 80px;
+            justify-content: center;
+        }
+
+        /* ===== 响应式 ===== */
+        @media (max-width: 768px) {
+            .table-wrap {
+                font-size: 12px;
+            }
+            .btn {
+                padding: 4px 12px;
+                font-size: 12px;
+            }
+            .form-group label {
+                font-size: 12px;
+            }
+            .form-control,
+            .custom-select {
+                height: 30px;
+                font-size: 12px;
+            }
+            .modal-dialog {
+                width: 100%;
+                margin: 10px;
+            }
+            .modal-body {
+                padding: 16px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ===== 内容包装器 ===== -->
+    <div class="content-wrapper">
+
+        <!-- ===== 内容头部 ===== -->
+        <section class="content-header">
+            <div class="d-flex justify-content-between align-items-start flex-wrap">
+                <div>
+                    <h1>
+                        <i class="fas fa-file-signature" style="color:#1890ff;margin-right:8px;"></i>采购订单一览
+                    </h1>
+                    <ol class="breadcrumb">
+                        <li class="breadcrumb-item"><a href="#"><i class="fas fa-home"></i> 首页</a></li>
+                        <li class="breadcrumb-item"><a href="#">采购管理</a></li>
+                        <li class="breadcrumb-item active">采购订单一览</li>
+                    </ol>
+                </div>
+                <div class="mt-2 mt-sm-0">
+                    <span class="ruoyi-tag" style="background:#f0f0f0;color:#666;padding:2px 12px;border-radius:10px;font-size:12px;">
+                        <i class="fas fa-database"></i> 共 286 条
+                    </span>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===== 主内容 ===== -->
+        <section class="content" style="padding:16px 20px;">
+
+            <!-- ========================================================== -->
+            <!-- 【查询条件】 - 增强下拉框可见性 -->
+            <!-- ========================================================== -->
+            <div class="card">
+                <div class="card-header">
+                    <i class="fas fa-search" style="color:#1890ff;margin-right:8px;"></i>查询条件
+                    <div class="card-tools">
+                        <button class="btn btn-sm btn-primary" onclick="alert('执行查询')"><i class="fas fa-search"></i> 查询</button>
+                        <button class="btn btn-sm btn-outline-secondary" onclick="alert('重置查询条件')"><i class="fas fa-undo"></i> 重置</button>
+                        <button class="btn btn-sm btn-outline-secondary" onclick="alert('展开高级查询')"><i class="fas fa-chevron-down"></i> 高级查询</button>
+                    </div>
+                </div>
+                <div class="card-body search-fields">
+                    <div class="row">
+                        <div class="col-md-3">
+                            <div class="form-group">
+                                <label>订单号</label>
+                                <input type="text" class="form-control" placeholder="请输入订单号" />
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="form-group">
+                                <label>供应商</label>
+                                <input type="text" class="form-control" placeholder="请输入供应商名称" />
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="form-group">
+                                <label>状态</label>
+                                <select class="form-control custom-select">
+                                    <option value="">全部</option>
+                                    <option>草稿</option>
+                                    <option>待确认</option>
+                                    <option>待供应商确认</option>
+                                    <option>部分交货</option>
+                                    <option>全部交货</option>
+                                    <option>已完成</option>
+                                    <option>已取消</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="form-group">
+                                <label>来源</label>
+                                <select class="form-control custom-select">
+                                    <option value="">全部</option>
+                                    <option>询价生成</option>
+                                    <option>手工创建</option>
+                                    <option>京东导入</option>
+                                    <option>米思米导入</option>
+                                    <option>外部Excel导入</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="form-group">
+                                <label>采购员</label>
+                                <select class="form-control custom-select">
+                                    <option value="">全部</option>
+                                    <option>Jennifer</option>
+                                    <option>Michael</option>
+                                    <option>Emma</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="form-group">
+                                <label>日期范围</label>
+                                <div class="input-group">
+                                    <input type="date" class="form-control" placeholder="开始" />
+                                    <span class="input-group-text" style="border-left:0;border-right:0;background:transparent;">～</span>
+                                    <input type="date" class="form-control" placeholder="结束" />
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="form-group">
+                                <label>来源单据</label>
+                                <input type="text" class="form-control" placeholder="请输入来源单号" />
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="form-group">
+                                <label>第三方订单号</label>
+                                <input type="text" class="form-control" placeholder="请输入第三方订单号" />
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ========================================================== -->
+            <!-- 【功能按钮】 -->
+            <!-- ========================================================== -->
+            <div class="card">
+                <div class="card-body" style="padding:12px 20px;">
+                    <div class="toolbar">
+                        <button class="btn btn-primary" onclick="alert('新增采购订单')"><i class="fas fa-plus"></i> 新增采购订单</button>
+                        <button class="btn btn-success" onclick="alert('导入第三方订单')"><i class="fas fa-file-import"></i> 导入第三方订单</button>
+                        <button class="btn btn-outline-secondary" onclick="alert('下载导入模板')"><i class="fas fa-download"></i> 下载导入模板</button>
+                        <button class="btn btn-outline-secondary" onclick="alert('查看导入记录')"><i class="fas fa-history"></i> 导入记录</button>
+                        <button class="btn btn-outline-secondary" onclick="alert('导出Excel')"><i class="fas fa-file-excel"></i> 导出Excel</button>
+                        <button class="btn btn-outline-secondary" onclick="alert('批量打印')"><i class="fas fa-print"></i> 批量打印</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ========================================================== -->
+            <!-- 【采购订单列表】 -->
+            <!-- ========================================================== -->
+            <div class="card">
+                <div class="card-header">
+                    <i class="fas fa-table" style="color:#1890ff;margin-right:8px;"></i>采购订单列表
+                </div>
+                <div class="card-body" style="padding:0;">
+                    <div class="table-wrap">
+                        <table class="table table-hover table-bordered" style="margin-bottom:0;">
+                            <thead>
+                                <tr>
+                                    <th style="width:30px;text-align:center;"><input type="checkbox" id="checkAll" /></th>
+                                    <th style="min-width:110px;">订单编号</th>
+                                    <th style="width:90px;text-align:center;">状态</th>
+                                    <th style="width:100px;text-align:center;">订单来源</th>
+                                    <th style="min-width:120px;">第三方订单号</th>
+                                    <th style="min-width:120px;">供应商</th>
+                                    <th style="width:100px;text-align:right;">金额</th>
+                                    <th style="width:90px;text-align:center;">入库状态</th>
+                                    <th style="width:80px;">采购员</th>
+                                    <th style="width:90px;">日期</th>
+                                    <th style="min-width:280px;text-align:center;">操作</th>
+                                </tr>
+                            </thead>
+                            <tbody id="orderTableBody">
+                                <!-- 由JavaScript动态生成 -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+                <div class="card-footer">
+                    <!-- ========================================================== -->
+                    <!-- 【状态说明】 -->
+                    <!-- ========================================================== -->
+                    <div style="margin-bottom:12px;font-size:12px;color:#666;display:flex;flex-wrap:wrap;gap:12px;align-items:center;">
+                        <span class="font-weight-bold">状态说明：</span>
+                        <span><span class="legend-dot" style="background:#f0f0f0;border-color:#ccc;"></span>草稿</span>
+                        <span><span class="legend-dot" style="background:#fbf2e1;border-color:#e0c794;"></span>待确认</span>
+                        <span><span class="legend-dot" style="background:#fbf2e1;border-color:#e0c794;"></span>待供应商确认</span>
+                        <span><span class="legend-dot" style="background:#fbe8e6;border-color:#e0a8a3;"></span>部分交货</span>
+                        <span><span class="legend-dot" style="background:#e8f6e8;border-color:#a3d6a3;"></span>全部交货</span>
+                        <span><span class="legend-dot" style="background:#e8f6e8;border-color:#a3d6a3;"></span>已完成</span>
+                        <span><span class="legend-dot" style="background:#fbe8e6;border-color:#e0a8a3;"></span>已取消</span>
+                    </div>
+                    <div style="margin-bottom:12px;font-size:12px;color:#666;display:flex;flex-wrap:wrap;gap:12px;align-items:center;border-top:1px solid #f0f0f0;padding-top:12px;">
+                        <span class="font-weight-bold">订单来源：</span>
+                        <span><span class="tag tag-blue" style="font-size:11px;">询价生成</span></span>
+                        <span><span class="tag tag-gray" style="font-size:11px;">手工创建</span></span>
+                        <span><span class="tag tag-orange" style="font-size:11px;">京东导入</span></span>
+                        <span><span class="tag tag-purple" style="font-size:11px;">米思米导入</span></span>
+                        <span><span class="tag tag-green" style="font-size:11px;">外部Excel导入</span></span>
+                    </div>
+                    <div style="font-size:12px;color:#666;margin-bottom:12px;border-top:1px solid #f0f0f0;padding-top:12px;">
+                        <span class="font-weight-bold">操作说明：</span>
+                        <span>详情(查看完整信息) ｜ 编辑(仅草稿) ｜ 正式提交(草稿转正式) ｜ 查看原单(京东/米思米) ｜ 查看入库(收货记录) ｜ 催单(提醒供应商) ｜ 打印(采购订单) ｜ 复制(生成新草稿) ｜ <span style="color:#dc3545;font-weight:600;">取消申请(发起取消流程)</span></span>
+                    </div>
+
+                    <!-- ========================================================== -->
+                    <!-- 【分页】 -->
+                    <!-- ========================================================== -->
+                    <div class="pager-row">
+                        <div class="pg-info">
+                            共 <b>286</b> 条记录    第 <b>1</b> / 15 页
+                        </div>
+                        <div class="pg-btns">
+                            <button class="btn btn-sm btn-outline-secondary" disabled>上一页</button>
+                            <button class="btn btn-sm btn-outline-secondary">下一页</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </section>
+        <!-- /.content -->
+
+    </div>
+    <!-- /.content-wrapper -->
+
+
+    <!-- ========================================================== -->
+    <!-- 【取消申请 模态框】 -->
+    <!-- ========================================================== -->
+    <div class="modal-overlay" id="cancelModal">
+        <div class="modal-dialog">
+            <div class="modal-head">
+                <div class="m-title">
+                    <i class="fas fa-times-circle" style="color:#dc3545;"></i> 取消申请
+                </div>
+                <button class="m-close" onclick="closeCancelModal()">×</button>
+            </div>
+            <div class="modal-body">
+                <div class="order-info" id="cancelOrderInfo">
+                    <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px;">
+                        <span><span class="label">订单编号：</span><span class="value" id="cancelOrderId">PO260701001</span></span>
+                        <span><span class="label">供应商：</span><span class="value" id="cancelSupplier">苏州XX科技</span></span>
+                        <span><span class="label">金额：</span><span class="value" id="cancelAmount">￥45,000</span></span>
+                        <span><span class="label">状态：</span><span class="value" id="cancelStatus">待确认</span></span>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label><span style="color:#dc3545;">*</span> 取消原因</label>
+                    <textarea id="cancelReason" placeholder="请详细说明取消原因…"></textarea>
+                </div>
+                <div class="form-group" style="margin-top:12px;">
+                    <label>备注（可选）</label>
+                    <textarea id="cancelRemark" placeholder="如有补充说明请填写…" style="min-height:50px;"></textarea>
+                </div>
+                <div style="font-size:12px;color:#9ca3af;margin-top:8px;padding:8px 12px;background:#fef2f2;border-radius:4px;border:1px solid #fecaca;">
+                    <i class="fas fa-info-circle" style="color:#dc3545;"></i>
+                    取消申请提交后，将进入审批流程，需要采购经理和供应商双方确认。
+                </div>
+            </div>
+            <div class="modal-foot">
+                <button class="btn btn-outline-secondary" onclick="closeCancelModal()">取消</button>
+                <button class="btn btn-danger" onclick="submitCancel()"><i class="fas fa-paper-plane"></i> 提交取消申请</button>
+            </div>
+        </div>
+    </div>
+
+
+    <!-- ============================================================ -->
+    <!-- 脚本 -->
+    <!-- ============================================================ -->
+    <script src="https://cdn.jsdelivr.net/npm/jquery@3.6.0/dist/jquery.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/admin-lte@3.2/dist/js/adminlte.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
+
+    <script>
+        $(document).ready(function() {
+
+            // =============================================================
+            // 初始化 Select2 - 增强下拉框交互体验
+            // =============================================================
+            $('.custom-select').select2({
+                theme: 'bootstrap4',
+                placeholder: '请选择',
+                allowClear: true,
+                minimumResultsForSearch: Infinity // 选项少于该数值时不显示搜索框
+            });
+
+            // 对于没有 placeholder 属性的 select，设置默认 placeholder
+            $('.custom-select').each(function() {
+                var $this = $(this);
+                if (!$this.attr('placeholder')) {
+                    var label = $this.closest('.form-group').find('label').text().trim();
+                    if (label) {
+                        $this.attr('placeholder', '请选择' + label);
+                    }
+                }
+            });
+
+            // =============================================================
+            // 模拟数据
+            // =============================================================
+            var orderData = [{
+                id: 'PO260701001',
+                status: '待供应商确认',
+                source: '询价生成',
+                thirdPartyId: '-',
+                supplier: '苏州XX科技',
+                amount: '￥45,000',
+                receiptStatus: '未入库',
+                buyer: 'Jennifer',
+                date: '07-01',
+                cancelable: true,
+                actions: ['详情', '打印', '取消申请']
+            }, {
+                id: 'PO260701002',
+                status: '待确认',
+                source: '京东导入',
+                thirdPartyId: 'JD20260701123',
+                supplier: '京东企业购',
+                amount: '￥3,260',
+                receiptStatus: '未入库',
+                buyer: '系统导入',
+                date: '07-01',
+                cancelable: true,
+                actions: ['详情', '查看原单', '取消申请']
+            }, {
+                id: 'PO260701003',
+                status: '部分交货',
+                source: '米思米导入',
+                thirdPartyId: 'MS2026070099',
+                supplier: '米思米',
+                amount: '￥18,600',
+                receiptStatus: '部分入库',
+                buyer: '系统导入',
+                date: '07-03',
+                cancelable: false,
+                actions: ['详情', '查看入库', '打印']
+            }, {
+                id: 'PO260701004',
+                status: '已完成',
+                source: '手工创建',
+                thirdPartyId: '-',
+                supplier: '上海XX电子',
+                amount: '￥28,600',
+                receiptStatus: '全部入库',
+                buyer: 'Jennifer',
+                date: '07-05',
+                cancelable: false,
+                actions: ['详情', '打印', '复制']
+            }, {
+                id: 'PO260701005',
+                status: '已取消',
+                source: '询价生成',
+                thirdPartyId: '-',
+                supplier: '深圳XX贸易',
+                amount: '￥8,900',
+                receiptStatus: '已取消',
+                buyer: 'Jennifer',
+                date: '07-05',
+                cancelable: false,
+                actions: ['详情', '复制']
+            }, {
+                id: 'PO260701006',
+                status: '待确认',
+                source: '询价生成',
+                thirdPartyId: '-',
+                supplier: '浙江テクノ精工',
+                amount: '￥12,400',
+                receiptStatus: '未入库',
+                buyer: 'Emma',
+                date: '07-04',
+                cancelable: true,
+                actions: ['详情', '催单', '取消申请']
+            }];
+
+            // =============================================================
+            // 渲染表格
+            // =============================================================
+            function renderTable(data) {
+                var tbody = $('#orderTableBody');
+                tbody.empty();
+                if (!data || data.length === 0) {
+                    tbody.append('<tr><td colspan="11" style="text-align:center;color:#999;padding:20px;">暂无数据</td></tr>');
+                    return;
+                }
+                $.each(data, function(index, item) {
+                    // 状态标签样式
+                    var statusTag = '';
+                    switch (item.status) {
+                        case '草稿':
+                            statusTag = 'tag-gray';
+                            break;
+                        case '待确认':
+                        case '待供应商确认':
+                            statusTag = 'tag-orange';
+                            break;
+                        case '部分交货':
+                        case '全部交货':
+                            statusTag = 'tag-blue';
+                            break;
+                        case '已完成':
+                            statusTag = 'tag-green';
+                            break;
+                        case '已取消':
+                            statusTag = 'tag-red';
+                            break;
+                        default:
+                            statusTag = 'tag-gray';
+                    }
+
+                    // 入库状态样式
+                    var receiptTag = '';
+                    switch (item.receiptStatus) {
+                        case '未入库':
+                            receiptTag = 'tag-gray';
+                            break;
+                        case '部分入库':
+                            receiptTag = 'tag-orange';
+                            break;
+                        case '全部入库':
+                            receiptTag = 'tag-green';
+                            break;
+                        case '已取消':
+                            receiptTag = 'tag-red';
+                            break;
+                        default:
+                            receiptTag = 'tag-gray';
+                    }
+
+                    // 来源标签样式
+                    var sourceTag = '';
+                    switch (item.source) {
+                        case '询价生成':
+                            sourceTag = 'tag-blue';
+                            break;
+                        case '手工创建':
+                            sourceTag = 'tag-gray';
+                            break;
+                        case '京东导入':
+                            sourceTag = 'tag-orange';
+                            break;
+                        case '米思米导入':
+                            sourceTag = 'tag-purple';
+                            break;
+                        case '外部Excel导入':
+                            sourceTag = 'tag-green';
+                            break;
+                        default:
+                            sourceTag = 'tag-gray';
+                    }
+
+                    // 操作按钮
+                    var actionHtml = '';
+                    $.each(item.actions, function(i, action) {
+                        var cls = 'row-action';
+                        var extraAttr = '';
+                        if (action === '取消申请') {
+                            cls += ' del cancel-action';
+                            if (!item.cancelable) {
+                                cls += ' disabled';
+                            }
+                            extraAttr = ' data-cancelable="' + item.cancelable + '"';
+                        } else if (action === '取消') {
+                            cls += ' del';
+                        } else if (action === '催单') {
+                            cls += ' warn';
+                        } else if (action === '打印' || action === '复制') {
+                            cls += ' primary';
+                        } else if (action === '查看原单' || action === '查看入库') {
+                            cls += ' primary';
+                        } else if (action === '详情') {
+                            cls += ' primary';
+                        }
+                        if (action === '取消申请') {
+                            actionHtml += '<a class="' + cls + '" onclick="openCancelModal(\'' + item.id + '\', \'' +
+                                item.supplier + '\', \'' + item.amount + '\', \'' + item.status + '\')" ' +
+                                extraAttr + '>' + action + '</a> ';
+                        } else {
+                            actionHtml += '<a class="' + cls + '" onclick="alert(\'' + action + ' 操作: ' + item
+                                .id + '\')">' + action + '</a> ';
+                        }
+                    });
+
+                    var row = '<tr>';
+                    row += '<td style="text-align:center;"><input type="checkbox" class="row-checkbox" /></td>';
+                    row += '<td><span class="text-muted">' + item.id + '</span></td>';
+                    row += '<td><span class="tag ' + statusTag + '">' + item.status + '</span></td>';
+                    row += '<td><span class="tag ' + sourceTag + '" style="font-size:11px;">' + item.source +
+                        '</span></td>';
+                    row += '<td>' + item.thirdPartyId + '</td>';
+                    row += '<td>' + item.supplier + '</td>';
+                    row += '<td style="text-align:right;font-weight:600;">' + item.amount + '</td>';
+                    row += '<td><span class="tag ' + receiptTag + '">' + item.receiptStatus + '</span></td>';
+                    row += '<td>' + item.buyer + '</td>';
+                    row += '<td>' + item.date + '</td>';
+                    row += '<td style="text-align:center;white-space:nowrap;">' + actionHtml + '</td>';
+                    row += '</tr>';
+                    tbody.append(row);
+                });
+            }
+
+            renderTable(orderData);
+
+            // =============================================================
+            // 全选逻辑
+            // =============================================================
+            $('#checkAll').on('change', function() {
+                var checked = $(this).prop('checked');
+                $('#orderTableBody .row-checkbox').prop('checked', checked);
+            });
+
+            // =============================================================
+            // 分页按钮点击模拟
+            // =============================================================
+            $('.pg-btns .btn').on('click', function() {
+                if (!$(this).prop('disabled')) {
+                    alert('切换页码 (模拟)');
+                }
+            });
+
+            // =============================================================
+            // 取消申请 - 模态框控制
+            // =============================================================
+            window.openCancelModal = function(orderId, supplier, amount, status) {
+                $('#cancelOrderId').text(orderId);
+                $('#cancelSupplier').text(supplier);
+                $('#cancelAmount').text(amount);
+                $('#cancelStatus').text(status);
+                $('#cancelReason').val('');
+                $('#cancelRemark').val('');
+                $('#cancelModal').addClass('show');
+                $('body').css('overflow', 'hidden');
+                setTimeout(function() {
+                    $('#cancelReason').focus();
+                }, 100);
+            };
+
+            window.closeCancelModal = function() {
+                $('#cancelModal').removeClass('show');
+                $('body').css('overflow', '');
+            };
+
+            $('#cancelModal').on('click', function(e) {
+                if (e.target === this) {
+                    closeCancelModal();
+                }
+            });
+
+            $(document).on('keydown', function(e) {
+                if (e.key === 'Escape' && $('#cancelModal').hasClass('show')) {
+                    closeCancelModal();
+                }
+            });
+
+            // =============================================================
+            // 提交取消申请
+            // =============================================================
+            window.submitCancel = function() {
+                var reason = $('#cancelReason').val().trim();
+                if (!reason) {
+                    alert('请填写取消原因！');
+                    $('#cancelReason').focus();
+                    return;
+                }
+                var orderId = $('#cancelOrderId').text();
+                var remark = $('#cancelRemark').val().trim();
+                if (confirm('确认提交订单 ' + orderId + ' 的取消申请？\n\n取消原因：' + reason + (remark ? '\n备注：' + remark : ''))) {
+                    alert('✅ 取消申请已提交！\n\n订单编号：' + orderId +
+                        '\n\n将进入审批流程，请等待采购经理和供应商确认。');
+                    closeCancelModal();
+                }
+            };
+        });
+    </script>
+
+</body>
+</html>

@@ -1,0 +1,730 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>新建询价单 - 采购管理</title>
+
+    <!-- 若依框架核心样式：Bootstrap 4 + AdminLTE 3 + Font Awesome -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/admin-lte@3.2/dist/css/adminlte.min.css" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" />
+    <!-- 若依常用插件：select2 美化下拉 -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/select2-bootstrap4-theme@1.0.2/dist/select2-bootstrap4.min.css" />
+
+    <style>
+        /* 若依风格微调 */
+        body {
+            background-color: #f0f2f5;
+            font-family: "Helvetica Neue", Arial, "PingFang SC", "Microsoft YaHei", sans-serif;
+        }
+
+        .content-wrapper {
+            background-color: #f0f2f5;
+        }
+
+        .content-header {
+            padding: 15px 20px 0 20px;
+        }
+
+        .content-header h1 {
+            font-size: 20px;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 6px;
+        }
+
+        .content-header .breadcrumb {
+            background: transparent;
+            padding: 0;
+            margin: 0;
+            font-size: 14px;
+        }
+
+        .content-header .breadcrumb-item a {
+            color: #337ab7;
+        }
+
+        .content-header .breadcrumb-item.active {
+            color: #666;
+        }
+
+        /* 卡片 */
+        .card {
+            border-radius: 6px;
+            box-shadow: 0 1px 4px rgba(0, 0, 0, 0.06);
+            border: 1px solid #e8ecf1;
+            margin-bottom: 20px;
+        }
+
+        .card-header {
+            background-color: #fff;
+            border-bottom: 1px solid #e8ecf1;
+            padding: 12px 20px;
+            font-weight: 600;
+            font-size: 15px;
+            color: #333;
+            border-radius: 6px 6px 0 0;
+        }
+
+        .card-header .card-tools {
+            float: right;
+        }
+
+        .card-body {
+            padding: 20px;
+            background-color: #fff;
+        }
+
+        /* 询价单标题区 */
+        .enquiry-header {
+            background: #f8fafc;
+            border-radius: 4px;
+            padding: 16px 20px;
+            margin-bottom: 20px;
+            border-left: 4px solid #1890ff;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .enquiry-header .code-status {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+
+        .enquiry-header .code-status .code {
+            font-size: 16px;
+            font-weight: 600;
+            color: #1a3c6e;
+        }
+
+        .enquiry-header .code-status .status {
+            background: #f0f0f0;
+            color: #666;
+            padding: 2px 14px;
+            border-radius: 12px;
+            font-size: 13px;
+            font-weight: 500;
+        }
+
+        .enquiry-header .type-badge {
+            background: #e6f7ff;
+            color: #1890ff;
+            padding: 2px 16px;
+            border-radius: 12px;
+            font-size: 13px;
+            font-weight: 500;
+            border: 1px solid #91d5ff;
+        }
+
+        /* 表单 */
+        .form-group {
+            margin-bottom: 16px;
+        }
+
+        .form-group label {
+            font-weight: 500;
+            color: #333;
+            font-size: 14px;
+            margin-bottom: 4px;
+        }
+
+        .form-control,
+        .custom-select {
+            border-radius: 4px;
+            border: 1px solid #d9d9d9;
+            font-size: 14px;
+            height: 36px;
+            padding: 0 12px;
+            transition: border-color 0.2s;
+        }
+
+        .form-control:focus,
+        .custom-select:focus {
+            border-color: #80bdff;
+            box-shadow: 0 0 0 0.2rem rgba(0, 123, 255, 0.15);
+        }
+
+        .form-control-sm {
+            height: 32px;
+            font-size: 13px;
+        }
+
+        /* 供应商选择卡片 */
+        .supplier-grid {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            padding: 8px 0;
+        }
+
+        .supplier-item {
+            display: flex;
+            align-items: center;
+            background: #fafafa;
+            border: 1px solid #e8ecf1;
+            border-radius: 4px;
+            padding: 8px 16px 8px 12px;
+            cursor: pointer;
+            transition: all 0.15s;
+        }
+
+        .supplier-item:hover {
+            background: #f0f7ff;
+            border-color: #b7d4ff;
+        }
+
+        .supplier-item .custom-checkbox {
+            margin-right: 10px;
+        }
+
+        .supplier-item .supplier-name {
+            font-size: 14px;
+            color: #333;
+        }
+
+        .supplier-add-btn {
+            display: inline-flex;
+            align-items: center;
+            background: #fff;
+            border: 1px dashed #b7d4ff;
+            border-radius: 4px;
+            padding: 8px 18px;
+            color: #1890ff;
+            font-size: 14px;
+            cursor: pointer;
+            transition: all 0.15s;
+        }
+
+        .supplier-add-btn:hover {
+            background: #f0f7ff;
+            border-color: #1890ff;
+        }
+
+        .supplier-add-btn i {
+            margin-right: 6px;
+        }
+
+        /* 物料表格 */
+        .table-wrap {
+            overflow-x: auto;
+        }
+
+        .table thead th {
+            background-color: #fafafa;
+            border-bottom: 1px solid #e8ecf1;
+            font-weight: 600;
+            color: #333;
+            font-size: 13px;
+            padding: 10px 12px;
+            white-space: nowrap;
+        }
+
+        .table tbody td {
+            padding: 8px 12px;
+            vertical-align: middle;
+            font-size: 14px;
+            border-bottom: 1px solid #f0f0f0;
+        }
+
+        .table tbody tr:hover {
+            background-color: #f5f9ff;
+        }
+
+        .table .text-muted {
+            color: #999;
+        }
+
+        .table .form-control-sm {
+            width: 100%;
+            min-width: 80px;
+        }
+
+        /* 备注 */
+        .remark-area textarea {
+            border-radius: 4px;
+            border: 1px solid #d9d9d9;
+            font-size: 14px;
+            padding: 10px 12px;
+            resize: vertical;
+            min-height: 60px;
+        }
+
+        .remark-area textarea:focus {
+            border-color: #80bdff;
+            box-shadow: 0 0 0 0.2rem rgba(0, 123, 255, 0.15);
+        }
+
+        /* 底部按钮 */
+        .footer-actions {
+            background: #fff;
+            padding: 16px 20px;
+            border-top: 1px solid #e8ecf1;
+            border-radius: 0 0 6px 6px;
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+
+        .footer-actions .btn {
+            min-width: 100px;
+            border-radius: 4px;
+            font-weight: 500;
+            padding: 8px 20px;
+        }
+
+        .footer-actions .btn-primary {
+            background-color: #1890ff;
+            border-color: #1890ff;
+        }
+
+        .footer-actions .btn-primary:hover {
+            background-color: #40a9ff;
+            border-color: #40a9ff;
+        }
+
+        .footer-actions .btn-success {
+            background-color: #52c41a;
+            border-color: #52c41a;
+        }
+
+        .footer-actions .btn-success:hover {
+            background-color: #73d13d;
+            border-color: #73d13d;
+        }
+
+        .footer-actions .btn-outline-secondary {
+            color: #666;
+            border-color: #d9d9d9;
+        }
+
+        .footer-actions .btn-outline-secondary:hover {
+            background-color: #f5f5f5;
+            border-color: #bfbfbf;
+        }
+
+        /* 响应式调整 */
+        @media (max-width: 767.98px) {
+            .enquiry-header {
+                flex-direction: column;
+                align-items: stretch;
+                gap: 10px;
+            }
+
+            .enquiry-header .code-status {
+                flex-wrap: wrap;
+            }
+
+            .supplier-grid {
+                flex-direction: column;
+            }
+
+            .footer-actions {
+                flex-direction: column;
+                align-items: stretch;
+            }
+
+            .footer-actions .btn {
+                width: 100%;
+            }
+        }
+
+        /* 若依风格小标签 */
+        .ruoyi-tag {
+            display: inline-block;
+            background: #f0f0f0;
+            color: #666;
+            padding: 0 10px;
+            border-radius: 10px;
+            font-size: 12px;
+            line-height: 22px;
+        }
+
+        /* select2 若依风格适配 */
+        .select2-container--bootstrap4 .select2-selection {
+            border-radius: 4px;
+            border-color: #d9d9d9;
+            height: 36px;
+        }
+
+        .select2-container--bootstrap4 .select2-selection--single .select2-selection__rendered {
+            line-height: 34px;
+            padding-left: 12px;
+            color: #333;
+        }
+
+        .select2-container--bootstrap4 .select2-selection--single .select2-selection__arrow {
+            height: 34px;
+        }
+
+        .select2-container--bootstrap4 .select2-dropdown {
+            border-color: #d9d9d9;
+            border-radius: 4px;
+        }
+
+        /* 辅助 */
+        .required-star {
+            color: #ff4d4f;
+            margin-right: 3px;
+        }
+
+        .text-ellipsis {
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- 若依框架主体结构 -->
+    <div class="content-wrapper">
+
+        <!-- 内容头部 (面包屑 + 标题) -->
+        <section class="content-header">
+            <div class="d-flex justify-content-between align-items-start flex-wrap">
+                <div>
+                    <h1>
+                        <i class="fas fa-file-invoice" style="color:#1890ff;margin-right:8px;"></i>新建询价单
+                    </h1>
+                    <ol class="breadcrumb">
+                        <li class="breadcrumb-item"><a href="#"><i class="fas fa-home"></i> 首页</a></li>
+                        <li class="breadcrumb-item"><a href="#">采购管理</a></li>
+                        <li class="breadcrumb-item"><a href="#">标准询价</a></li>
+                        <li class="breadcrumb-item active">新建询价单</li>
+                    </ol>
+                </div>
+                <div class="mt-2 mt-sm-0">
+                    <span class="ruoyi-tag"><i class="far fa-clock"></i> 草稿自动保存</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- 主内容 -->
+        <section class="content" style="padding:16px 20px;">
+
+            <!-- 询价单头部卡片：编号/状态/类型 -->
+            <div class="enquiry-header">
+                <div class="code-status">
+                    <span class="code"><i class="fas fa-hashtag" style="color:#999;margin-right:6px;"></i>XJ202607010001</span>
+                    <span class="status"><i class="fas fa-pencil-alt" style="margin-right:4px;"></i>草稿</span>
+                    <span class="type-badge"><i class="fas fa-tag" style="margin-right:4px;"></i>标准询价</span>
+                </div>
+                <div>
+                    <span style="color:#999;font-size:13px;margin-right:12px;"><i class="far fa-calendar-alt"></i> 创建：2026-07-01 09:30</span>
+                    <span style="color:#999;font-size:13px;"><i class="far fa-user"></i> 操作人：Jennifer</span>
+                </div>
+            </div>
+
+            <!-- 基本信息卡片 -->
+            <div class="card">
+                <div class="card-header">
+                    <i class="fas fa-info-circle" style="color:#1890ff;margin-right:8px;"></i>基本信息
+                    <div class="card-tools">
+                        <span style="font-weight:400;font-size:13px;color:#999;">
+                            <i class="fas fa-asterisk" style="color:#ff4d4f;font-size:10px;"></i> 为必填
+                        </span>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <!-- 左列 -->
+                        <div class="col-md-6">
+                            <div class="form-group row">
+                                <label class="col-sm-3 col-form-label"><span class="required-star">*</span>采购部门</label>
+                                <div class="col-sm-9">
+                                    <select class="form-control custom-select">
+                                        <option value="1" selected>采购部</option>
+                                        <option value="2">供应链部</option>
+                                        <option value="3">生产部</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="form-group row">
+                                <label class="col-sm-3 col-form-label"><span class="required-star">*</span>采购员</label>
+                                <div class="col-sm-9">
+                                    <select class="form-control custom-select">
+                                        <option value="1" selected>Jennifer</option>
+                                        <option value="2">Michael</option>
+                                        <option value="3">Emma</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="form-group row">
+                                <label class="col-sm-3 col-form-label"><span class="required-star">*</span>截止日期</label>
+                                <div class="col-sm-9">
+                                    <div class="input-group">
+                                        <input type="datetime-local" class="form-control" value="2026-07-10T17:00" />
+                                        <div class="input-group-append">
+                                            <span class="input-group-text"><i class="far fa-calendar-alt"></i></span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="form-group row">
+                                <label class="col-sm-3 col-form-label"><span class="required-star">*</span>币种</label>
+                                <div class="col-sm-9">
+                                    <select class="form-control custom-select">
+                                        <option value="RMB" selected>RMB</option>
+                                        <option value="USD">USD</option>
+                                        <option value="EUR">EUR</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+                        <!-- 右列 -->
+                        <div class="col-md-6">
+                            <div class="form-group row">
+                                <label class="col-sm-3 col-form-label"><span class="required-star">*</span>税率</label>
+                                <div class="col-sm-9">
+                                    <select class="form-control custom-select">
+                                        <option value="13" selected>13%</option>
+                                        <option value="9">9%</option>
+                                        <option value="6">6%</option>
+                                        <option value="0">0%</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="form-group row">
+                                <label class="col-sm-3 col-form-label"><span class="required-star">*</span>交货地点</label>
+                                <div class="col-sm-9">
+                                    <input type="text" class="form-control" value="上海仓库" placeholder="请输入交货地点" />
+                                </div>
+                            </div>
+                            <div class="form-group row">
+                                <label class="col-sm-3 col-form-label"><span class="required-star">*</span>付款方式</label>
+                                <div class="col-sm-9">
+                                    <select class="form-control custom-select">
+                                        <option value="1" selected>月结30天</option>
+                                        <option value="2">月结60天</option>
+                                        <option value="3">货到付款</option>
+                                        <option value="4">预付30%</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 询价物料卡片（移至供应商上方） -->
+            <div class="card">
+                <div class="card-header">
+                    <i class="fas fa-boxes" style="color:#1890ff;margin-right:8px;"></i>询价物料
+                    <div class="card-tools">
+                        <button class="btn btn-sm btn-outline-primary" onclick="alert('添加物料行')">
+                            <i class="fas fa-plus"></i> 添加
+                        </button>
+                        <button class="btn btn-sm btn-outline-danger" onclick="alert('删除选中行')">
+                            <i class="fas fa-trash-alt"></i> 删除
+                        </button>
+                    </div>
+                </div>
+                <div class="card-body" style="padding:16px 20px;">
+                    <div class="table-wrap">
+                        <table class="table table-hover table-bordered" style="margin-bottom:0;">
+                            <thead>
+                                <tr>
+                                    <th style="width:50px;text-align:center;">
+                                        <input type="checkbox" />
+                                    </th>
+                                    <th style="width:60px;text-align:center;">序号</th>
+                                    <th style="min-width:130px;">物料编码</th>
+                                    <th style="min-width:160px;">物料名称</th>
+                                    <th style="width:100px;text-align:center;">数量</th>
+                                    <th style="width:80px;text-align:center;">单位</th>
+                                    <th style="width:130px;text-align:center;">需求日期</th>
+                                    <th style="width:80px;text-align:center;">操作</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td style="text-align:center;"><input type="checkbox" /></td>
+                                    <td style="text-align:center;">1</td>
+                                    <td><span class="text-muted">A10001</span></td>
+                                    <td>螺丝M6×20</td>
+                                    <td style="text-align:center;">
+                                        <input type="number" class="form-control form-control-sm" value="5000" style="width:90px;display:inline-block;" />
+                                    </td>
+                                    <td style="text-align:center;">
+                                        <select class="form-control form-control-sm" style="width:70px;display:inline-block;">
+                                            <option selected>PCS</option>
+                                            <option>KG</option>
+                                            <option>M</option>
+                                        </select>
+                                    </td>
+                                    <td style="text-align:center;">
+                                        <input type="date" class="form-control form-control-sm" value="2026-07-20" style="width:130px;display:inline-block;" />
+                                    </td>
+                                    <td style="text-align:center;">
+                                        <button class="btn btn-sm btn-outline-danger" onclick="alert('删除行')"><i class="fas fa-times"></i></button>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td style="text-align:center;"><input type="checkbox" /></td>
+                                    <td style="text-align:center;">2</td>
+                                    <td><span class="text-muted">B20015</span></td>
+                                    <td>纸箱</td>
+                                    <td style="text-align:center;">
+                                        <input type="number" class="form-control form-control-sm" value="1000" style="width:90px;display:inline-block;" />
+                                    </td>
+                                    <td style="text-align:center;">
+                                        <select class="form-control form-control-sm" style="width:70px;display:inline-block;">
+                                            <option selected>PCS</option>
+                                            <option>KG</option>
+                                            <option>M</option>
+                                        </select>
+                                    </td>
+                                    <td style="text-align:center;">
+                                        <input type="date" class="form-control form-control-sm" value="2026-07-18" style="width:130px;display:inline-block;" />
+                                    </td>
+                                    <td style="text-align:center;">
+                                        <button class="btn btn-sm btn-outline-danger" onclick="alert('删除行')"><i class="fas fa-times"></i></button>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td style="text-align:center;"><input type="checkbox" /></td>
+                                    <td style="text-align:center;">3</td>
+                                    <td><span class="text-muted">C30102</span></td>
+                                    <td>标签</td>
+                                    <td style="text-align:center;">
+                                        <input type="number" class="form-control form-control-sm" value="3000" style="width:90px;display:inline-block;" />
+                                    </td>
+                                    <td style="text-align:center;">
+                                        <select class="form-control form-control-sm" style="width:70px;display:inline-block;">
+                                            <option selected>PCS</option>
+                                            <option>KG</option>
+                                            <option>M</option>
+                                        </select>
+                                    </td>
+                                    <td style="text-align:center;">
+                                        <input type="date" class="form-control form-control-sm" value="2026-07-19" style="width:130px;display:inline-block;" />
+                                    </td>
+                                    <td style="text-align:center;">
+                                        <button class="btn btn-sm btn-outline-danger" onclick="alert('删除行')"><i class="fas fa-times"></i></button>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <div style="margin-top:10px;font-size:13px;color:#999;display:flex;flex-wrap:wrap;gap:20px;">
+                        <span><i class="fas fa-list"></i> 共 3 条物料</span>
+                        <span><i class="fas fa-weight-hanging"></i> 总数量：9,000 PCS</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 供应商卡片（移至物料下方） -->
+            <div class="card">
+                <div class="card-header">
+                    <i class="fas fa-truck" style="color:#1890ff;margin-right:8px;"></i>供应商
+                    <div class="card-tools">
+                        <span style="font-weight:400;font-size:13px;color:#999;">已选 3 家</span>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <div class="supplier-grid">
+                        <!-- 已选供应商 -->
+                        <label class="supplier-item">
+                            <input type="checkbox" class="custom-checkbox" checked />
+                            <span class="supplier-name">上海XX电子有限公司</span>
+                        </label>
+                        <label class="supplier-item">
+                            <input type="checkbox" class="custom-checkbox" checked />
+                            <span class="supplier-name">苏州XX科技有限公司</span>
+                        </label>
+                        <label class="supplier-item">
+                            <input type="checkbox" class="custom-checkbox" checked />
+                            <span class="supplier-name">深圳XX贸易有限公司</span>
+                        </label>
+                        <!-- 添加按钮 -->
+                        <span class="supplier-add-btn" onclick="alert('打开供应商选择弹窗')">
+                            <i class="fas fa-plus-circle"></i> 选择供应商
+                        </span>
+                    </div>
+                    <div style="margin-top:8px;font-size:13px;color:#999;">
+                        <i class="fas fa-info-circle"></i> 勾选需要询价的供应商，至少选择一家
+                    </div>
+                </div>
+            </div>
+
+            <!-- 备注卡片 -->
+            <div class="card">
+                <div class="card-header">
+                    <i class="fas fa-comment" style="color:#1890ff;margin-right:8px;"></i>备注
+                </div>
+                <div class="card-body remark-area">
+                    <textarea class="form-control" rows="2" placeholder="请输入备注信息…">请尽快安排报价，谢谢！</textarea>
+                </div>
+            </div>
+
+            <!-- 底部操作栏（移除“提交审批”按钮） -->
+            <div class="card">
+                <div class="footer-actions">
+                    <button class="btn btn-outline-secondary" onclick="alert('保存草稿')">
+                        <i class="fas fa-save"></i> 保存
+                    </button>
+                    <button class="btn btn-success" onclick="alert('发送询价')">
+                        <i class="fas fa-paper-plane"></i> 发送询价
+                    </button>
+                    <span style="flex:1;"></span>
+                    <button class="btn btn-link" onclick="alert('返回列表')" style="color:#999;text-decoration:none;">
+                        <i class="fas fa-times"></i> 取消
+                    </button>
+                </div>
+            </div>
+
+        </section>
+        <!-- /.content -->
+
+    </div>
+    <!-- /.content-wrapper -->
+
+
+    <!-- 若依常用脚本：jQuery, Bootstrap, AdminLTE, Select2 -->
+    <script src="https://cdn.jsdelivr.net/npm/jquery@3.6.0/dist/jquery.min.js">
+    </script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/js/bootstrap.bundle.min.js">
+    </script>
+    <script src="https://cdn.jsdelivr.net/npm/admin-lte@3.2/dist/js/adminlte.min.js">
+    </script>
+    <script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js">
+    </script>
+
+    <script>
+        // 模拟若依风格的select2初始化（美化下拉）
+        $(document).ready(function() {
+            $('.custom-select').select2({
+                theme: 'bootstrap4',
+                minimumResultsForSearch: Infinity // 小于等于这个数时隐藏搜索框
+            });
+
+            // 日期时间输入框默认显示
+            // 已通过 value 预设
+        });
+
+        // 简单模拟：点击checkbox全选
+        $('thead input[type="checkbox"]').on('change', function() {
+            var checked = $(this).prop('checked');
+            $('tbody input[type="checkbox"]').prop('checked', checked);
+        });
+
+        // 供应商checkbox点击样式切换（仅视觉辅助）
+        $('.supplier-item .custom-checkbox').on('change', function() {
+            var parent = $(this).closest('.supplier-item');
+            if ($(this).prop('checked')) {
+                parent.css('background', '#f0f7ff').css('border-color', '#b7d4ff');
+            } else {
+                parent.css('background', '#fafafa').css('border-color', '#e8ecf1');
+            }
+        }).trigger('change');
+    </script>
+
+</body>
+</html>

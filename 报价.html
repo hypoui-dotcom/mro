@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>标准询价 - 供应商报价</title>
+
+    <!-- 若依框架核心样式：Bootstrap 4 + AdminLTE 3 + Font Awesome -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/admin-lte@3.2/dist/css/adminlte.min.css" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" />
+    <!-- 若依常用插件：select2 美化下拉（本页可能不用，但保留） -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/select2-bootstrap4-theme@1.0.2/dist/select2-bootstrap4.min.css" />
+
+    <style>
+        body {
+            background-color: #f0f2f5;
+            font-family: "Helvetica Neue", Arial, "PingFang SC", "Microsoft YaHei", sans-serif;
+        }
+        .content-wrapper {
+            background-color: #f0f2f5;
+        }
+        .content-header {
+            padding: 15px 20px 0 20px;
+        }
+        .content-header h1 {
+            font-size: 20px;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 6px;
+        }
+        .content-header .breadcrumb {
+            background: transparent;
+            padding: 0;
+            margin: 0;
+            font-size: 14px;
+        }
+        .content-header .breadcrumb-item a {
+            color: #337ab7;
+        }
+        .content-header .breadcrumb-item.active {
+            color: #666;
+        }
+        .card {
+            border-radius: 6px;
+            box-shadow: 0 1px 4px rgba(0, 0, 0, 0.06);
+            border: 1px solid #e8ecf1;
+            margin-bottom: 20px;
+        }
+        .card-header {
+            background-color: #fff;
+            border-bottom: 1px solid #e8ecf1;
+            padding: 12px 20px;
+            font-weight: 600;
+            font-size: 15px;
+            color: #333;
+            border-radius: 6px 6px 0 0;
+        }
+        .card-header .card-tools {
+            float: right;
+        }
+        .card-body {
+            padding: 20px;
+            background-color: #fff;
+        }
+
+        /* 询价单摘要头部 */
+        .enquiry-summary {
+            background: #f8fafc;
+            border-radius: 4px;
+            padding: 16px 20px;
+            margin-bottom: 20px;
+            border-left: 4px solid #1890ff;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+        }
+        .enquiry-summary .info-item {
+            display: flex;
+            align-items: center;
+            gap: 6px 20px;
+            flex-wrap: wrap;
+        }
+        .enquiry-summary .info-item .label {
+            color: #666;
+            font-size: 14px;
+        }
+        .enquiry-summary .info-item .value {
+            font-weight: 500;
+            color: #1a3c6e;
+            font-size: 15px;
+        }
+        .enquiry-summary .company {
+            background: #e6f7ff;
+            color: #1890ff;
+            padding: 4px 16px;
+            border-radius: 16px;
+            border: 1px solid #91d5ff;
+            font-weight: 500;
+            font-size: 14px;
+        }
+
+        /* 表格 */
+        .table-wrap {
+            overflow-x: auto;
+        }
+        .table thead th {
+            background-color: #fafafa;
+            border-bottom: 1px solid #e8ecf1;
+            font-weight: 600;
+            color: #333;
+            font-size: 13px;
+            padding: 10px 12px;
+            white-space: nowrap;
+            text-align: center;
+        }
+        .table tbody td {
+            padding: 8px 12px;
+            vertical-align: middle;
+            font-size: 14px;
+            border-bottom: 1px solid #f0f0f0;
+            text-align: center;
+        }
+        .table tbody tr:hover {
+            background-color: #f5f9ff;
+        }
+        .table .form-control-sm {
+            width: 100%;
+            min-width: 70px;
+            display: inline-block;
+        }
+        .table .text-muted {
+            color: #999;
+        }
+
+        /* 报价说明 */
+        .remark-area textarea {
+            border-radius: 4px;
+            border: 1px solid #d9d9d9;
+            font-size: 14px;
+            padding: 10px 12px;
+            resize: vertical;
+            min-height: 60px;
+        }
+        .remark-area textarea:focus {
+            border-color: #80bdff;
+            box-shadow: 0 0 0 0.2rem rgba(0, 123, 255, 0.15);
+        }
+
+        /* 底部按钮 */
+        .footer-actions {
+            background: #fff;
+            padding: 16px 20px;
+            border-top: 1px solid #e8ecf1;
+            border-radius: 0 0 6px 6px;
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+        .footer-actions .btn {
+            min-width: 120px;
+            border-radius: 4px;
+            font-weight: 500;
+            padding: 8px 24px;
+        }
+        .footer-actions .btn-primary {
+            background-color: #1890ff;
+            border-color: #1890ff;
+        }
+        .footer-actions .btn-primary:hover {
+            background-color: #40a9ff;
+            border-color: #40a9ff;
+        }
+        .footer-actions .btn-success {
+            background-color: #52c41a;
+            border-color: #52c41a;
+        }
+        .footer-actions .btn-success:hover {
+            background-color: #73d13d;
+            border-color: #73d13d;
+        }
+        .footer-actions .btn-outline-secondary {
+            color: #666;
+            border-color: #d9d9d9;
+        }
+        .footer-actions .btn-outline-secondary:hover {
+            background-color: #f5f5f5;
+            border-color: #bfbfbf;
+        }
+
+        @media (max-width: 767.98px) {
+            .enquiry-summary {
+                flex-direction: column;
+                align-items: stretch;
+                gap: 10px;
+            }
+            .footer-actions {
+                flex-direction: column;
+                align-items: stretch;
+            }
+            .footer-actions .btn {
+                width: 100%;
+            }
+        }
+
+        .ruoyi-tag {
+            display: inline-block;
+            background: #f0f0f0;
+            color: #666;
+            padding: 0 10px;
+            border-radius: 10px;
+            font-size: 12px;
+            line-height: 22px;
+        }
+        .required-star {
+            color: #ff4d4f;
+            margin-right: 3px;
+        }
+        /* 联系信息行 */
+        .contact-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px 40px;
+            padding-top: 10px;
+        }
+        .contact-row .field {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .contact-row .field label {
+            font-weight: 500;
+            color: #333;
+            margin-bottom: 0;
+            font-size: 14px;
+        }
+        .contact-row .field input {
+            border-radius: 4px;
+            border: 1px solid #d9d9d9;
+            padding: 4px 12px;
+            height: 34px;
+            font-size: 14px;
+            width: 180px;
+        }
+        .contact-row .field input:focus {
+            border-color: #80bdff;
+            box-shadow: 0 0 0 0.2rem rgba(0, 123, 255, 0.15);
+        }
+        @media (max-width: 576px) {
+            .contact-row .field input {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="content-wrapper">
+
+        <!-- 内容头部 -->
+        <section class="content-header">
+            <div class="d-flex justify-content-between align-items-start flex-wrap">
+                <div>
+                    <h1>
+                        <i class="fas fa-file-invoice-dollar" style="color:#1890ff;margin-right:8px;"></i>标准询价
+                    </h1>
+                    <ol class="breadcrumb">
+                        <li class="breadcrumb-item"><a href="#"><i class="fas fa-home"></i> 首页</a></li>
+                        <li class="breadcrumb-item"><a href="#">采购管理</a></li>
+                        <li class="breadcrumb-item"><a href="#">标准询价</a></li>
+                        <li class="breadcrumb-item active">供应商报价</li>
+                    </ol>
+                </div>
+                <div class="mt-2 mt-sm-0">
+                    <span class="ruoyi-tag"><i class="far fa-clock"></i> 报价中</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- 主内容 -->
+        <section class="content" style="padding:16px 20px;">
+
+            <!-- 询价摘要卡片 -->
+            <div class="enquiry-summary">
+                <div class="info-item">
+                    <span class="label"><i class="fas fa-hashtag" style="color:#999;"></i> 询价编号：</span>
+                    <span class="value">XJ202607010001</span>
+                    <span class="label" style="margin-left:20px;"><i class="far fa-calendar-alt"></i> 截止时间：</span>
+                    <span class="value">2026-07-10 17:00</span>
+                </div>
+                <div class="company">
+                    <i class="fas fa-building"></i> 我方公司：上海XX电子有限公司
+                </div>
+            </div>
+
+            <!-- 报价明细卡片 -->
+            <div class="card">
+                <div class="card-header">
+                    <i class="fas fa-table" style="color:#1890ff;margin-right:8px;"></i>报价明细
+                    <div class="card-tools">
+                        <span style="font-weight:400;font-size:13px;color:#999;">请填写各物料报价</span>
+                    </div>
+                </div>
+                <div class="card-body" style="padding:16px 20px;">
+                    <div class="table-wrap">
+                        <table class="table table-hover table-bordered" style="margin-bottom:0;">
+                            <thead>
+                                <tr>
+                                    <th style="width:50px;">序号</th>
+                                    <th style="min-width:120px;">物料编码</th>
+                                    <th style="min-width:140px;">名称</th>
+                                    <th style="width:90px;">数量</th>
+                                    <th style="width:110px;">报价 (RMB)</th>
+                                    <th style="width:100px;">交期</th>
+                                    <th style="width:100px;">MOQ</th>
+                                    <th style="min-width:120px;">备注</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>1</td>
+                                    <td><span class="text-muted">A10001</span></td>
+                                    <td>螺丝M6×20</td>
+                                    <td>5000</td>
+                                    <td>
+                                        <input type="number" class="form-control form-control-sm" value="9.80" step="0.01" style="width:100px;" />
+                                    </td>
+                                    <td>
+                                        <input type="text" class="form-control form-control-sm" value="15天" style="width:90px;" />
+                                    </td>
+                                    <td>
+                                        <input type="number" class="form-control form-control-sm" value="100" style="width:80px;" />
+                                    </td>
+                                    <td>
+                                        <input type="text" class="form-control form-control-sm" placeholder="备注" style="min-width:100px;" />
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td>2</td>
+                                    <td><span class="text-muted">B20015</span></td>
+                                    <td>纸箱</td>
+                                    <td>1000</td>
+                                    <td>
+                                        <input type="number" class="form-control form-control-sm" value="5.20" step="0.01" style="width:100px;" />
+                                    </td>
+                                    <td>
+                                        <input type="text" class="form-control form-control-sm" value="10天" style="width:90px;" />
+                                    </td>
+                                    <td>
+                                        <input type="number" class="form-control form-control-sm" value="500" style="width:80px;" />
+                                    </td>
+                                    <td>
+                                        <input type="text" class="form-control form-control-sm" placeholder="备注" style="min-width:100px;" />
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td>3</td>
+                                    <td><span class="text-muted">C30102</span></td>
+                                    <td>标签</td>
+                                    <td>3000</td>
+                                    <td>
+                                        <input type="number" class="form-control form-control-sm" value="1.15" step="0.01" style="width:100px;" />
+                                    </td>
+                                    <td>
+                                        <input type="text" class="form-control form-control-sm" value="12天" style="width:90px;" />
+                                    </td>
+                                    <td>
+                                        <input type="number" class="form-control form-control-sm" value="500" style="width:80px;" />
+                                    </td>
+                                    <td>
+                                        <input type="text" class="form-control form-control-sm" placeholder="备注" style="min-width:100px;" />
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <div style="margin-top:12px;font-size:13px;color:#999;display:flex;flex-wrap:wrap;gap:20px;">
+                        <span><i class="fas fa-list"></i> 共 3 项物料</span>
+                        <span><i class="fas fa-calculator"></i> 报价合计：<span style="font-weight:500;color:#333;">¥ 16,450.00</span> （仅参考）</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 报价说明 & 联系信息 -->
+            <div class="card">
+                <div class="card-header">
+                    <i class="fas fa-comment-dots" style="color:#1890ff;margin-right:8px;"></i>报价说明 & 联系信息
+                </div>
+                <div class="card-body">
+                    <div class="form-group">
+                        <label for="quoteRemark">报价说明</label>
+                        <textarea class="form-control" id="quoteRemark" rows="2" placeholder="请填写报价相关说明，如价格有效期、包装、运输等">含税含运费，交货期自确认订单起算。</textarea>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label for="validity">有效期（天）</label>
+                                <input type="number" class="form-control" id="validity" value="30" min="1" style="max-width:200px;" />
+                                <small class="form-text text-muted">报价有效天数</small>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="contact-row">
+                        <div class="field">
+                            <label><i class="fas fa-user"></i> 联系人</label>
+                            <input type="text" value="张经理" placeholder="姓名" />
+                        </div>
+                        <div class="field">
+                            <label><i class="fas fa-phone"></i> 联系电话</label>
+                            <input type="text" value="138-0000-9999" placeholder="手机/座机" />
+                        </div>
+                        <div class="field">
+                            <label><i class="fas fa-envelope"></i> 邮箱</label>
+                            <input type="email" value="zhang@example.com" placeholder="邮箱" />
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 底部操作栏 -->
+            <div class="card">
+                <div class="footer-actions">
+                    <button class="btn btn-outline-secondary" onclick="alert('保存草稿')">
+                        <i class="fas fa-save"></i> 保存草稿
+                    </button>
+                    <button class="btn btn-success" onclick="alert('提交报价')">
+                        <i class="fas fa-paper-plane"></i> 提交报价
+                    </button>
+                    <span style="flex:1;"></span>
+                    <button class="btn btn-link" onclick="alert('返回询价列表')" style="color:#999;text-decoration:none;">
+                        <i class="fas fa-times"></i> 取消
+                    </button>
+                </div>
+            </div>
+
+        </section>
+        <!-- /.content -->
+
+    </div>
+    <!-- /.content-wrapper -->
+
+    <!-- 若依常用脚本 -->
+    <script src="https://cdn.jsdelivr.net/npm/jquery@3.6.0/dist/jquery.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/admin-lte@3.2/dist/js/adminlte.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
+
+    <script>
+        $(document).ready(function() {
+            // 若需要可初始化select2，但本页未使用，保持干净
+            // 简单合计计算（仅演示，可忽略）
+            // 监听报价输入变化自动合计（略）
+            console.log('标准询价-供应商报价页面已加载');
+        });
+
+        // 简单示例：修改报价时更新合计（仅用于演示交互，非必须）
+        // 可扩展
+    </script>
+
+</body>
+</html>

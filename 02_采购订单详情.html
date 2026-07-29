@@ -1,0 +1,902 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>采购订单详情 - 采购管理</title>
+
+    <!-- 若依框架核心样式 -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/admin-lte@3.2/dist/css/adminlte.min.css" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/select2-bootstrap4-theme@1.0.2/dist/select2-bootstrap4.min.css" />
+
+    <style>
+        /* ===== 全局样式（与若依框架保持一致） ===== */
+        body {
+            background-color: #f0f2f5;
+            font-family: "Helvetica Neue", Arial, "PingFang SC", "Microsoft YaHei", sans-serif;
+            font-size: 13px;
+            color: #333;
+            overflow-x: hidden;
+        }
+        .content-wrapper {
+            background-color: #f0f2f5;
+        }
+        .content-header {
+            padding: 15px 20px 0 20px;
+        }
+        .content-header h1 {
+            font-size: 20px;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 6px;
+        }
+        .content-header .breadcrumb {
+            background: transparent;
+            padding: 0;
+            margin: 0;
+            font-size: 14px;
+        }
+        .content-header .breadcrumb-item a {
+            color: #337ab7;
+            cursor: pointer;
+        }
+        .content-header .breadcrumb-item.active {
+            color: #666;
+        }
+
+        .card {
+            border-radius: 6px;
+            box-shadow: 0 1px 4px rgba(0, 0, 0, 0.06);
+            border: 1px solid #e8ecf1;
+            margin-bottom: 20px;
+        }
+        .card-header {
+            background-color: #fff;
+            border-bottom: 1px solid #e8ecf1;
+            padding: 12px 20px;
+            font-weight: 600;
+            font-size: 15px;
+            color: #333;
+            border-radius: 6px 6px 0 0;
+        }
+        .card-header .card-tools {
+            float: right;
+        }
+        .card-body {
+            padding: 20px;
+            background-color: #fff;
+        }
+        .card-footer {
+            background-color: #f8fbfd;
+            border-top: 1px solid #e8ecf1;
+            padding: 12px 20px;
+        }
+
+        .ruoyi-tag {
+            display: inline-block;
+            background: #f0f0f0;
+            color: #666;
+            padding: 0 10px;
+            border-radius: 10px;
+            font-size: 12px;
+            line-height: 22px;
+        }
+
+        /* ===== 文档头部 ===== */
+        .doc-header {
+            background: #f8fafc;
+            border-radius: 4px;
+            padding: 16px 20px;
+            margin-bottom: 20px;
+            border-left: 4px solid #1890ff;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+        }
+        .doc-header .doc-info {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+        .doc-header .doc-info .code {
+            font-size: 16px;
+            font-weight: 600;
+            color: #1a3c6e;
+        }
+        .doc-header .doc-info .status {
+            background: #fbf2e1;
+            color: #a06e1f;
+            padding: 2px 14px;
+            border-radius: 12px;
+            font-size: 13px;
+            font-weight: 500;
+            border: 1px solid #e0c794;
+        }
+        .doc-header .doc-info .source {
+            color: #666;
+            font-size: 13px;
+        }
+        .doc-header .doc-info .source b {
+            color: #1f6db5;
+        }
+
+        /* ===== 信息网格 ===== */
+        .info-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px 30px;
+        }
+        .info-item {
+            display: flex;
+            padding: 6px 0;
+            border-bottom: 1px dashed #f0f0f0;
+        }
+        .info-item .label {
+            width: 100px;
+            color: #6b7280;
+            font-weight: 500;
+            flex-shrink: 0;
+        }
+        .info-item .value {
+            flex: 1;
+            color: #1f2937;
+            font-weight: 500;
+        }
+        .info-item .value .highlight {
+            color: #1f6db5;
+        }
+
+        /* ===== 表格 ===== */
+        .table-wrap {
+            overflow-x: auto;
+        }
+        .table thead th {
+            background-color: #fafafa;
+            border-bottom: 1px solid #e8ecf1;
+            font-weight: 600;
+            color: #333;
+            font-size: 12px;
+            padding: 10px 8px;
+            white-space: nowrap;
+            text-align: center;
+        }
+        .table tbody td {
+            padding: 8px 8px;
+            vertical-align: middle;
+            font-size: 13px;
+            border-bottom: 1px solid #f0f0f0;
+            text-align: center;
+        }
+        .table tbody tr:hover {
+            background-color: #f5f9ff;
+        }
+        .table .text-muted {
+            color: #999;
+        }
+        .table .text-right {
+            text-align: right;
+        }
+
+        /* ===== 金额汇总 ===== */
+        .summary-table {
+            width: 100%;
+            max-width: 400px;
+            margin-left: auto;
+        }
+        .summary-table td {
+            padding: 6px 12px;
+            border: none;
+        }
+        .summary-table tr:not(:last-child) td {
+            border-bottom: 1px solid #f0f0f0;
+        }
+        .summary-table .label {
+            color: #6b7280;
+            font-weight: 500;
+        }
+        .summary-table .amount {
+            font-weight: 600;
+            font-family: Consolas, monospace;
+            text-align: right;
+        }
+        .summary-table .total {
+            font-size: 18px;
+            color: #1890ff;
+        }
+        .summary-table .total-row td {
+            border-top: 2px solid #1890ff;
+            padding-top: 10px;
+        }
+
+        /* ===== 审批记录 ===== */
+        .timeline {
+            padding: 4px 0;
+        }
+        .timeline .step {
+            display: flex;
+            gap: 14px;
+            padding: 8px 0;
+            position: relative;
+        }
+        .timeline .step:not(:last-child)::after {
+            content: '';
+            position: absolute;
+            left: 11px;
+            top: 32px;
+            bottom: 0;
+            width: 2px;
+            background: #e5e7eb;
+        }
+        .timeline .step .dot {
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            background: #e5e7eb;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 11px;
+            color: #9ca3af;
+            flex-shrink: 0;
+            border: 2px solid #e5e7eb;
+            z-index: 1;
+        }
+        .timeline .step.done .dot {
+            background: #52c41a;
+            color: #fff;
+            border-color: #52c41a;
+        }
+        .timeline .step.active .dot {
+            background: #faad14;
+            color: #fff;
+            border-color: #faad14;
+        }
+        .timeline .step .content {
+            flex: 1;
+        }
+        .timeline .step .content .title {
+            font-weight: 500;
+            color: #1f2937;
+        }
+        .timeline .step .content .meta {
+            font-size: 12px;
+            color: #9ca3af;
+        }
+        .timeline .step .content .opinion {
+            font-size: 13px;
+            color: #4b5563;
+            background: #f8fafc;
+            padding: 4px 12px;
+            border-radius: 4px;
+            margin-top: 2px;
+            border-left: 3px solid #e5e7eb;
+        }
+
+        /* ===== 底部操作栏 ===== */
+        .footer-actions {
+            background: #fff;
+            padding: 16px 20px;
+            border-top: 1px solid #e8ecf1;
+            border-radius: 0 0 6px 6px;
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+        .btn {
+            border-radius: 4px;
+            font-weight: 500;
+            padding: 8px 24px;
+            font-size: 13px;
+            border: 1px solid transparent;
+            cursor: pointer;
+            transition: all 0.15s;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .btn-primary {
+            background-color: #1890ff;
+            border-color: #1890ff;
+            color: #fff;
+        }
+        .btn-primary:hover {
+            background-color: #40a9ff;
+            border-color: #40a9ff;
+            color: #fff;
+        }
+        .btn-success {
+            background-color: #52c41a;
+            border-color: #52c41a;
+            color: #fff;
+        }
+        .btn-success:hover {
+            background-color: #73d13d;
+            border-color: #73d13d;
+            color: #fff;
+        }
+        .btn-warning {
+            background-color: #faad14;
+            border-color: #faad14;
+            color: #fff;
+        }
+        .btn-warning:hover {
+            background-color: #ffc53d;
+            border-color: #ffc53d;
+            color: #fff;
+        }
+        .btn-danger {
+            background-color: #dc3545;
+            border-color: #dc3545;
+            color: #fff;
+        }
+        .btn-danger:hover {
+            background-color: #c82333;
+            border-color: #c82333;
+            color: #fff;
+        }
+        .btn-outline-secondary {
+            background-color: #fff;
+            border-color: #d9d9d9;
+            color: #666;
+        }
+        .btn-outline-secondary:hover {
+            background-color: #f5f5f5;
+            border-color: #bfbfbf;
+        }
+        .btn-link {
+            color: #999;
+            text-decoration: none;
+        }
+        .btn-link:hover {
+            color: #666;
+            text-decoration: none;
+        }
+
+        /* ===== 模态框 ===== */
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(15, 23, 42, 0.55);
+            display: none;
+            align-items: flex-start;
+            justify-content: center;
+            z-index: 1000;
+            padding: 60px 20px 20px;
+            overflow-y: auto;
+            backdrop-filter: blur(1px);
+        }
+        .modal-overlay.show {
+            display: flex;
+            animation: overlayIn 0.15s ease-out;
+        }
+        @keyframes overlayIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        .modal-dialog {
+            background: #fff;
+            border-radius: 8px;
+            width: 560px;
+            max-width: 100%;
+            max-height: calc(100vh - 60px);
+            display: flex;
+            flex-direction: column;
+            box-shadow: 0 12px 40px rgba(0, 0, 0, 0.25);
+            animation: modalIn 0.18s ease-out;
+        }
+        @keyframes modalIn {
+            from { transform: translateY(-12px) scale(0.985); opacity: 0; }
+            to { transform: translateY(0) scale(1); opacity: 1; }
+        }
+        .modal-head {
+            height: 48px;
+            background: #fff;
+            border-bottom: 1px solid #e5e7eb;
+            border-radius: 8px 8px 0 0;
+            padding: 0 18px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-shrink: 0;
+        }
+        .modal-head .m-title {
+            font-size: 15px;
+            font-weight: 600;
+            color: #111827;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .modal-head .m-close {
+            background: transparent;
+            border: none;
+            font-size: 22px;
+            cursor: pointer;
+            color: #6b7280;
+            padding: 0 4px;
+            line-height: 1;
+        }
+        .modal-head .m-close:hover {
+            color: #111827;
+        }
+        .modal-body {
+            flex: 1;
+            overflow: auto;
+            padding: 20px 24px;
+            background: #fafbfc;
+        }
+        .modal-body .form-group label {
+            font-weight: 500;
+            font-size: 13px;
+            color: #374151;
+        }
+        .modal-body .form-group textarea {
+            border-radius: 4px;
+            border: 1px solid #d9d9d9;
+            font-size: 13px;
+            padding: 8px 12px;
+            resize: vertical;
+            min-height: 80px;
+            width: 100%;
+        }
+        .modal-body .form-group textarea:focus {
+            border-color: #80bdff;
+            box-shadow: 0 0 0 0.2rem rgba(0, 123, 255, 0.15);
+        }
+        .modal-body .order-info {
+            background: #f8fafc;
+            border-radius: 4px;
+            padding: 10px 14px;
+            margin-bottom: 16px;
+            border: 1px solid #e5e7eb;
+            font-size: 13px;
+        }
+        .modal-body .order-info .label {
+            color: #6b7280;
+            font-weight: 500;
+        }
+        .modal-body .order-info .value {
+            color: #1f2937;
+            font-weight: 600;
+        }
+        .modal-foot {
+            padding: 12px 18px;
+            background: #fff;
+            border-top: 1px solid #e5e7eb;
+            border-radius: 0 0 8px 8px;
+            display: flex;
+            justify-content: flex-end;
+            gap: 8px;
+            flex-shrink: 0;
+        }
+        .modal-foot .btn {
+            min-width: 80px;
+            justify-content: center;
+        }
+
+        /* ===== 标签 ===== */
+        .tag {
+            display: inline-block;
+            padding: 2px 10px;
+            border-radius: 10px;
+            font-size: 12px;
+            font-weight: 500;
+            border: 1px solid;
+            line-height: 1.4;
+        }
+        .tag-gray {
+            background: #f0f0f0;
+            color: #666;
+            border-color: #ccc;
+        }
+        .tag-green {
+            background: #e8f6e8;
+            color: #3d8b3d;
+            border-color: #a3d6a3;
+        }
+        .tag-orange {
+            background: #fbf2e1;
+            color: #a06e1f;
+            border-color: #e0c794;
+        }
+        .tag-red {
+            background: #fbe8e6;
+            color: #a02622;
+            border-color: #e0a8a3;
+        }
+        .tag-blue {
+            background: #e8f1fa;
+            color: #1f6db5;
+            border-color: #a5c6e1;
+        }
+        .tag-purple {
+            background: #efe8f5;
+            color: #6b4a96;
+            border-color: #c4afdc;
+        }
+
+        /* ===== 响应式 ===== */
+        @media (max-width: 768px) {
+            .info-grid {
+                grid-template-columns: 1fr;
+            }
+            .footer-actions {
+                flex-direction: column;
+                align-items: stretch;
+            }
+            .footer-actions .btn {
+                justify-content: center;
+            }
+            .summary-table {
+                max-width: 100%;
+            }
+            .doc-header {
+                flex-direction: column;
+                align-items: stretch;
+                gap: 10px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ===== 内容包装器 ===== -->
+    <div class="content-wrapper">
+
+        <!-- ===== 内容头部 ===== -->
+        <section class="content-header">
+            <div class="d-flex justify-content-between align-items-start flex-wrap">
+                <div>
+                    <h1>
+                        <i class="fas fa-file-signature" style="color:#1890ff;margin-right:8px;"></i>采购订单详情
+                    </h1>
+                    <ol class="breadcrumb">
+                        <li class="breadcrumb-item"><a href="#"><i class="fas fa-home"></i> 首页</a></li>
+                        <li class="breadcrumb-item"><a href="#">采购管理</a></li>
+                        <li class="breadcrumb-item"><a href="#" onclick="history.back()">采购订单一览</a></li>
+                        <li class="breadcrumb-item active">采购订单详情</li>
+                    </ol>
+                </div>
+                <div class="mt-2 mt-sm-0">
+                    <span class="ruoyi-tag"><i class="fas fa-undo-alt"></i> <a href="#" onclick="history.back()" style="color:#337ab7;">返回列表</a></span>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===== 主内容 ===== -->
+        <section class="content" style="padding:16px 20px;">
+
+            <!-- ========================================================== -->
+            <!-- 文档头部 -->
+            <!-- ========================================================== -->
+            <div class="doc-header">
+                <div class="doc-info">
+                    <span class="code"><i class="fas fa-hashtag" style="color:#999;margin-right:6px;"></i>PO2026070001</span>
+                    <span class="status"><i class="fas fa-clock" style="margin-right:4px;"></i>待供应商确认</span>
+                    <span class="source"><i class="fas fa-file-invoice" style="color:#999;margin-right:4px;"></i>来源：<b>询价 XJ202607010001</b></span>
+                    <span class="source"><i class="fas fa-user" style="color:#999;margin-right:4px;"></i>采购员：<b>Jennifer</b></span>
+                </div>
+                <div>
+                    <span style="color:#999;font-size:13px;margin-right:12px;"><i class="far fa-calendar-alt"></i> 创建：2026-07-06 14:30</span>
+                    <span style="color:#999;font-size:13px;"><i class="fas fa-edit"></i> 版本：V1.0</span>
+                </div>
+            </div>
+
+            <!-- ========================================================== -->
+            <!-- 供应商信息 -->
+            <!-- ========================================================== -->
+            <div class="card">
+                <div class="card-header">
+                    <i class="fas fa-truck" style="color:#1890ff;margin-right:8px;"></i>供应商信息
+                </div>
+                <div class="card-body">
+                    <div class="info-grid">
+                        <div class="info-item">
+                            <span class="label">供应商</span>
+                            <span class="value">苏州XX科技</span>
+                        </div>
+                        <div class="info-item">
+                            <span class="label">联系人</span>
+                            <span class="value">王 海涛</span>
+                        </div>
+                        <div class="info-item">
+                            <span class="label">电话</span>
+                            <span class="value">+86 138-0000-9999</span>
+                        </div>
+                        <div class="info-item">
+                            <span class="label">交货地点</span>
+                            <span class="value">苏州工場 · A棟 原材料仓</span>
+                        </div>
+                        <div class="info-item" style="grid-column: 1 / -1;">
+                            <span class="label">付款方式</span>
+                            <span class="value">月结30天</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ========================================================== -->
+            <!-- 采购明细 -->
+            <!-- ========================================================== -->
+            <div class="card">
+                <div class="card-header">
+                    <i class="fas fa-list-ul" style="color:#1890ff;margin-right:8px;"></i>采购明细
+                </div>
+                <div class="card-body" style="padding:12px 16px;">
+                    <div class="table-wrap">
+                        <table class="table table-hover table-bordered" style="margin-bottom:0;">
+                            <thead>
+                                <tr>
+                                    <th style="width:40px;">#</th>
+                                    <th style="text-align:left;">物料</th>
+                                    <th style="width:80px;">数量</th>
+                                    <th style="width:100px;">单价 (￥)</th>
+                                    <th style="width:110px;">金额 (￥)</th>
+                                    <th style="width:120px;">交货日期</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>1</td>
+                                    <td class="text-left">螺丝 M6×20</td>
+                                    <td>1,000</td>
+                                    <td class="text-right">9.60</td>
+                                    <td class="text-right">9,600.00</td>
+                                    <td>2026-08-01</td>
+                                </tr>
+                                <tr>
+                                    <td>2</td>
+                                    <td class="text-left">纸箱 400×300×200</td>
+                                    <td>500</td>
+                                    <td class="text-right">5.10</td>
+                                    <td class="text-right">2,550.00</td>
+                                    <td>2026-08-05</td>
+                                </tr>
+                                <tr>
+                                    <td>3</td>
+                                    <td class="text-left">标签 100×50mm</td>
+                                    <td>3,000</td>
+                                    <td class="text-right">1.05</td>
+                                    <td class="text-right">3,150.00</td>
+                                    <td>2026-08-01</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ========================================================== -->
+            <!-- 金额汇总 -->
+            <!-- ========================================================== -->
+            <div class="card">
+                <div class="card-header">
+                    <i class="fas fa-calculator" style="color:#1890ff;margin-right:8px;"></i>金额汇总
+                </div>
+                <div class="card-body">
+                    <table class="summary-table">
+                        <tbody>
+                            <tr>
+                                <td class="label">商品金额</td>
+                                <td class="amount">￥15,300.00</td>
+                            </tr>
+                            <tr>
+                                <td class="label">税额 (13%)</td>
+                                <td class="amount">￥1,989.00</td>
+                            </tr>
+                            <tr>
+                                <td class="label">运费</td>
+                                <td class="amount">￥0.00</td>
+                            </tr>
+                            <tr>
+                                <td class="label">其它费用</td>
+                                <td class="amount">￥0.00</td>
+                            </tr>
+                            <tr class="total-row">
+                                <td class="label" style="font-weight:700;font-size:16px;">订单总金额</td>
+                                <td class="amount total">￥17,289.00</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- ========================================================== -->
+            <!-- 审批记录 -->
+            <!-- ========================================================== -->
+            <div class="card">
+                <div class="card-header">
+                    <i class="fas fa-history" style="color:#1890ff;margin-right:8px;"></i>审批记录
+                </div>
+                <div class="card-body">
+                    <div class="timeline">
+                        <div class="step done">
+                            <div class="dot"><i class="fas fa-check"></i></div>
+                            <div class="content">
+                                <div class="title">询价审批通过</div>
+                                <div class="meta">采购经理 田中 · 2026-07-03 14:20</div>
+                                <div class="opinion">价格合理，建议选择苏州XX科技作为主要供应商。</div>
+                            </div>
+                        </div>
+                        <div class="step done">
+                            <div class="dot"><i class="fas fa-check"></i></div>
+                            <div class="content">
+                                <div class="title">购入申请审批通过</div>
+                                <div class="meta">采购经理 田中 · 2026-07-06 11:00</div>
+                                <div class="opinion">预算充足，同意采购。</div>
+                            </div>
+                        </div>
+                        <div class="step done">
+                            <div class="dot"><i class="fas fa-check"></i></div>
+                            <div class="content">
+                                <div class="title">采购订单生成</div>
+                                <div class="meta">系统自动 · 2026-07-06 14:30</div>
+                                <div class="opinion">基于购入申请 PR2026070001 生成。</div>
+                            </div>
+                        </div>
+                        <div class="step active">
+                            <div class="dot"><i class="fas fa-clock"></i></div>
+                            <div class="content">
+                                <div class="title">等待供应商确认</div>
+                                <div class="meta">已发送至供应商门户 · 待反馈</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ========================================================== -->
+            <!-- 底部操作栏 -->
+            <!-- ========================================================== -->
+            <div class="card">
+                <div class="footer-actions">
+                    <button class="btn btn-outline-secondary" onclick="alert('打印预览')">
+                        <i class="fas fa-print"></i> 打印
+                    </button>
+                    <button class="btn btn-success" onclick="alert('订单已发送至供应商')">
+                        <i class="fas fa-paper-plane"></i> 发送供应商
+                    </button>
+                    <button class="btn btn-danger" onclick="openCancelModal()">
+                        <i class="fas fa-times-circle"></i> 申请取消
+                    </button>
+                    <span style="flex:1;"></span>
+                    <button class="btn btn-link" onclick="history.back()" style="color:#999;text-decoration:none;">
+                        <i class="fas fa-times"></i> 关闭
+                    </button>
+                </div>
+            </div>
+
+        </section>
+        <!-- /.content -->
+
+    </div>
+    <!-- /.content-wrapper -->
+
+
+    <!-- ========================================================== -->
+    <!-- 【取消申请 模态框】 -->
+    <!-- ========================================================== -->
+    <div class="modal-overlay" id="cancelModal">
+        <div class="modal-dialog">
+            <div class="modal-head">
+                <div class="m-title">
+                    <i class="fas fa-times-circle" style="color:#dc3545;"></i> 取消申请
+                </div>
+                <button class="m-close" onclick="closeCancelModal()">×</button>
+            </div>
+            <div class="modal-body">
+                <div class="order-info" id="cancelOrderInfo">
+                    <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px;">
+                        <span><span class="label">订单编号：</span><span class="value">PO2026070001</span></span>
+                        <span><span class="label">供应商：</span><span class="value">苏州XX科技</span></span>
+                        <span><span class="label">金额：</span><span class="value">￥17,289.00</span></span>
+                        <span><span class="label">状态：</span><span class="value">待供应商确认</span></span>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label><span style="color:#dc3545;">*</span> 取消原因</label>
+                    <textarea id="cancelReason" placeholder="请详细说明取消原因…"></textarea>
+                </div>
+                <div class="form-group" style="margin-top:12px;">
+                    <label>备注（可选）</label>
+                    <textarea id="cancelRemark" placeholder="如有补充说明请填写…" style="min-height:50px;"></textarea>
+                </div>
+                <div style="font-size:12px;color:#9ca3af;margin-top:8px;padding:8px 12px;background:#fef2f2;border-radius:4px;border:1px solid #fecaca;">
+                    <i class="fas fa-info-circle" style="color:#dc3545;"></i>
+                    取消申请提交后，将进入审批流程，需要采购经理和供应商双方确认。
+                </div>
+            </div>
+            <div class="modal-foot">
+                <button class="btn btn-outline-secondary" onclick="closeCancelModal()">取消</button>
+                <button class="btn btn-danger" onclick="submitCancel()"><i class="fas fa-paper-plane"></i> 提交取消申请</button>
+            </div>
+        </div>
+    </div>
+
+
+    <!-- ============================================================ -->
+    <!-- 脚本 -->
+    <!-- ============================================================ -->
+    <script src="https://cdn.jsdelivr.net/npm/jquery@3.6.0/dist/jquery.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/admin-lte@3.2/dist/js/adminlte.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
+
+    <script>
+        $(document).ready(function() {
+            // 初始化 Select2（如果有需要）
+            $('.custom-select').select2({
+                theme: 'bootstrap4',
+                minimumResultsForSearch: Infinity
+            });
+        });
+
+        // =============================================================
+        // 取消申请 - 模态框控制
+        // =============================================================
+        function openCancelModal() {
+            $('#cancelReason').val('');
+            $('#cancelRemark').val('');
+            $('#cancelModal').addClass('show');
+            $('body').css('overflow', 'hidden');
+            setTimeout(function() {
+                $('#cancelReason').focus();
+            }, 100);
+        }
+
+        function closeCancelModal() {
+            $('#cancelModal').removeClass('show');
+            $('body').css('overflow', '');
+        }
+
+        // 点击遮罩关闭
+        $('#cancelModal').on('click', function(e) {
+            if (e.target === this) {
+                closeCancelModal();
+            }
+        });
+
+        // ESC键关闭
+        $(document).on('keydown', function(e) {
+            if (e.key === 'Escape' && $('#cancelModal').hasClass('show')) {
+                closeCancelModal();
+            }
+        });
+
+        // =============================================================
+        // 提交取消申请
+        // =============================================================
+        function submitCancel() {
+            var reason = $('#cancelReason').val().trim();
+            if (!reason) {
+                alert('请填写取消原因！');
+                $('#cancelReason').focus();
+                return;
+            }
+            var remark = $('#cancelRemark').val().trim();
+            if (confirm('确认提交订单 PO2026070001 的取消申请？\n\n取消原因：' + reason + (remark ? '\n备注：' + remark : ''))) {
+                alert('✅ 取消申请已提交！\n\n订单编号：PO2026070001\n\n将进入审批流程，请等待采购经理和供应商确认。');
+                closeCancelModal();
+                // 实际场景可刷新页面或跳转
+            }
+        }
+
+        // 打印功能
+        function printOrder() {
+            window.print();
+        }
+
+        // 发送供应商
+        function sendToSupplier() {
+            alert('订单已发送至供应商门户，等待供应商确认。');
+        }
+    </script>
+
+</body>
+</html>
