@@ -1,0 +1,1091 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MRO系统 - 部门费用配置管理</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: "Helvetica Neue", Helvetica, "PingFang SC", "Microsoft YaHei", Arial, sans-serif;
+            background: #f0f2f5;
+            min-height: 100vh;
+            overflow: hidden;
+        }
+
+        .main-container {
+            display: flex;
+            height: 100vh;
+        }
+
+        /* ========== 左侧菜单 ========== */
+        .sidebar {
+            width: 260px;
+            background: #304156;
+            color: #bfcbd9;
+            overflow-y: auto;
+            overflow-x: hidden;
+            flex-shrink: 0;
+            box-shadow: 2px 0 6px rgba(0, 0, 0, 0.06);
+            display: flex;
+            flex-direction: column;
+            padding: 0;
+        }
+        .sidebar .logo-area {
+            padding: 16px 20px 12px;
+            font-size: 16px;
+            font-weight: 700;
+            color: #fff;
+            letter-spacing: 1px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            white-space: nowrap;
+        }
+        .sidebar .logo-area i {
+            font-size: 20px;
+            color: #409eff;
+        }
+        .sidebar .menu-list {
+            list-style: none;
+            padding: 6px 0;
+            flex: 1;
+        }
+        .sidebar .menu-list .level-0 {
+            position: relative;
+        }
+        .sidebar .menu-list .level-0 > a {
+            display: flex;
+            align-items: center;
+            padding: 13px 20px;
+            font-size: 14px;
+            font-weight: 600;
+            color: #e0e6ed;
+            text-decoration: none;
+            transition: background 0.2s;
+            white-space: nowrap;
+            cursor: pointer;
+        }
+        .sidebar .menu-list .level-0 > a:hover {
+            background: rgba(255, 255, 255, 0.04);
+        }
+        .sidebar .menu-list .level-0.active > a {
+            background: rgba(64, 158, 255, 0.15);
+            color: #409eff;
+        }
+        .sidebar .menu-list .level-0 .arrow {
+            margin-left: auto;
+            font-size: 12px;
+            transition: transform 0.25s;
+            opacity: 0.7;
+        }
+        .sidebar .menu-list .level-0.expanded .arrow {
+            transform: rotate(90deg);
+        }
+        .sidebar .submenu {
+            list-style: none;
+            overflow: hidden;
+            max-height: 0;
+            transition: max-height 0.3s ease;
+            background: rgba(0, 0, 0, 0.08);
+        }
+        .sidebar .level-0.expanded .submenu {
+            max-height: 600px;
+        }
+        .sidebar .submenu li a {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 20px 10px 44px;
+            font-size: 13px;
+            color: #b3bfcc;
+            text-decoration: none;
+            border-left: 3px solid transparent;
+            transition: all 0.2s;
+            white-space: nowrap;
+            cursor: pointer;
+        }
+        .sidebar .submenu li a:hover {
+            background: rgba(255, 255, 255, 0.06);
+            color: #d3dce6;
+        }
+        .sidebar .submenu li.active a {
+            background: rgba(64, 158, 255, 0.15);
+            color: #409eff;
+            border-left-color: #409eff;
+            font-weight: 600;
+        }
+        .sidebar .submenu li a .menu-icon {
+            font-size: 6px;
+            width: 12px;
+            text-align: center;
+            opacity: 0.5;
+        }
+        .sidebar .submenu li.active a .menu-icon {
+            opacity: 1;
+            color: #409eff;
+        }
+        .sidebar .menu-divider {
+            height: 1px;
+            background: rgba(255, 255, 255, 0.06);
+            margin: 4px 0;
+        }
+        .sidebar .submenu li.placeholder-item a {
+            color: #5a6a7a;
+            font-style: italic;
+            cursor: default;
+        }
+        .sidebar .submenu li.placeholder-item a:hover {
+            background: transparent;
+            color: #5a6a7a;
+        }
+
+        /* ========== 右侧内容 ========== */
+        .content-area {
+            flex: 1;
+            overflow-y: auto;
+            background: #f0f2f5;
+            padding: 20px;
+        }
+        .content-card {
+            background: #fff;
+            border-radius: 6px;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
+            padding: 20px 24px;
+            min-height: calc(100vh - 40px);
+        }
+        .page-title {
+            font-size: 16px;
+            font-weight: 600;
+            color: #303133;
+            margin-bottom: 18px;
+            padding-bottom: 14px;
+            border-bottom: 1px solid #ebeef5;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .page-title::before {
+            content: '';
+            width: 4px;
+            height: 18px;
+            background: #409eff;
+            border-radius: 2px;
+        }
+
+        /* ========== 查询区域 ========== */
+        .search-box {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px 16px;
+            align-items: center;
+            padding: 16px 20px;
+            background: #fafbfc;
+            border-radius: 6px;
+            margin-bottom: 16px;
+            border: 1px solid #ebeef5;
+        }
+        .search-box .search-item {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .search-box .search-item .label {
+            font-size: 13px;
+            color: #606266;
+            font-weight: 500;
+            white-space: nowrap;
+            width: 70px;
+            text-align: right;
+            flex-shrink: 0;
+        }
+        .search-box .search-item input,
+        .search-box .search-item select {
+            padding: 8px 12px;
+            border: 1px solid #dcdfe6;
+            border-radius: 4px;
+            font-size: 13px;
+            outline: none;
+            background: #fff;
+            width: 160px;
+            flex-shrink: 0;
+        }
+        .search-box .search-item input:focus,
+        .search-box .search-item select:focus {
+            border-color: #409eff;
+            box-shadow: 0 0 0 2px rgba(64, 158, 255, 0.1);
+        }
+        .search-box .search-item.btn-group {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-left: auto;
+        }
+        .search-box .search-item.btn-group .btn {
+            padding: 8px 18px;
+        }
+
+        /* ========== 工具栏 ========== */
+        .toolbar-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 14px;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+        .toolbar-row .left {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        .toolbar-row .right {
+            font-size: 13px;
+            color: #909399;
+        }
+
+        /* ========== 通用按钮 ========== */
+        .btn {
+            padding: 8px 18px;
+            border-radius: 4px;
+            font-size: 13px;
+            cursor: pointer;
+            border: 1px solid #dcdfe6;
+            background: #fff;
+            color: #606266;
+            transition: all 0.2s;
+            font-weight: 500;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            white-space: nowrap;
+        }
+        .btn:hover {
+            color: #409eff;
+            border-color: #c6e2ff;
+            background: #ecf5ff;
+        }
+        .btn.primary {
+            background: #409eff;
+            color: #fff;
+            border-color: #409eff;
+        }
+        .btn.primary:hover {
+            background: #337ecc;
+            border-color: #337ecc;
+        }
+
+        /* ========== 表格 ========== */
+        .table-wrap {
+            overflow-x: auto;
+            margin-top: 4px;
+        }
+        .data-table {
+            width: 100%;
+            border-collapse: separate;
+            border-spacing: 0;
+            font-size: 13px;
+            min-width: 1000px;
+        }
+        .data-table thead th {
+            background: #f5f7fa;
+            color: #606266;
+            font-weight: 600;
+            padding: 10px 12px;
+            text-align: left;
+            border-bottom: 2px solid #e4e7ed;
+            font-size: 12px;
+            white-space: nowrap;
+        }
+        .data-table tbody td {
+            padding: 10px 12px;
+            border-bottom: 1px solid #ebeef5;
+            color: #303133;
+            vertical-align: middle;
+        }
+        .data-table tbody tr:hover {
+            background: #f5f7fa;
+        }
+
+        .status-tag {
+            display: inline-block;
+            padding: 2px 10px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: 500;
+        }
+        .status-tag.active {
+            background: #e6f7e6;
+            color: #389e0d;
+            border: 1px solid #b7eb8f;
+        }
+        .status-tag.inactive {
+            background: #fff1f0;
+            color: #cf1322;
+            border: 1px solid #ffa39e;
+        }
+
+        .action-link {
+            color: #409eff;
+            cursor: pointer;
+            text-decoration: none;
+            font-size: 12px;
+            margin-right: 4px;
+            transition: color 0.2s;
+            display: inline-block;
+            padding: 2px 4px;
+        }
+        .action-link:hover {
+            color: #337ecc;
+            background: rgba(64, 158, 255, 0.08);
+            border-radius: 2px;
+        }
+        .action-link.danger {
+            color: #f56c6c;
+        }
+        .action-link.danger:hover {
+            color: #d94040;
+            background: rgba(245, 108, 108, 0.08);
+        }
+
+        /* ========== 分页 ========== */
+        .pagination-wrap {
+            display: flex;
+            justify-content: flex-end;
+            align-items: center;
+            margin-top: 16px;
+            gap: 16px;
+            font-size: 13px;
+            color: #606266;
+        }
+        .pagination-wrap .page-btn {
+            padding: 6px 14px;
+            border: 1px solid #dcdfe6;
+            border-radius: 4px;
+            background: #fff;
+            cursor: pointer;
+            font-size: 13px;
+            transition: all 0.2s;
+            color: #606266;
+        }
+        .pagination-wrap .page-btn:hover:not(:disabled) {
+            color: #409eff;
+            border-color: #c6e2ff;
+            background: #ecf5ff;
+        }
+        .pagination-wrap .page-btn:disabled {
+            color: #c0c4cc;
+            cursor: not-allowed;
+            background: #f5f7fa;
+        }
+
+        /* ========== 弹窗 ========== */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.45);
+            z-index: 2000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .modal {
+            background: #fff;
+            border-radius: 8px;
+            width: 600px;
+            max-height: 90vh;
+            overflow-y: auto;
+            box-shadow: 0 8px 30px rgba(0, 0, 0, 0.18);
+        }
+        .modal-header {
+            padding: 16px 24px;
+            border-bottom: 1px solid #ebeef5;
+            font-size: 16px;
+            font-weight: 600;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .modal-header .close-btn {
+            cursor: pointer;
+            font-size: 20px;
+            color: #909399;
+        }
+        .modal-header .close-btn:hover {
+            color: #303133;
+        }
+        .modal-body {
+            padding: 20px 24px;
+        }
+        .form-row {
+            display: flex;
+            align-items: center;
+            margin-bottom: 16px;
+            gap: 12px;
+        }
+        .form-row .form-label {
+            width: 120px;
+            text-align: right;
+            font-size: 13px;
+            color: #606266;
+            font-weight: 500;
+            flex-shrink: 0;
+        }
+        .form-label .required {
+            color: #f56c6c;
+            font-weight: 700;
+            margin-right: 2px;
+        }
+        .form-row .form-control {
+            flex: 1;
+        }
+        .form-row .form-control input,
+        .form-row .form-control select,
+        .form-row .form-control textarea {
+            width: 100%;
+            padding: 8px 12px;
+            border: 1px solid #dcdfe6;
+            border-radius: 4px;
+            font-size: 13px;
+            outline: none;
+            font-family: inherit;
+            background: #fff;
+        }
+        .form-row .form-control input:focus,
+        .form-row .form-control select:focus,
+        .form-row .form-control textarea:focus {
+            border-color: #409eff;
+            box-shadow: 0 0 0 2px rgba(64, 158, 255, 0.1);
+        }
+        .form-row .form-control .radio-group {
+            display: flex;
+            gap: 20px;
+            padding-top: 4px;
+        }
+        .form-row .form-control .radio-group label {
+            font-size: 13px;
+            color: #303133;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            cursor: pointer;
+        }
+        .modal-footer {
+            padding: 14px 24px;
+            border-top: 1px solid #ebeef5;
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+        }
+
+        /* ========== Toast消息 ========== */
+        .toast-container {
+            position: fixed;
+            top: 30px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 9999;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+            pointer-events: none;
+        }
+        .toast-item {
+            padding: 10px 24px;
+            border-radius: 4px;
+            font-size: 13px;
+            color: #fff;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+            animation: toastIn 0.3s ease;
+        }
+        .toast-item.success { background: #67c23a; }
+        .toast-item.error { background: #f56c6c; }
+        .toast-item.warning { background: #e6a23c; }
+        .toast-item.info { background: #409eff; }
+
+        @keyframes toastIn {
+            from { opacity: 0; transform: translateY(-20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* ========== 响应式 ========== */
+        @media (max-width: 768px) {
+            .sidebar { width: 60px; }
+            .sidebar .logo-area span,
+            .sidebar .submenu li a span:not(.menu-icon) { display: none; }
+            .search-box .search-item input,
+            .search-box .search-item select { width: 120px; }
+            .search-box .search-item .label { width: 60px; font-size: 12px; }
+            .modal { width: 95%; margin: 10px; }
+            .form-row { flex-wrap: wrap; }
+            .form-row .form-label { width: 100%; text-align: left; }
+            .toolbar-row { flex-direction: column; align-items: stretch; }
+            .toolbar-row .left { justify-content: flex-start; }
+            .search-box .search-item.btn-group { margin-left: 0; width: 100%; justify-content: flex-start; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="main-container">
+    <!-- 左侧菜单 -->
+    <aside class="sidebar">
+        <div class="logo-area"><i class="fa fa-wrench"></i><span>MRO 管理系统</span></div>
+        <ul class="menu-list" id="menuTree"></ul>
+    </aside>
+
+    <!-- 右侧内容 -->
+    <main class="content-area" id="contentArea"></main>
+</div>
+
+<!-- 弹窗容器 -->
+<div id="modalContainer"></div>
+<!-- Toast 容器 -->
+<div class="toast-container" id="toastContainer"></div>
+
+<script>
+    // ========================================================================
+    // 1. 菜单配置（与系统其他页面保持一致）
+    // ========================================================================
+
+    const menuTreeConfig = [
+       {
+            key: 'base',
+            title: '物料基础数据',
+            icon: 'fa fa-database',
+            expanded: false,
+            children: [
+                { key: 'material', name: '物料管理', href: 'material.html' },
+                { key: 'supplier', name: '供应商管理', href: 'supplier.html' },
+                { key: 'material_supplier', name: '物料供应商管理', href: 'material_supplier.html' },
+                { key: 'purchase_price', name: '标准件价格管理', href: 'purchase_price.html' },
+               
+            ]
+        },
+         {
+            key: 'purchase_base',
+            title: '部门费用基础数据',
+            icon: 'fa fa-shopping-cart',
+            expanded: true,
+             children: [            
+                { key: 'dept', name: '部门管理', href: 'dept.html' },
+                { key: 'expense', name: '费用科目管理', href: 'expense.html' },
+                { key: 'dept_expense', name: '部门费用科目设置', href: 'dept_expense.html' },
+            ]
+        },
+        {
+            key: 'purchase',
+            title: '采购管理',
+            icon: 'fa fa-shopping-cart',
+            expanded: false,
+            children: Array.from({ length: 5 }, (_, i) => ({ key: 'p' + (i + 1), name: '预留菜单' + (i + 1), placeholder: true,
+                href: '#' }))
+        },
+        {
+            key: 'inventory',
+            title: '库存管理',
+            icon: 'fa fa-cubes',
+            expanded: false,
+            children: Array.from({ length: 5 }, (_, i) => ({ key: 'i' + (i + 1), name: '预留菜单' + (i + 1), placeholder: true,
+                href: '#' }))
+        },
+        {
+            key: 'workorder',
+            title: '工单管理',
+            icon: 'fa fa-wrench',
+            expanded: false,
+            children: Array.from({ length: 5 }, (_, i) => ({ key: 'w' + (i + 1), name: '预留菜单' + (i + 1), placeholder: true,
+                href: '#' }))
+        },
+        {
+            key: 'report',
+            title: '报表分析',
+            icon: 'fa fa-bar-chart',
+            expanded: false,
+            children: Array.from({ length: 5 }, (_, i) => ({ key: 'r' + (i + 1), name: '预留菜单' + (i + 1), placeholder: true,
+                href: '#' }))
+        }
+    ];
+
+    // ========================================================================
+    // 2. 模拟基础数据源（部门与费用科目）
+    // ========================================================================
+
+    const departmentList = [
+        { code: 'D001', name: '设备课' },
+        { code: 'D002', name: '生产一部' },
+        { code: 'D003', name: '行政部' }
+    ];
+
+    const expenseSubjectList = [
+        { code: '500101', name: '设备维修费' },
+        { code: '500102', name: '设备备件费' },
+        { code: '500201', name: '生产耗材费' },
+        { code: '500301', name: '办公用品费' }
+    ];
+
+    const employeeList = ['李四', '张三', '王五', '赵六'];
+
+    // 页面列表主数据
+    let configData = [
+        { id: 1, deptCode: 'D001', deptName: '设备课', subjectCode: '500101', subjectName: '设备维修费', isDefault: '是',
+            leader: '李四', allowApply: '是', status: '启用', remark: '' },
+        { id: 2, deptCode: 'D001', deptName: '设备课', subjectCode: '500102', subjectName: '设备备件费', isDefault: '否',
+            leader: '李四', allowApply: '是', status: '启用', remark: '' },
+        { id: 3, deptCode: 'D002', deptName: '生产一部', subjectCode: '500201', subjectName: '生产耗材费', isDefault: '是',
+            leader: '张三', allowApply: '是', status: '启用', remark: '' }
+    ];
+    let nextConfigId = 4;
+
+    // ========================================================================
+    // 3. 渲染左侧菜单（与系统其他页面保持一致）
+    // ========================================================================
+
+    function renderSidebar() {
+        const menuTreeEl = document.getElementById('menuTree');
+        let html = '';
+        const currentPath = window.location.pathname.split('/').pop() || 'dept_expense.html';
+
+       menuTreeConfig.forEach((group, index) => {
+            const expandedClass = group.expanded ? ' expanded' : '';
+            html += `<li class="level-0${expandedClass}" data-group-key="${group.key}">`;
+            html += `<a href="javascript:void(0)" class="menu-toggle" data-toggle="${group.key}">
+                        <i class="${group.icon} menu-icon"></i> ${group.title}
+                        <i class="fa fa-angle-right arrow"></i>
+                    </a>`;
+            html += `<ul class="submenu">`;
+            group.children.forEach(child => {
+                const isActive = (child.href === currentPath);
+                const placeholderClass = child.placeholder ? ' placeholder-item' : '';
+                const activeClass = isActive ? ' active' : '';
+                const onclickAttr = child.placeholder ?
+                    ` onclick="event.preventDefault(); showToast('该菜单页面尚未创建，请手动添加页面文件后替换此预留位置。', 'warning');"` :
+                    '';
+                html += `<li class="${activeClass}${placeholderClass}" data-menu-id="${group.key}:${child.key}">
+                            <a href="${child.href}" ${onclickAttr}>
+                                <i class="fa fa-circle-thin menu-icon"></i> ${child.name}
+                                ${child.placeholder ? '<span style="font-size:10px;opacity:0.5;">（待配置）</span>' : ''}
+                            </a>
+                        </li>`;
+            });
+            html += `</ul></li>`;
+            if (index < menuTreeConfig.length - 1) html += `<li class="menu-divider"></li>`;
+        });
+
+        menuTreeEl.innerHTML = html;
+
+        document.querySelectorAll('.menu-toggle').forEach(toggle => {
+            toggle.addEventListener('click', function(e) {
+                e.preventDefault();
+                const groupKey = this.getAttribute('data-toggle');
+                toggleSubmenu(groupKey);
+            });
+        });
+    }
+
+    function toggleSubmenu(groupKey) {
+        const level0 = document.querySelector(`.level-0[data-group-key="${groupKey}"]`);
+        if (!level0) return;
+        const isExpanded = level0.classList.contains('expanded');
+        if (isExpanded) {
+            level0.classList.remove('expanded');
+        } else {
+            level0.classList.add('expanded');
+        }
+        // 同步更新配置中的 expanded 状态
+        const group = menuTreeConfig.find(g => g.key === groupKey);
+        if (group) group.expanded = !isExpanded;
+    }
+
+    // ========================================================================
+    // 4. 主内容渲染
+    // ========================================================================
+
+    let currentPage = 1;
+    const pageSize = 10;
+
+    function renderContent() {
+        const container = document.getElementById('contentArea');
+
+        const searchDept = document.getElementById('searchDept')?.value || '';
+        const searchSubject = document.getElementById('searchSubject')?.value || '';
+        const searchStatus = document.getElementById('searchStatus')?.value || '';
+
+        let filtered = configData.filter(item => {
+            if (searchDept && !item.deptName.includes(searchDept) && !item.deptCode.includes(searchDept)) return false;
+            if (searchSubject && !item.subjectName.includes(searchSubject) && !item.subjectCode.includes(searchSubject))
+                return false;
+            if (searchStatus && item.status !== searchStatus) return false;
+            return true;
+        });
+
+        // 分页
+        const total = filtered.length;
+        const totalPages = Math.ceil(total / pageSize) || 1;
+        if (currentPage > totalPages) currentPage = totalPages;
+        const start = (currentPage - 1) * pageSize;
+        const pageData = filtered.slice(start, start + pageSize);
+
+        let tableRows = '';
+        if (pageData.length === 0) {
+            tableRows = `<tr><td colspan="9" style="text-align:center;padding:30px;color:#c0c4cc;">暂无数据</td></tr>`;
+        } else {
+            pageData.forEach(item => {
+                const statusCls = item.status === '启用' ? 'active' : 'inactive';
+                tableRows += `
+                        <tr>
+                            <td><strong>${escHtml(item.deptCode)}</strong></td>
+                            <td>${escHtml(item.deptName)}</td>
+                            <td><strong>${escHtml(item.subjectCode)}</strong></td>
+                            <td>${escHtml(item.subjectName)}</td>
+                            <td>${escHtml(item.isDefault)}</td>
+                            <td>${escHtml(item.leader)}</td>
+                            <td>${escHtml(item.allowApply)}</td>
+                            <td><span class="status-tag ${statusCls}">${item.status}</span></td>
+                            <td>
+                                <a class="action-link" onclick="openEditModal(${item.id})">编辑</a>
+                                <a class="action-link danger" onclick="deleteConfig(${item.id})">删除</a>
+                            </td>
+                        </tr>`;
+            });
+        }
+
+        // 状态下拉选项（查询）
+        const statusOpts = `
+                <option value="">全部</option>
+                <option value="启用" ${searchStatus === '启用' ? 'selected' : ''}>启用</option>
+                <option value="停用" ${searchStatus === '停用' ? 'selected' : ''}>停用</option>
+            `;
+
+        container.innerHTML = `
+                <div class="content-card">
+                    <div class="page-title">部门费用配置管理</div>
+
+                    <!-- 查询区域 -->
+                    <div class="search-box">
+                        <div class="search-item">
+                            <span class="label">部门：</span>
+                            <input id="searchDept" type="text" placeholder="部门编码/名称" value="${escHtml(searchDept)}">
+                        </div>
+                        <div class="search-item">
+                            <span class="label">费用科目：</span>
+                            <input id="searchSubject" type="text" placeholder="科目编码/名称" value="${escHtml(searchSubject)}">
+                        </div>
+                        <div class="search-item">
+                            <span class="label">状态：</span>
+                            <select id="searchStatus">${statusOpts}</select>
+                        </div>
+                        <div class="search-item btn-group">
+                            <button class="btn primary" onclick="handleSearch()">查询</button>
+                        </div>
+                    </div>
+
+                    <!-- 工具栏：新增居左，记录数居右 -->
+                    <div class="toolbar-row">
+                        <div class="left">
+                            <button class="btn primary" onclick="openAddModal()">新增</button>
+                        </div>
+                        <span class="right">共 <strong>${total}</strong> 条记录</span>
+                    </div>
+
+                    <!-- 表格 -->
+                    <div class="table-wrap">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>部门编码</th>
+                                    <th>部门名称</th>
+                                    <th>费用科目编码</th>
+                                    <th>费用科目名称</th>
+                                    <th>默认费用</th>
+                                    <th>负责人</th>
+                                    <th>是否允许申请</th>
+                                    <th>状态</th>
+                                    <th>操作</th>
+                                </tr>
+                            </thead>
+                            <tbody>${tableRows}</tbody>
+                        </table>
+                    </div>
+
+                    <!-- 分页 -->
+                    <div class="pagination-wrap">
+                        <span class="page-info">第 ${currentPage} 页 / 共 ${totalPages} 页</span>
+                        <button class="page-btn" onclick="goPage(${currentPage - 1})" ${currentPage <= 1 ? 'disabled' : ''}>上一页</button>
+                        <button class="page-btn" onclick="goPage(${currentPage + 1})" ${currentPage >= totalPages ? 'disabled' : ''}>下一页</button>
+                    </div>
+                </div>`;
+    }
+
+    // ========================================================================
+    // 5. 查询 & 分页
+    // ========================================================================
+
+    function handleSearch() {
+        currentPage = 1;
+        renderContent();
+    }
+
+    function goPage(page) {
+        // 重新计算总页数
+        const searchDept = document.getElementById('searchDept')?.value || '';
+        const searchSubject = document.getElementById('searchSubject')?.value || '';
+        const searchStatus = document.getElementById('searchStatus')?.value || '';
+
+        let filtered = configData.filter(item => {
+            if (searchDept && !item.deptName.includes(searchDept) && !item.deptCode.includes(searchDept)) return false;
+            if (searchSubject && !item.subjectName.includes(searchSubject) && !item.subjectCode.includes(searchSubject))
+                return false;
+            if (searchStatus && item.status !== searchStatus) return false;
+            return true;
+        });
+
+        const total = filtered.length;
+        const totalPages = Math.ceil(total / pageSize) || 1;
+        if (page < 1 || page > totalPages) return;
+        currentPage = page;
+        renderContent();
+    }
+
+    // ========================================================================
+    // 6. 新增/编辑 弹窗操作
+    // ========================================================================
+
+    function openAddModal() {
+        openConfigModal(null);
+    }
+
+    function openEditModal(id) {
+        const item = configData.find(c => c.id === id);
+        if (item) openConfigModal(item);
+    }
+
+    function openConfigModal(item) {
+        const isEdit = !!item;
+        const title = isEdit ? '编辑部门费用配置' : '新增部门费用配置';
+
+        const deptOpts = departmentList.map(d =>
+            `<option value="${d.code}" ${isEdit && item.deptCode === d.code ? 'selected' : ''}>${d.code} - ${d.name}</option>`
+        ).join('');
+
+        const subjectOpts = expenseSubjectList.map(s =>
+            `<option value="${s.code}" ${isEdit && item.subjectCode === s.code ? 'selected' : ''}>${s.code} - ${s.name}</option>`
+        ).join('');
+
+        const leaderOpts = employeeList.map(emp =>
+            `<option value="${emp}" ${isEdit && item.leader === emp ? 'selected' : ''}>${emp}</option>`
+        ).join('');
+
+        const modalHtml = `
+                <div class="modal-overlay" id="modalOverlay" onclick="closeModal(event)">
+                    <div class="modal" onclick="event.stopPropagation()">
+                        <div class="modal-header">
+                            <span>${title}</span>
+                            <span class="close-btn" onclick="closeModal()">✕</span>
+                        </div>
+                        <div class="modal-body">
+                            <input type="hidden" id="configId" value="${isEdit ? item.id : ''}">
+
+                            <div class="form-row">
+                                <span class="form-label"><span class="required">*</span> 部门：</span>
+                                <div class="form-control">
+                                    <select id="deptSelect">
+                                        <option value="">选择部门</option>
+                                        ${deptOpts}
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div class="form-row">
+                                <span class="form-label"><span class="required">*</span> 费用科目：</span>
+                                <div class="form-control">
+                                    <select id="subjectSelect">
+                                        <option value="">选择费用科目</option>
+                                        ${subjectOpts}
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div class="form-row">
+                                <span class="form-label"><span class="required">*</span> 是否默认费用：</span>
+                                <div class="form-control">
+                                    <div class="radio-group">
+                                        <label><input type="radio" name="isDefault" value="是" ${isEdit && item.isDefault === '是' ? 'checked' : (!isEdit ? 'checked' : '')}> 是</label>
+                                        <label><input type="radio" name="isDefault" value="否" ${isEdit && item.isDefault === '否' ? 'checked' : ''}> 否</label>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="form-row">
+                                <span class="form-label"><span class="required">*</span> 申请负责人：</span>
+                                <div class="form-control">
+                                    <select id="leaderSelect">
+                                        <option value="">选择员工</option>
+                                        ${leaderOpts}
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div class="form-row">
+                                <span class="form-label"><span class="required">*</span> 允许采购选择：</span>
+                                <div class="form-control">
+                                    <div class="radio-group">
+                                        <label><input type="radio" name="allowApply" value="是" ${isEdit && item.allowApply === '是' ? 'checked' : (!isEdit ? 'checked' : '')}> 是</label>
+                                        <label><input type="radio" name="allowApply" value="否" ${isEdit && item.allowApply === '否' ? 'checked' : ''}> 否</label>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="form-row">
+                                <span class="form-label">备注：</span>
+                                <div class="form-control">
+                                    <textarea id="remark" rows="3" placeholder="请输入备注">${isEdit ? escHtml(item.remark) : ''}</textarea>
+                                </div>
+                            </div>
+
+                           
+                        </div>
+                        <div class="modal-footer">
+                            <button class="btn" onclick="closeModal()">取消</button>
+                            <button class="btn primary" onclick="saveConfig()">保存</button>
+                        </div>
+                    </div>
+                </div>`;
+
+        document.getElementById('modalContainer').innerHTML = modalHtml;
+    }
+
+    // ========================================================================
+    // 7. 保存配置
+    // ========================================================================
+
+    function saveConfig() {
+        const id = document.getElementById('configId')?.value;
+        const deptCode = document.getElementById('deptSelect')?.value;
+        const subjectCode = document.getElementById('subjectSelect')?.value;
+        const isDefault = document.querySelector('input[name="isDefault"]:checked')?.value || '否';
+        const leader = document.getElementById('leaderSelect')?.value;
+        const allowApply = document.querySelector('input[name="allowApply"]:checked')?.value || '否';
+        const remark = document.getElementById('remark')?.value.trim();
+
+        if (!deptCode) { showToast('请选择部门', 'warning'); return; }
+        if (!subjectCode) { showToast('请选择费用科目', 'warning'); return; }
+        if (!leader) { showToast('请选择申请负责人', 'warning'); return; }
+
+        const deptObj = departmentList.find(d => d.code === deptCode);
+        const subjectObj = expenseSubjectList.find(s => s.code === subjectCode);
+
+        if (id) {
+            // 修改
+            const idx = configData.findIndex(c => c.id === parseInt(id));
+            if (idx > -1) {
+                configData[idx] = {
+                    ...configData[idx],
+                    deptCode,
+                    deptName: deptObj ? deptObj.name : '',
+                    subjectCode,
+                    subjectName: subjectObj ? subjectObj.name : '',
+                    isDefault,
+                    leader,
+                    allowApply,
+                    remark
+                };
+            }
+            showToast('修改成功', 'success');
+        } else {
+            // 新增校验唯一性
+            const exists = configData.some(c => c.deptCode === deptCode && c.subjectCode === subjectCode);
+            if (exists) {
+                showToast('该部门下已存在该费用科目，请勿重复配置', 'warning');
+                return;
+            }
+
+            configData.push({
+                id: nextConfigId++,
+                deptCode,
+                deptName: deptObj ? deptObj.name : '',
+                subjectCode,
+                subjectName: subjectObj ? subjectObj.name : '',
+                isDefault,
+                leader,
+                allowApply,
+                status: '启用',
+                remark
+            });
+            showToast('保存成功', 'success');
+        }
+
+        closeModal();
+        renderContent();
+    }
+
+    // ========================================================================
+    // 8. 删除配置
+    // ========================================================================
+
+    function deleteConfig(id) {
+        if (!confirm('确定要删除该配置记录吗？此操作不可恢复。')) return;
+        configData = configData.filter(c => c.id !== id);
+        renderContent();
+        showToast('删除成功', 'success');
+    }
+
+    // ========================================================================
+    // 9. 通用工具函数
+    // ========================================================================
+
+    function closeModal(event) {
+        if (event && event.target !== document.getElementById('modalOverlay')) return;
+        document.getElementById('modalContainer').innerHTML = '';
+    }
+
+    function showToast(message, type = 'info') {
+        const colors = {
+            success: '#67c23a',
+            error: '#f56c6c',
+            warning: '#e6a23c',
+            info: '#409eff'
+        };
+        const container = document.getElementById('toastContainer');
+        const item = document.createElement('div');
+        item.className = `toast-item ${type}`;
+        item.style.background = colors[type] || '#409eff';
+        item.textContent = message;
+        container.appendChild(item);
+        setTimeout(() => {
+            item.style.opacity = '0';
+            item.style.transform = 'translateY(-10px)';
+            item.style.transition = 'all 0.3s';
+            setTimeout(() => item.remove(), 300);
+        }, 2500);
+    }
+
+    function escHtml(str) {
+        if (!str) return '';
+        return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
+            .replace(/'/g, '&#39;');
+    }
+
+    document.addEventListener('keydown', e => {
+        if (e.key === 'Escape') document.getElementById('modalContainer').innerHTML = '';
+    });
+
+    // ========================================================================
+    // 10. 初始化
+    // ========================================================================
+
+    renderSidebar();
+    renderContent();
+</script>
+</body>
+</html>

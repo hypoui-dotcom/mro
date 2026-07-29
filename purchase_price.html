@@ -1,0 +1,1966 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MRO系统 - 标准件价格管理</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: "Helvetica Neue", Helvetica, "PingFang SC", "Microsoft YaHei", Arial, sans-serif;
+            background: #f0f2f5;
+            min-height: 100vh;
+            overflow: hidden;
+        }
+
+        .main-container {
+            display: flex;
+            height: 100vh;
+        }
+
+        /* ========== 左侧菜单 ========== */
+        .sidebar {
+            width: 260px;
+            background: #304156;
+            color: #bfcbd9;
+            overflow-y: auto;
+            overflow-x: hidden;
+            flex-shrink: 0;
+            box-shadow: 2px 0 6px rgba(0, 0, 0, 0.06);
+            display: flex;
+            flex-direction: column;
+            padding: 0;
+        }
+        .sidebar .logo-area {
+            padding: 16px 20px 12px;
+            font-size: 16px;
+            font-weight: 700;
+            color: #fff;
+            letter-spacing: 1px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            white-space: nowrap;
+        }
+        .sidebar .logo-area i {
+            font-size: 20px;
+            color: #409eff;
+        }
+        .sidebar .menu-list {
+            list-style: none;
+            padding: 6px 0;
+            flex: 1;
+        }
+        .sidebar .menu-list .level-0 {
+            position: relative;
+        }
+        .sidebar .menu-list .level-0 > a {
+            display: flex;
+            align-items: center;
+            padding: 13px 20px;
+            font-size: 14px;
+            font-weight: 600;
+            color: #e0e6ed;
+            text-decoration: none;
+            transition: background 0.2s;
+            white-space: nowrap;
+            cursor: pointer;
+        }
+        .sidebar .menu-list .level-0 > a:hover {
+            background: rgba(255, 255, 255, 0.04);
+        }
+        .sidebar .menu-list .level-0.active > a {
+            background: rgba(64, 158, 255, 0.15);
+            color: #409eff;
+        }
+        .sidebar .menu-list .level-0 .arrow {
+            margin-left: auto;
+            font-size: 12px;
+            transition: transform 0.25s;
+            opacity: 0.7;
+        }
+        .sidebar .menu-list .level-0.expanded .arrow {
+            transform: rotate(90deg);
+        }
+        .sidebar .submenu {
+            list-style: none;
+            overflow: hidden;
+            max-height: 0;
+            transition: max-height 0.3s ease;
+            background: rgba(0, 0, 0, 0.08);
+        }
+        .sidebar .level-0.expanded .submenu {
+            max-height: 600px;
+        }
+        .sidebar .submenu li a {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 20px 10px 44px;
+            font-size: 13px;
+            color: #b3bfcc;
+            text-decoration: none;
+            border-left: 3px solid transparent;
+            transition: all 0.2s;
+            white-space: nowrap;
+            cursor: pointer;
+        }
+        .sidebar .submenu li a:hover {
+            background: rgba(255, 255, 255, 0.06);
+            color: #d3dce6;
+        }
+        .sidebar .submenu li.active a {
+            background: rgba(64, 158, 255, 0.15);
+            color: #409eff;
+            border-left-color: #409eff;
+            font-weight: 600;
+        }
+        .sidebar .submenu li a .menu-icon {
+            font-size: 6px;
+            width: 12px;
+            text-align: center;
+            opacity: 0.5;
+        }
+        .sidebar .submenu li.active a .menu-icon {
+            opacity: 1;
+            color: #409eff;
+        }
+        .sidebar .menu-divider {
+            height: 1px;
+            background: rgba(255, 255, 255, 0.06);
+            margin: 4px 0;
+        }
+        .sidebar .submenu li.placeholder-item a {
+            color: #5a6a7a;
+            font-style: italic;
+            cursor: default;
+        }
+        .sidebar .submenu li.placeholder-item a:hover {
+            background: transparent;
+            color: #5a6a7a;
+        }
+
+        /* ========== 右侧内容 ========== */
+        .content-area {
+            flex: 1;
+            overflow-y: auto;
+            background: #f0f2f5;
+            padding: 20px;
+        }
+        .content-card {
+            background: #fff;
+            border-radius: 6px;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
+            padding: 20px 24px;
+            min-height: calc(100vh - 40px);
+        }
+        .page-title {
+            font-size: 16px;
+            font-weight: 600;
+            color: #303133;
+            margin-bottom: 18px;
+            padding-bottom: 14px;
+            border-bottom: 1px solid #ebeef5;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .page-title::before {
+            content: '';
+            width: 4px;
+            height: 18px;
+            background: #409eff;
+            border-radius: 2px;
+        }
+
+        /* ========== 查询区域 ========== */
+        .search-box {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px 16px;
+            align-items: center;
+            padding: 16px 20px;
+            background: #fafbfc;
+            border-radius: 6px;
+            margin-bottom: 16px;
+            border: 1px solid #ebeef5;
+        }
+        .search-box .search-item {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .search-box .search-item .label {
+            font-size: 13px;
+            color: #606266;
+            font-weight: 500;
+            white-space: nowrap;
+            width: 70px;
+            text-align: right;
+            flex-shrink: 0;
+        }
+        .search-box .search-item input,
+        .search-box .search-item select {
+            padding: 8px 12px;
+            border: 1px solid #dcdfe6;
+            border-radius: 4px;
+            font-size: 13px;
+            outline: none;
+            background: #fff;
+            width: 150px;
+            flex-shrink: 0;
+        }
+        .search-box .search-item input:focus,
+        .search-box .search-item select:focus {
+            border-color: #409eff;
+            box-shadow: 0 0 0 2px rgba(64, 158, 255, 0.1);
+        }
+        .search-box .search-item input[type="date"] {
+            width: 145px;
+        }
+        .search-box .search-item.btn-group {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-left: auto;
+        }
+        .search-box .search-item.btn-group .btn {
+            padding: 8px 18px;
+        }
+        .search-box .date-range {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+        .search-box .date-range span {
+            font-size: 13px;
+            color: #909399;
+        }
+
+        /* ========== 工具栏 ========== */
+        .toolbar-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 14px;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+        .toolbar-row .left {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        .toolbar-row .right {
+            font-size: 13px;
+            color: #909399;
+        }
+
+        /* ========== 通用按钮 ========== */
+        .btn {
+            padding: 9px 20px;
+            border-radius: 4px;
+            font-size: 13px;
+            cursor: pointer;
+            border: 1px solid #dcdfe6;
+            background: #fff;
+            color: #606266;
+            transition: all 0.2s;
+            font-weight: 500;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            white-space: nowrap;
+        }
+        .btn:hover {
+            color: #409eff;
+            border-color: #c6e2ff;
+            background: #ecf5ff;
+        }
+        .btn.primary {
+            background: #409eff;
+            color: #fff;
+            border-color: #409eff;
+        }
+        .btn.primary:hover {
+            background: #337ecc;
+            border-color: #337ecc;
+        }
+        .btn.small {
+            padding: 5px 12px;
+            font-size: 12px;
+        }
+        .btn.xs {
+            padding: 3px 10px;
+            font-size: 11px;
+        }
+
+        /* ========== 表格 - 操作列固定 ========== */
+        .table-wrap {
+            overflow-x: auto;
+            margin-top: 4px;
+            position: relative;
+        }
+        .data-table {
+            width: 100%;
+            border-collapse: separate;
+            border-spacing: 0;
+            font-size: 13px;
+            min-width: 1400px;
+        }
+        .data-table thead th {
+            background: #f5f7fa;
+            color: #606266;
+            font-weight: 600;
+            padding: 10px 10px;
+            text-align: left;
+            border-bottom: 2px solid #e4e7ed;
+            font-size: 12px;
+            white-space: nowrap;
+            position: sticky;
+            top: 0;
+            z-index: 10;
+        }
+        .data-table tbody td {
+            padding: 9px 10px;
+            border-bottom: 1px solid #ebeef5;
+            color: #303133;
+            vertical-align: middle;
+        }
+        .data-table tbody tr:hover {
+            background: #f5f7fa;
+        }
+        .data-table .default-star {
+            color: #f5a623;
+            font-size: 15px;
+        }
+        .data-table .default-empty {
+            color: #c0c4cc;
+            font-size: 14px;
+        }
+
+        .data-table .col-operation {
+            position: sticky;
+            right: 0;
+            background: #fff;
+            z-index: 5;
+            box-shadow: -4px 0 12px rgba(0, 0, 0, 0.06);
+            min-width: 160px;
+            max-width: 180px;
+        }
+        .data-table thead .col-operation {
+            background: #f5f7fa;
+            z-index: 12;
+            box-shadow: -4px 0 12px rgba(0, 0, 0, 0.06);
+        }
+        .data-table tbody tr:hover .col-operation {
+            background: #f5f7fa;
+        }
+
+        .status-tag {
+            display: inline-block;
+            padding: 2px 12px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: 500;
+        }
+        .status-tag.active {
+            background: #e6f7e6;
+            color: #389e0d;
+            border: 1px solid #b7eb8f;
+        }
+        .status-tag.inactive {
+            background: #fff1f0;
+            color: #cf1322;
+            border: 1px solid #ffa39e;
+        }
+        .status-tag.expired {
+            background: #fef0e6;
+            color: #e6a23c;
+            border: 1px solid #f5dab1;
+        }
+
+        .action-link {
+            color: #409eff;
+            cursor: pointer;
+            text-decoration: none;
+            font-size: 12px;
+            margin-right: 4px;
+            transition: color 0.2s;
+            display: inline-block;
+            padding: 2px 4px;
+            border-radius: 2px;
+            white-space: nowrap;
+        }
+        .action-link:hover {
+            color: #337ecc;
+            background: rgba(64, 158, 255, 0.08);
+            text-decoration: none;
+        }
+        .action-link.danger {
+            color: #f56c6c;
+        }
+        .action-link.danger:hover {
+            color: #d94040;
+            background: rgba(245, 108, 108, 0.08);
+        }
+        .action-link.warning {
+            color: #e6a23c;
+        }
+        .action-link.warning:hover {
+            color: #cf9236;
+            background: rgba(230, 162, 60, 0.08);
+        }
+        .action-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0px 2px;
+            align-items: center;
+        }
+        .action-divider {
+            color: #dcdfe6;
+            font-size: 12px;
+            user-select: none;
+            padding: 0 1px;
+        }
+
+        /* ========== 分页 ========== */
+        .pagination-wrap {
+            display: flex;
+            justify-content: flex-end;
+            align-items: center;
+            margin-top: 16px;
+            gap: 16px;
+            font-size: 13px;
+            color: #606266;
+        }
+        .pagination-wrap .page-btn {
+            padding: 6px 14px;
+            border: 1px solid #dcdfe6;
+            border-radius: 4px;
+            background: #fff;
+            cursor: pointer;
+            font-size: 13px;
+            transition: all 0.2s;
+            color: #606266;
+        }
+        .pagination-wrap .page-btn:hover:not(:disabled) {
+            color: #409eff;
+            border-color: #c6e2ff;
+            background: #ecf5ff;
+        }
+        .pagination-wrap .page-btn:disabled {
+            color: #c0c4cc;
+            cursor: not-allowed;
+            background: #f5f7fa;
+        }
+        .pagination-wrap .page-info {
+            color: #909399;
+        }
+        .pagination-wrap .page-jump {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .pagination-wrap .page-jump input {
+            width: 50px;
+            padding: 5px 8px;
+            border: 1px solid #dcdfe6;
+            border-radius: 4px;
+            font-size: 13px;
+            text-align: center;
+            outline: none;
+        }
+        .pagination-wrap .page-jump input:focus {
+            border-color: #409eff;
+        }
+
+        /* ========== 弹窗 ========== */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.45);
+            z-index: 2000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .modal {
+            background: #fff;
+            border-radius: 8px;
+            width: 720px;
+            max-height: 90vh;
+            overflow-y: auto;
+            box-shadow: 0 8px 30px rgba(0, 0, 0, 0.18);
+        }
+        .modal-header {
+            padding: 16px 24px;
+            border-bottom: 1px solid #ebeef5;
+            font-size: 16px;
+            font-weight: 600;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            background: #fff;
+            z-index: 5;
+        }
+        .modal-header .close-btn {
+            cursor: pointer;
+            font-size: 20px;
+            color: #909399;
+            transition: color 0.2s;
+            line-height: 1;
+        }
+        .modal-header .close-btn:hover {
+            color: #303133;
+        }
+        .modal-body {
+            padding: 18px 24px;
+        }
+        .modal-body .section-title {
+            font-size: 14px;
+            font-weight: 600;
+            color: #303133;
+            margin: 16px 0 12px 0;
+            padding-bottom: 6px;
+            border-bottom: 1px dashed #dcdfe6;
+        }
+        .modal-body .section-title:first-of-type {
+            margin-top: 0;
+        }
+        .form-row {
+            display: flex;
+            align-items: center;
+            margin-bottom: 14px;
+            gap: 12px;
+        }
+        .form-row .form-label {
+            width: 110px;
+            text-align: right;
+            font-size: 13px;
+            color: #606266;
+            font-weight: 500;
+            flex-shrink: 0;
+        }
+        /* ★★★ 必填字段红色星号 ★★★ */
+        .form-label .required {
+            color: #f56c6c;
+            font-weight: 700;
+            margin-right: 2px;
+        }
+        .form-row .form-control {
+            flex: 1;
+        }
+        .form-row .form-control input,
+        .form-row .form-control select,
+        .form-row .form-control textarea {
+            width: 100%;
+            padding: 8px 12px;
+            border: 1px solid #dcdfe6;
+            border-radius: 4px;
+            font-size: 13px;
+            outline: none;
+            font-family: inherit;
+            transition: border-color 0.2s;
+            background: #fff;
+        }
+        .form-row .form-control input:focus,
+        .form-row .form-control select:focus,
+        .form-row .form-control textarea:focus {
+            border-color: #409eff;
+            box-shadow: 0 0 0 2px rgba(64, 158, 255, 0.1);
+        }
+        .form-row .form-control input[readonly] {
+            background: #f5f7fa;
+            color: #909399;
+            cursor: not-allowed;
+        }
+        .form-row .form-control textarea {
+            resize: vertical;
+            min-height: 50px;
+        }
+        .form-row .form-control .radio-group {
+            display: flex;
+            gap: 20px;
+            padding-top: 2px;
+        }
+        .form-row .form-control .radio-group label {
+            font-size: 13px;
+            color: #303133;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            cursor: pointer;
+        }
+        .form-row .form-control .radio-group input[type="radio"] {
+            width: 14px;
+            height: 14px;
+            cursor: pointer;
+        }
+        .form-row .form-control .inline-group {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .form-row .form-control .inline-group input {
+            width: 100px;
+        }
+        .form-row .form-control .inline-group input[type="date"] {
+            width: 160px;
+        }
+        .form-row .form-control .inline-group span {
+            font-size: 13px;
+            color: #909399;
+        }
+
+        .modal-footer {
+            padding: 14px 24px;
+            border-top: 1px solid #ebeef5;
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+            position: sticky;
+            bottom: 0;
+            background: #fff;
+            z-index: 5;
+        }
+
+        /* ========== 价格历史弹窗 ========== */
+        .history-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 13px;
+        }
+        .history-table thead th {
+            background: #f5f7fa;
+            color: #606266;
+            font-weight: 600;
+            padding: 10px 12px;
+            text-align: left;
+            border-bottom: 2px solid #e4e7ed;
+            font-size: 12px;
+        }
+        .history-table tbody td {
+            padding: 9px 12px;
+            border-bottom: 1px solid #ebeef5;
+            color: #303133;
+        }
+        .history-table tbody tr:hover {
+            background: #f5f7fa;
+        }
+        .history-info {
+            display: flex;
+            gap: 30px;
+            padding: 10px 0 14px 0;
+            font-size: 13px;
+            color: #606266;
+            flex-wrap: wrap;
+        }
+        .history-info .item {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .history-info .item .tag {
+            font-weight: 500;
+            color: #303133;
+        }
+
+        /* ========== 批量导入 ========== */
+        .upload-area {
+            border: 2px dashed #dcdfe6;
+            border-radius: 6px;
+            padding: 40px 20px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin: 8px 0 12px;
+        }
+        .upload-area:hover {
+            border-color: #409eff;
+            background: #ecf5ff;
+        }
+        .upload-area .icon {
+            font-size: 48px;
+            color: #c0c4cc;
+            display: block;
+            margin-bottom: 8px;
+        }
+        .upload-area .text {
+            font-size: 14px;
+            color: #606266;
+        }
+        .upload-area .hint {
+            font-size: 12px;
+            color: #c0c4cc;
+            margin-top: 4px;
+        }
+        .upload-area .file-input {
+            display: none;
+        }
+
+        /* ========== Toast ========== */
+        .toast-container {
+            position: fixed;
+            top: 30px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 9999;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+            pointer-events: none;
+        }
+        .toast-item {
+            padding: 10px 24px;
+            border-radius: 4px;
+            font-size: 13px;
+            color: #fff;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+            animation: toastIn 0.3s ease;
+            pointer-events: auto;
+            min-width: 160px;
+            text-align: center;
+        }
+        .toast-item.success { background: #67c23a; }
+        .toast-item.error { background: #f56c6c; }
+        .toast-item.warning { background: #e6a23c; }
+        .toast-item.info { background: #409eff; }
+
+        @keyframes toastIn {
+            from { opacity: 0; transform: translateY(-20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* ========== 响应式 ========== */
+        @media (max-width: 768px) {
+            .sidebar { width: 60px; }
+            .sidebar .logo-area span,
+            .sidebar .submenu li a span:not(.menu-icon) { display: none; }
+            .search-box .search-item input,
+            .search-box .search-item select { width: 120px; }
+            .search-box .search-item .label { width: 60px; font-size: 12px; }
+            .modal { width: 95%; margin: 10px; }
+            .form-row { flex-wrap: wrap; }
+            .form-row .form-label { width: 100%; text-align: left; }
+            .toolbar-row { flex-direction: column; align-items: stretch; }
+            .toolbar-row .left { justify-content: flex-start; }
+            .search-box .search-item.btn-group { margin-left: 0; width: 100%; justify-content: flex-start; }
+            .history-info { flex-direction: column; gap: 6px; }
+            .data-table .col-operation {
+                min-width: 120px;
+                max-width: 140px;
+            }
+            .action-link { font-size: 11px; padding: 2px 3px; }
+            .action-divider { display: none; }
+        }
+        @media (max-width: 480px) {
+            .search-box .search-item { width: 100%; }
+            .search-box .search-item input,
+            .search-box .search-item select { flex: 1; width: auto; }
+            .search-box .search-item input[type="date"] { width: auto; }
+            .data-table .col-operation {
+                min-width: 100px;
+                max-width: 120px;
+                font-size: 11px;
+            }
+            .action-link { font-size: 10px; padding: 1px 2px; margin-right: 1px; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="main-container">
+    <!-- 左侧菜单 -->
+    <aside class="sidebar" id="sidebar">
+        <div class="logo-area"><i class="fa fa-wrench"></i><span>MRO 管理系统</span></div>
+        <ul class="menu-list" id="menuTree"></ul>
+    </aside>
+
+    <!-- 右侧内容 -->
+    <main class="content-area" id="contentArea"></main>
+</div>
+
+<!-- 弹窗容器 -->
+<div id="modalContainer"></div>
+<!-- Toast 容器 -->
+<div class="toast-container" id="toastContainer"></div>
+
+<script>
+    // ========================================================================
+    // 数据定义
+    // ========================================================================
+
+    const materialCategoryOptions = [
+        { value: 'equipment_spare', label: '设备备件' },
+        { value: 'labor_protection', label: '劳保用品' },
+        { value: 'hardware_tools', label: '五金工具' },
+        { value: 'electrical', label: '电气元件' },
+        { value: 'pipe_valve', label: '管道阀门' },
+        { value: 'office_supply', label: '办公用品' },
+        { value: 'chemical', label: '化工材料' },
+        { value: 'other', label: '其他' }
+    ];
+    const categoryMap = {};
+    materialCategoryOptions.forEach(c => categoryMap[c.value] = c.label);
+
+    const priceSourceOptions = ['年度协议', '询价确认', '供应商调价'];
+
+    let materialData = [
+        { id: 1, code: 'M00001', name: '轴承', category: 'equipment_spare', spec: '6205ZZ', unit: 'PCS', status: 1 },
+        { id: 2, code: 'M00002', name: '防护手套', category: 'labor_protection', spec: '耐磨型', unit: '双', status: 1 },
+        { id: 3, code: 'M00003', name: '切割片', category: 'hardware_tools', spec: 'Φ100×1.2×16', unit: '片', status: 1 },
+        { id: 4, code: 'M00004', name: '继电器', category: 'electrical', spec: 'DC24V 8脚', unit: 'PCS', status: 1 },
+        { id: 5, code: 'M00005', name: '球阀', category: 'pipe_valve', spec: 'DN50 PN16', unit: 'PCS', status: 0 },
+        { id: 6, code: 'M00006', name: '安全帽', category: 'labor_protection', spec: 'ABS材质', unit: '顶', status: 1 },
+        { id: 7, code: 'M00007', name: '润滑油', category: 'chemical', spec: 'L-HM46 200L', unit: '桶', status: 1 },
+        { id: 8, code: 'M00008', name: '密封垫片', category: 'equipment_spare', spec: 'DN80 PTFE', unit: 'PCS', status: 1 },
+    ];
+
+    let supplierData = [
+        { id: 1, code: 'S001', name: 'SKF', type: '标准件', status: 1 },
+        { id: 2, code: 'S002', name: 'NSK', type: '标准件', status: 1 },
+        { id: 3, code: 'S003', name: '瑞德精工', type: '标准件', status: 1 },
+        { id: 4, code: 'S004', name: 'XX劳保', type: '劳保用品', status: 1 },
+    ];
+
+    let priceData = [
+        { id: 1, materialId: 1, supplierId: 1, supplierCode: '6205-2RS', brand: 'SKF', unit: 'PCS', price: 50.00, taxRate: 13,
+            priceType: '含税价', minOrder: 10, source: '年度协议', effectiveDate: '2026-01-01', expiryDate: '2026-12-31',
+            isDefault: true, status: 1, remark: '', createdAt: '2026-01-01', createdBy: '张三' },
+        { id: 2, materialId: 1, supplierId: 2, supplierCode: '6205DDU', brand: 'NSK', unit: 'PCS', price: 55.00, taxRate: 13,
+            priceType: '含税价', minOrder: 10, source: '询价确认', effectiveDate: '2026-01-01', expiryDate: '2026-12-31',
+            isDefault: false, status: 1, remark: '', createdAt: '2026-01-01', createdBy: '张三' },
+        { id: 3, materialId: 2, supplierId: 1, supplierCode: 'GLOVE-01', brand: 'SKF', unit: '双', price: 12.50, taxRate: 13,
+            priceType: '含税价', minOrder: 50, source: '年度协议', effectiveDate: '2026-01-01', expiryDate: '2026-12-31',
+            isDefault: true, status: 1, remark: '', createdAt: '2026-01-01', createdBy: '张三' },
+        { id: 4, materialId: 3, supplierId: 3, supplierCode: 'CUT-100', brand: '瑞德', unit: '片', price: 8.00, taxRate: 13,
+            priceType: '含税价', minOrder: 100, source: '年度协议', effectiveDate: '2026-01-01', expiryDate: '2026-12-31',
+            isDefault: true, status: 1, remark: '', createdAt: '2026-01-01', createdBy: '张三' },
+        { id: 5, materialId: 4, supplierId: 3, supplierCode: 'RELAY-01', brand: '瑞德', unit: 'PCS', price: 32.00, taxRate: 13,
+            priceType: '含税价', minOrder: 10, source: '年度协议', effectiveDate: '2026-01-01', expiryDate: '2026-12-31',
+            isDefault: true, status: 1, remark: '', createdAt: '2026-01-01', createdBy: '张三' },
+    ];
+    let nextPriceId = 6;
+
+    let priceHistoryData = {
+        1: [
+            { version: 'V1', price: 48.00, effectiveDate: '2025-01-01', expiryDate: '2025-12-31', source: '年度协议',
+                operator: '张三' },
+            { version: 'V2', price: 50.00, effectiveDate: '2026-01-01', expiryDate: '2026-12-31', source: '年度协议',
+                operator: '李四' },
+        ],
+        2: [
+            { version: 'V1', price: 52.00, effectiveDate: '2025-01-01', expiryDate: '2025-12-31', source: '询价确认',
+                operator: '张三' },
+            { version: 'V2', price: 55.00, effectiveDate: '2026-01-01', expiryDate: '2026-12-31', source: '询价确认',
+                operator: '张三' },
+        ],
+        3: [
+            { version: 'V1', price: 10.00, effectiveDate: '2025-01-01', expiryDate: '2025-12-31', source: '年度协议',
+                operator: '张三' },
+            { version: 'V2', price: 12.50, effectiveDate: '2026-01-01', expiryDate: '2026-12-31', source: '年度协议',
+                operator: '李四' },
+        ],
+    };
+
+    // ========================================================================
+    // 菜单配置
+    // ========================================================================
+
+    const menuTreeConfig = [
+          {
+            key: 'base',
+            title: '物料基础数据',
+            icon: 'fa fa-database',
+            expanded: true,
+            children: [
+                { key: 'material', name: '物料管理', href: 'material.html' },
+                { key: 'supplier', name: '供应商管理', href: 'supplier.html' },
+                { key: 'material_supplier', name: '物料供应商管理', href: 'material_supplier.html' },
+                { key: 'purchase_price', name: '标准件价格管理', href: 'purchase_price.html' },
+               
+            ]
+        },
+         {
+            key: 'purchase_base',
+            title: '部门费用基础数据',
+            icon: 'fa fa-shopping-cart',
+            expanded: false,
+             children: [            
+                { key: 'dept', name: '部门管理', href: 'dept.html' },
+                { key: 'expense', name: '费用科目管理', href: 'expense.html' },
+                { key: 'dept_expense', name: '部门费用科目设置', href: 'dept_expense.html' },
+            ]
+        },
+        {
+            key: 'purchase',
+            title: '采购管理',
+            icon: 'fa fa-shopping-cart',
+            expanded: false,
+            children: Array.from({ length: 5 }, (_, i) => ({ key: 'p' + (i + 1), name: '预留菜单' + (i + 1), placeholder: true,
+                href: '#' }))
+        },
+        {
+            key: 'inventory',
+            title: '库存管理',
+            icon: 'fa fa-cubes',
+            expanded: false,
+            children: Array.from({ length: 5 }, (_, i) => ({ key: 'i' + (i + 1), name: '预留菜单' + (i + 1), placeholder: true,
+                href: '#' }))
+        },
+        {
+            key: 'workorder',
+            title: '工单管理',
+            icon: 'fa fa-wrench',
+            expanded: false,
+            children: Array.from({ length: 5 }, (_, i) => ({ key: 'w' + (i + 1), name: '预留菜单' + (i + 1), placeholder: true,
+                href: '#' }))
+        },
+        {
+            key: 'report',
+            title: '报表分析',
+            icon: 'fa fa-bar-chart',
+            expanded: false,
+            children: Array.from({ length: 5 }, (_, i) => ({ key: 'r' + (i + 1), name: '预留菜单' + (i + 1), placeholder: true,
+                href: '#' }))
+        }
+    ];
+
+    // ========================================================================
+    // 渲染左侧菜单
+    // ========================================================================
+
+    function renderSidebar() {
+        const menuTreeEl = document.getElementById('menuTree');
+        let html = '';
+        const currentPath = window.location.pathname.split('/').pop() || 'purchase_price.html';
+        menuTreeConfig.forEach((group, index) => {
+            const expandedClass = group.expanded ? ' expanded' : '';
+            html += `<li class="level-0${expandedClass}" data-group-key="${group.key}">`;
+            html += `<a href="javascript:void(0)" class="menu-toggle" data-toggle="${group.key}">
+                        <i class="${group.icon} menu-icon"></i> ${group.title}
+                        <i class="fa fa-angle-right arrow"></i>
+                    </a>`;
+            html += `<ul class="submenu">`;
+            group.children.forEach(child => {
+                const isActive = (child.href === currentPath);
+                const placeholderClass = child.placeholder ? ' placeholder-item' : '';
+                const activeClass = isActive ? ' active' : '';
+                const onclickAttr = child.placeholder ?
+                    ` onclick="event.preventDefault(); showToast('该菜单页面尚未创建，请手动添加页面文件后替换此预留位置。', 'warning');"` :
+                    '';
+                html += `<li class="${activeClass}${placeholderClass}" data-menu-id="${group.key}:${child.key}">
+                            <a href="${child.href}" ${onclickAttr}>
+                                <i class="fa fa-circle-thin menu-icon"></i> ${child.name}
+                                ${child.placeholder ? '<span style="font-size:10px;opacity:0.5;">（待配置）</span>' : ''}
+                            </a>
+                        </li>`;
+            });
+            html += `</ul></li>`;
+            if (index < menuTreeConfig.length - 1) html += `<li class="menu-divider"></li>`;
+        });
+        menuTreeEl.innerHTML = html;
+        document.querySelectorAll('.menu-toggle').forEach(toggle => {
+            toggle.addEventListener('click', function(e) {
+                e.preventDefault();
+                const groupKey = this.getAttribute('data-toggle');
+                toggleSubmenu(groupKey);
+            });
+        });
+    }
+
+    function toggleSubmenu(groupKey) {
+        const level0 = document.querySelector(`.level-0[data-group-key="${groupKey}"]`);
+        if (!level0) return;
+        const isExpanded = level0.classList.contains('expanded');
+        if (isExpanded) level0.classList.remove('expanded');
+        else level0.classList.add('expanded');
+        const group = menuTreeConfig.find(g => g.key === groupKey);
+        if (group) group.expanded = !isExpanded;
+    }
+
+    // ========================================================================
+    // 主内容渲染
+    // ========================================================================
+
+    let currentPage = 1;
+    const pageSize = 10;
+
+    function renderContent() {
+        const container = document.getElementById('contentArea');
+
+        const searchCode = document.getElementById('searchCode')?.value || '';
+        const searchName = document.getElementById('searchName')?.value || '';
+        const searchSupplier = document.getElementById('searchSupplier')?.value || '';
+        const searchCategory = document.getElementById('searchCategory')?.value || '';
+        const searchStatus = document.getElementById('searchStatus')?.value || '';
+        const searchDateStart = document.getElementById('searchDateStart')?.value || '';
+        const searchDateEnd = document.getElementById('searchDateEnd')?.value || '';
+
+        let filtered = priceData.filter(p => {
+            const material = materialData.find(m => m.id === p.materialId);
+            const supplier = supplierData.find(s => s.id === p.supplierId);
+            if (!material || !supplier) return false;
+
+            if (searchCode && !material.code.toLowerCase().includes(searchCode.toLowerCase())) return false;
+            if (searchName && !material.name.toLowerCase().includes(searchName.toLowerCase())) return false;
+            if (searchSupplier && p.supplierId !== parseInt(searchSupplier)) return false;
+            if (searchCategory && material.category !== searchCategory) return false;
+            if (searchStatus !== '' && p.status !== parseInt(searchStatus)) return false;
+            if (searchDateStart && p.expiryDate < searchDateStart) return false;
+            if (searchDateEnd && p.effectiveDate > searchDateEnd) return false;
+            return true;
+        });
+
+        filtered.sort((a, b) => {
+            const ma = materialData.find(m => m.id === a.materialId);
+            const mb = materialData.find(m => m.id === b.materialId);
+            const codeA = ma ? ma.code : '';
+            const codeB = mb ? mb.code : '';
+            return codeA.localeCompare(codeB);
+        });
+
+        const total = filtered.length;
+        const totalPages = Math.ceil(total / pageSize) || 1;
+        if (currentPage > totalPages) currentPage = totalPages;
+        const start = (currentPage - 1) * pageSize;
+        const pageData = filtered.slice(start, start + pageSize);
+
+        let tableRows = '';
+        if (pageData.length === 0) {
+            tableRows = `<tr><td colspan="16" style="text-align:center;padding:40px;color:#c0c4cc;">暂无数据</td></tr>`;
+        } else {
+            pageData.forEach(p => {
+                const material = materialData.find(m => m.id === p.materialId);
+                const supplier = supplierData.find(s => s.id === p.supplierId);
+                if (!material || !supplier) return;
+                const defaultMark = p.isDefault ? '<span class="default-star">★</span>' :
+                    '<span class="default-empty">☆</span>';
+                const statusCls = p.status === 1 ? 'active' : 'inactive';
+                const statusText = p.status === 1 ? '有效' : '无效';
+                const today = new Date().toISOString().slice(0, 10);
+                const isExpired = p.expiryDate < today && p.status === 1;
+                const finalStatusCls = isExpired ? 'expired' : statusCls;
+                const finalStatusText = isExpired ? '已过期' : statusText;
+
+                tableRows += `
+                        <tr>
+                            <td><strong>${escHtml(material.code)}</strong></td>
+                            <td>${escHtml(material.name)}</td>
+                            <td>${escHtml(material.spec)}</td>
+                            <td>${escHtml(supplier.name)}</td>
+                            <td>${escHtml(p.brand)}</td>
+                            <td>${escHtml(p.unit)}</td>
+                            <td style="text-align:right;font-weight:600;color:#409eff;">${p.price.toFixed(2)}</td>
+                            <td>${p.taxRate}%</td>
+                            <td>${p.minOrder}</td>
+                            <td>${escHtml(p.source)}</td>
+                            <td>${p.effectiveDate}</td>
+                            <td>${p.expiryDate}</td>
+                            <td>${defaultMark}</td>
+                            <td><span class="status-tag ${finalStatusCls}">${finalStatusText}</span></td>
+                            <td class="col-operation">
+                                <div class="action-group">
+                                    <a class="action-link" onclick="openEditPrice(${p.id})">编辑</a>
+                                    <span class="action-divider">|</span>
+                                    <a class="action-link danger" onclick="deletePrice(${p.id})">删除</a>
+                                    <span class="action-divider">|</span>
+                                    <a class="action-link warning" onclick="openPriceHistory(${p.id})">历史</a>
+                                    <span class="action-divider">|</span>
+                                    <a class="action-link" onclick="openPriceAdjust(${p.id})">调价</a>
+                                </div>
+                            </td>
+                        </tr>`;
+            });
+        }
+
+        const supplierOpts = supplierData.filter(s => s.status === 1).map(s =>
+            `<option value="${s.id}" ${searchSupplier === String(s.id) ? 'selected' : ''}>${escHtml(s.name)}</option>`
+        ).join('');
+        const catOpts = materialCategoryOptions.map(c =>
+            `<option value="${c.value}" ${searchCategory === c.value ? 'selected' : ''}>${c.label}</option>`
+        ).join('');
+        const statusOpts =
+            `<option value="">全部</option><option value="1" ${searchStatus === '1' ? 'selected' : ''}>有效</option><option value="0" ${searchStatus === '0' ? 'selected' : ''}>无效</option>`;
+
+        container.innerHTML = `
+                <div class="content-card">
+                    <div class="page-title">标准件价格管理</div>
+
+                    <div class="search-box">
+                        <div class="search-item">
+                            <span class="label">物料编码：</span>
+                            <input id="searchCode" type="text" placeholder="请输入" value="${escHtml(searchCode)}">
+                        </div>
+                        <div class="search-item">
+                            <span class="label">物料名称：</span>
+                            <input id="searchName" type="text" placeholder="请输入" value="${escHtml(searchName)}">
+                        </div>
+                        <div class="search-item">
+                            <span class="label">供应商：</span>
+                            <select id="searchSupplier"><option value="">全部</option>${supplierOpts}</select>
+                        </div>
+                        <div class="search-item">
+                            <span class="label">物料分类：</span>
+                            <select id="searchCategory"><option value="">全部</option>${catOpts}</select>
+                        </div>
+                        <div class="search-item">
+                            <span class="label">价格状态：</span>
+                            <select id="searchStatus">${statusOpts}</select>
+                        </div>
+                        <div class="search-item">
+                            <span class="label">有效日期：</span>
+                            <div class="date-range">
+                                <input id="searchDateStart" type="date" value="${searchDateStart}">
+                                <span>~</span>
+                                <input id="searchDateEnd" type="date" value="${searchDateEnd}">
+                            </div>
+                        </div>
+                        <div class="search-item btn-group">
+                            <button class="btn primary" onclick="handleSearch()">查询</button>
+                        </div>
+                    </div>
+
+                    <div class="toolbar-row">
+                        <div class="left">
+                            <button class="btn primary" onclick="openAddPrice()">新增价格</button>
+                            <button class="btn primary" onclick="openBatchImport()">批量导入</button>
+                            <button class="btn primary" onclick="handleExport()">导出</button>
+                        </div>
+                        <span class="right">共 <strong>${total}</strong> 条记录</span>
+                    </div>
+
+                    <div class="table-wrap">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>物料编码</th>
+                                    <th>物料名称</th>
+                                    <th>规格型号</th>
+                                    <th>供应商</th>
+                                    <th>品牌</th>
+                                    <th>采购单位</th>
+                                    <th style="text-align:right;">含税单价</th>
+                                    <th>税率</th>
+                                    <th>最小采购量</th>
+                                    <th>价格来源</th>
+                                    <th>生效日期</th>
+                                    <th>失效日期</th>
+                                    <th>默认价格</th>
+                                    <th>状态</th>
+                                    <th class="col-operation">操作</th>
+                                </tr>
+                            </thead>
+                            <tbody>${tableRows}</tbody>
+                        </table>
+                    </div>
+
+                    <div class="pagination-wrap">
+                        <span class="page-info">第 ${currentPage} 页 / 共 ${totalPages} 页</span>
+                        <button class="page-btn" onclick="goPage(${currentPage - 1})" ${currentPage <= 1 ? 'disabled' : ''}>上一页</button>
+                        <button class="page-btn" onclick="goPage(${currentPage + 1})" ${currentPage >= totalPages ? 'disabled' : ''}>下一页</button>
+                        <div class="page-jump">
+                            跳至 <input id="jumpPage" type="number" min="1" max="${totalPages}" value="${currentPage}" onkeydown="if(event.key==='Enter') jumpToPage()"> 页
+                            <button class="page-btn" onclick="jumpToPage()">GO</button>
+                        </div>
+                    </div>
+                </div>`;
+    }
+
+    function handleSearch() { currentPage = 1;
+        renderContent(); }
+
+    function goPage(page) {
+        const total = priceData.length;
+        const totalPages = Math.ceil(total / pageSize) || 1;
+        if (page < 1 || page > totalPages) return;
+        currentPage = page;
+        renderContent();
+    }
+
+    function jumpToPage() {
+        const input = document.getElementById('jumpPage');
+        if (!input) return;
+        const page = parseInt(input.value);
+        const total = priceData.length;
+        const totalPages = Math.ceil(total / pageSize) || 1;
+        if (isNaN(page) || page < 1 || page > totalPages) { showToast('请输入有效页码', 'warning'); return; }
+        currentPage = page;
+        renderContent();
+    }
+
+    // ========================================================================
+    // 新增/编辑弹窗（含必填字段标识 ★）
+    // ========================================================================
+
+    function openAddPrice() {
+        openPriceModal(null);
+    }
+
+    function openEditPrice(id) {
+        const price = priceData.find(p => p.id === id);
+        if (!price) { showToast('价格记录不存在', 'error'); return; }
+        openPriceModal(price);
+    }
+
+    function openPriceModal(price) {
+        const isEdit = !!price;
+        const title = isEdit ? '编辑标准件价格' : '新增标准件价格';
+
+        const materialOpts = materialData.filter(m => m.status === 1).map(m =>
+            `<option value="${m.id}" ${isEdit && price.materialId === m.id ? 'selected' : ''}>${escHtml(m.code)} ${escHtml(m.name)}</option>`
+        ).join('');
+
+        const supplierOpts = supplierData.filter(s => s.status === 1).map(s =>
+            `<option value="${s.id}" ${isEdit && price.supplierId === s.id ? 'selected' : ''}>${escHtml(s.name)}</option>`
+        ).join('');
+
+        const sourceOpts = priceSourceOptions.map(s =>
+            `<option value="${s}" ${isEdit && price.source === s ? 'selected' : ''}>${s}</option>`
+        ).join('');
+
+        let defaultMaterial = null;
+        if (isEdit) {
+            defaultMaterial = materialData.find(m => m.id === price.materialId);
+        }
+
+        const modalHtml = `
+                <div class="modal-overlay" id="modalOverlay" onclick="closeModal(event)">
+                    <div class="modal" onclick="event.stopPropagation()">
+                        <div class="modal-header">
+                            <span>${title}</span>
+                            <span class="close-btn" onclick="closeModal()">✕</span>
+                        </div>
+                        <div class="modal-body">
+                            <input type="hidden" id="priceEditId" value="${isEdit ? price.id : ''}">
+
+                            <!-- 一、物料信息 -->
+                            <div class="section-title">一、物料信息</div>
+                            <div class="form-row">
+                                <span class="form-label"><span class="required">*</span> 物料：</span>
+                                <div class="form-control">
+                                    <select id="priceMaterialId" onchange="onMaterialChange()">
+                                        <option value="">请选择物料</option>
+                                        ${materialOpts}
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="form-row">
+                                <span class="form-label">物料编码：</span>
+                                <div class="form-control"><input id="priceMaterialCode" type="text" readonly value="${isEdit && defaultMaterial ? escHtml(defaultMaterial.code) : ''}"></div>
+                            </div>
+                            <div class="form-row">
+                                <span class="form-label">规格型号：</span>
+                                <div class="form-control"><input id="priceMaterialSpec" type="text" readonly value="${isEdit && defaultMaterial ? escHtml(defaultMaterial.spec) : ''}"></div>
+                            </div>
+                            <div class="form-row">
+                                <span class="form-label">采购单位：</span>
+                                <div class="form-control"><input id="priceMaterialUnit" type="text" readonly value="${isEdit && defaultMaterial ? escHtml(defaultMaterial.unit) : ''}"></div>
+                            </div>
+
+                            <!-- 二、供应商信息 -->
+                            <div class="section-title">二、供应商信息</div>
+                            <div class="form-row">
+                                <span class="form-label"><span class="required">*</span> 供应商：</span>
+                                <div class="form-control">
+                                    <select id="priceSupplierId">
+                                        <option value="">请选择供应商</option>
+                                        ${supplierOpts}
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="form-row">
+                                <span class="form-label">供应商物料编码：</span>
+                                <div class="form-control"><input id="priceSupplierCode" type="text" placeholder="请输入供应商物料编码" value="${isEdit ? escHtml(price.supplierCode) : ''}"></div>
+                            </div>
+                            <div class="form-row">
+                                <span class="form-label">品牌：</span>
+                                <div class="form-control"><input id="priceBrand" type="text" placeholder="请输入品牌" value="${isEdit ? escHtml(price.brand) : ''}"></div>
+                            </div>
+
+                            <!-- 三、价格信息 -->
+                            <div class="section-title">三、价格信息</div>
+                            <div class="form-row">
+                                <span class="form-label"><span class="required">*</span> 价格：</span>
+                                <div class="form-control">
+                                    <div class="inline-group">
+                                        <input id="priceAmount" type="number" step="0.01" min="0" placeholder="请输入价格" value="${isEdit ? price.price : ''}">
+                                        <span>元</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="form-row">
+                                <span class="form-label">价格类型：</span>
+                                <div class="form-control">
+                                    <div class="radio-group">
+                                        <label><input type="radio" name="priceType" value="含税价" ${isEdit && price.priceType === '含税价' ? 'checked' : !isEdit ? 'checked' : ''}> 含税价</label>
+                                        <label><input type="radio" name="priceType" value="未税价" ${isEdit && price.priceType === '未税价' ? 'checked' : ''}> 未税价</label>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="form-row">
+                                <span class="form-label"><span class="required">*</span>税率：</span>
+                                <div class="form-control">
+                                    <select id="priceTaxRate">
+                                        <option value="0" ${isEdit && price.taxRate === 0 ? 'selected' : ''}>0%</option>
+                                        <option value="6" ${isEdit && price.taxRate === 6 ? 'selected' : ''}>6%</option>
+                                        <option value="13" ${isEdit && price.taxRate === 13 ? 'selected' : !isEdit ? 'selected' : ''}>13%</option>
+                                        <option value="17" ${isEdit && price.taxRate === 17 ? 'selected' : ''}>17%</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="form-row">
+                                <span class="form-label"><span class="required">*</span> 采购单位：</span>
+                                <div class="form-control"><input id="priceUnit" type="text" placeholder="请输入采购单位" value="${isEdit ? escHtml(price.unit) : ''}"></div>
+                            </div>
+                            <div class="form-row">
+                                <span class="form-label"><span class="required">*</span> 最小采购量：</span>
+                                <div class="form-control"><input id="priceMinOrder" type="number" min="1" placeholder="请输入最小采购量" value="${isEdit ? price.minOrder : ''}"></div>
+                            </div>
+
+                            <!-- 四、有效期管理 -->
+                            <div class="section-title">四、有效期管理</div>
+                            <div class="form-row">
+                                <span class="form-label"><span class="required">*</span> 生效日期：</span>
+                                <div class="form-control"><input id="priceEffectiveDate" type="date" value="${isEdit ? price.effectiveDate : ''}"></div>
+                            </div>
+                            <div class="form-row">
+                                <span class="form-label"><span class="required">*</span> 失效日期：</span>
+                                <div class="form-control"><input id="priceExpiryDate" type="date" value="${isEdit ? price.expiryDate : ''}"></div>
+                            </div>
+
+                            <!-- 五、采购控制 -->
+                            <div class="section-title">五、采购控制</div>
+                            <div class="form-row">
+                                <span class="form-label"><span class="required">*</span>是否默认价格：</span>
+                                <div class="form-control">
+                                    <div class="radio-group">
+                                        <label><input type="radio" name="priceIsDefault" value="1" ${isEdit && price.isDefault ? 'checked' : !isEdit ? 'checked' : ''}> 是</label>
+                                        <label><input type="radio" name="priceIsDefault" value="0" ${isEdit && !price.isDefault ? 'checked' : ''}> 否</label>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="form-row">
+                                <span class="form-label"><span class="required">*</span> 价格来源：</span>
+                                <div class="form-control">
+                                    <select id="priceSource">
+                                        <option value="">请选择价格来源</option>
+                                        ${sourceOpts}
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="form-row">
+                                <span class="form-label">备注：</span>
+                                <div class="form-control"><textarea id="priceRemark" placeholder="请输入备注信息（选填）">${isEdit ? escHtml(price.remark) : ''}</textarea></div>
+                            </div>
+                        </div>
+                        <div class="modal-footer">
+                            <button class="btn" onclick="closeModal()">取消</button>
+                            <button class="btn primary" onclick="savePrice()">保存</button>
+                        </div>
+                    </div>
+                </div>`;
+
+        document.getElementById('modalContainer').innerHTML = modalHtml;
+
+        if (isEdit && price) {
+            const mat = materialData.find(m => m.id === price.materialId);
+            if (mat) {
+                document.getElementById('priceMaterialCode').value = mat.code;
+                document.getElementById('priceMaterialSpec').value = mat.spec;
+                document.getElementById('priceMaterialUnit').value = mat.unit;
+            }
+        }
+    }
+
+    function onMaterialChange() {
+        const materialId = parseInt(document.getElementById('priceMaterialId')?.value);
+        if (!materialId) {
+            document.getElementById('priceMaterialCode').value = '';
+            document.getElementById('priceMaterialSpec').value = '';
+            document.getElementById('priceMaterialUnit').value = '';
+            return;
+        }
+        const material = materialData.find(m => m.id === materialId);
+        if (material) {
+            document.getElementById('priceMaterialCode').value = material.code;
+            document.getElementById('priceMaterialSpec').value = material.spec;
+            document.getElementById('priceMaterialUnit').value = material.unit;
+        }
+    }
+
+    // ========================================================================
+    // 保存价格（验证必填字段）
+    // ========================================================================
+
+    function savePrice() {
+        const editId = document.getElementById('priceEditId')?.value;
+        const materialId = parseInt(document.getElementById('priceMaterialId')?.value);
+        const supplierId = parseInt(document.getElementById('priceSupplierId')?.value);
+        const supplierCode = document.getElementById('priceSupplierCode')?.value.trim();
+        const brand = document.getElementById('priceBrand')?.value.trim();
+        const priceAmount = parseFloat(document.getElementById('priceAmount')?.value);
+        const priceType = document.querySelector('input[name="priceType"]:checked')?.value || '含税价';
+        const taxRate = parseInt(document.getElementById('priceTaxRate')?.value);
+        const unit = document.getElementById('priceUnit')?.value.trim();
+        const minOrder = parseInt(document.getElementById('priceMinOrder')?.value);
+        const effectiveDate = document.getElementById('priceEffectiveDate')?.value;
+        const expiryDate = document.getElementById('priceExpiryDate')?.value;
+        const isDefault = document.querySelector('input[name="priceIsDefault"]:checked')?.value === '1';
+        const source = document.getElementById('priceSource')?.value;
+        const remark = document.getElementById('priceRemark')?.value.trim();
+
+        // ★★★ 必填字段验证 ★★★
+        if (!materialId) { showToast('请选择物料（必填）', 'error'); return; }
+        if (!supplierId) { showToast('请选择供应商（必填）', 'error'); return; }
+        if (!priceAmount || priceAmount <= 0) { showToast('请输入有效的价格（必填）', 'error'); return; }
+        if (!unit) { showToast('请输入采购单位（必填）', 'error'); return; }
+        if (!minOrder || minOrder < 1) { showToast('请输入有效的最小采购量（必填）', 'error'); return; }
+        if (!effectiveDate) { showToast('请选择生效日期（必填）', 'error'); return; }
+        if (!expiryDate) { showToast('请选择失效日期（必填）', 'error'); return; }
+        if (expiryDate < effectiveDate) { showToast('失效日期不能早于生效日期', 'error'); return; }
+        if (!source) { showToast('请选择价格来源（必填）', 'error'); return; }
+
+        const exists = priceData.some(p => {
+            if (editId && p.id === parseInt(editId)) return false;
+            return p.materialId === materialId && p.supplierId === supplierId;
+        });
+        if (exists) {
+            showToast('该物料与供应商的价格记录已存在，请勿重复添加', 'warning');
+            return;
+        }
+
+        if (isDefault) {
+            priceData.forEach(p => {
+                if (p.materialId === materialId) {
+                    p.isDefault = false;
+                }
+            });
+        }
+
+        const now = new Date().toISOString().slice(0, 10);
+        const operator = '当前用户';
+
+        if (editId) {
+            const idx = priceData.findIndex(p => p.id === parseInt(editId));
+            if (idx > -1) {
+                const oldPrice = priceData[idx];
+                if (oldPrice.price !== priceAmount ||
+                    oldPrice.effectiveDate !== effectiveDate ||
+                    oldPrice.expiryDate !== expiryDate ||
+                    oldPrice.source !== source) {
+                    if (!priceHistoryData[oldPrice.id]) {
+                        priceHistoryData[oldPrice.id] = [];
+                    }
+                    const history = priceHistoryData[oldPrice.id];
+                    const lastVersion = history.length > 0 ? history[history.length - 1] : null;
+                    const newVersionNum = lastVersion ? parseInt(lastVersion.version.replace('V', '')) + 1 : 1;
+                    history.push({
+                        version: 'V' + newVersionNum,
+                        price: oldPrice.price,
+                        effectiveDate: oldPrice.effectiveDate,
+                        expiryDate: oldPrice.expiryDate,
+                        source: oldPrice.source,
+                        operator: operator
+                    });
+                }
+
+                priceData[idx] = {
+                    ...oldPrice,
+                    materialId,
+                    supplierId,
+                    supplierCode,
+                    brand,
+                    price: priceAmount,
+                    priceType,
+                    taxRate,
+                    unit,
+                    minOrder,
+                    effectiveDate,
+                    expiryDate,
+                    isDefault,
+                    source,
+                    remark,
+                };
+            }
+            showToast('修改成功', 'success');
+        } else {
+            const newPrice = {
+                id: nextPriceId++,
+                materialId,
+                supplierId,
+                supplierCode,
+                brand,
+                price: priceAmount,
+                priceType,
+                taxRate,
+                unit,
+                minOrder,
+                effectiveDate,
+                expiryDate,
+                isDefault,
+                source,
+                status: 1,
+                remark,
+                createdAt: now,
+                createdBy: operator
+            };
+            priceData.push(newPrice);
+            priceHistoryData[newPrice.id] = [{
+                version: 'V1',
+                price: priceAmount,
+                effectiveDate: effectiveDate,
+                expiryDate: expiryDate,
+                source: source,
+                operator: operator
+            }];
+            showToast('新增成功', 'success');
+        }
+
+        closeModal();
+        renderContent();
+    }
+
+    // ========================================================================
+    // 删除价格
+    // ========================================================================
+
+    function deletePrice(id) {
+        if (!confirm('确定要删除该价格记录吗？此操作不可恢复。')) return;
+        priceData = priceData.filter(p => p.id !== id);
+        delete priceHistoryData[id];
+        renderContent();
+        showToast('删除成功', 'success');
+    }
+
+    // ========================================================================
+    // 价格历史
+    // ========================================================================
+
+    function openPriceHistory(id) {
+        const price = priceData.find(p => p.id === id);
+        if (!price) { showToast('价格记录不存在', 'error'); return; }
+        const material = materialData.find(m => m.id === price.materialId);
+        const supplier = supplierData.find(s => s.id === price.supplierId);
+        const history = priceHistoryData[id] || [];
+
+        let historyRows = '';
+        if (history.length === 0) {
+            historyRows = `<tr><td colspan="6" style="text-align:center;padding:30px;color:#c0c4cc;">暂无历史记录</td></tr>`;
+        } else {
+            const sorted = [...history].reverse();
+            sorted.forEach(h => {
+                historyRows += `
+                        <tr>
+                            <td><strong>${escHtml(h.version)}</strong></td>
+                            <td style="font-weight:600;color:#409eff;">${h.price.toFixed(2)}</td>
+                            <td>${h.effectiveDate}</td>
+                            <td>${h.expiryDate}</td>
+                            <td>${escHtml(h.source)}</td>
+                            <td>${escHtml(h.operator)}</td>
+                        </tr>`;
+            });
+        }
+
+        const modalHtml = `
+                <div class="modal-overlay" id="modalOverlay" onclick="closeModal(event)">
+                    <div class="modal" onclick="event.stopPropagation()" style="width:700px;">
+                        <div class="modal-header">
+                            <span>标准件价格历史</span>
+                            <span class="close-btn" onclick="closeModal()">✕</span>
+                        </div>
+                        <div class="modal-body">
+                            <div class="history-info">
+                                <div class="item"><span class="tag">物料：</span>${material ? escHtml(material.name) + ' (' + escHtml(material.code) + ')' : '-'}</div>
+                                <div class="item"><span class="tag">供应商：</span>${supplier ? escHtml(supplier.name) : '-'}</div>
+                                <div class="item"><span class="tag">当前单价：</span><span style="color:#409eff;font-weight:600;">${price.price.toFixed(2)} 元</span></div>
+                            </div>
+                            <table class="history-table">
+                                <thead>
+                                    <tr>
+                                        <th>版本</th>
+                                        <th style="text-align:right;">单价</th>
+                                        <th>生效日期</th>
+                                        <th>失效日期</th>
+                                        <th>来源</th>
+                                        <th>操作人</th>
+                                    </tr>
+                                </thead>
+                                <tbody>${historyRows}</tbody>
+                            </table>
+                        </div>
+                        <div class="modal-footer">
+                            <button class="btn" onclick="closeModal()">关闭</button>
+                        </div>
+                    </div>
+                </div>`;
+
+        document.getElementById('modalContainer').innerHTML = modalHtml;
+    }
+
+    // ========================================================================
+    // 价格调整
+    // ========================================================================
+
+    function openPriceAdjust(id) {
+        const price = priceData.find(p => p.id === id);
+        if (!price) { showToast('价格记录不存在', 'error'); return; }
+        const material = materialData.find(m => m.id === price.materialId);
+        const supplier = supplierData.find(s => s.id === price.supplierId);
+
+        const modalHtml = `
+                <div class="modal-overlay" id="modalOverlay" onclick="closeModal(event)">
+                    <div class="modal" onclick="event.stopPropagation()" style="width:620px;">
+                        <div class="modal-header">
+                            <span>价格调整</span>
+                            <span class="close-btn" onclick="closeModal()">✕</span>
+                        </div>
+                        <div class="modal-body">
+                            <input type="hidden" id="adjustPriceId" value="${price.id}">
+
+                            <div style="background:#f5f7fa;border-radius:6px;padding:16px;margin-bottom:16px;">
+                                <div style="font-size:13px;color:#606266;margin-bottom:4px;">物料：<strong>${material ? escHtml(material.name) + ' (' + escHtml(material.code) + ')' : '-'}</strong></div>
+                                <div style="font-size:13px;color:#606266;">供应商：<strong>${supplier ? escHtml(supplier.name) : '-'}</strong></div>
+                            </div>
+
+                            <div style="background:#f0f9ff;border-radius:6px;padding:14px 16px;margin-bottom:18px;border-left:3px solid #409eff;">
+                                <div style="font-size:13px;color:#606266;margin-bottom:6px;">
+                                    <span style="font-weight:500;">当前价格：</span>
+                                    <span style="font-size:18px;font-weight:700;color:#409eff;">${price.price.toFixed(2)}</span>
+                                    <span style="font-size:13px;color:#909399;">元</span>
+                                </div>
+                                <div style="font-size:13px;color:#606266;">
+                                    <span style="font-weight:500;">当前有效期：</span>
+                                    <span>${price.effectiveDate} ~ ${price.expiryDate}</span>
+                                </div>
+                            </div>
+
+                            <div class="section-title">调整信息</div>
+                            <div class="form-row">
+                                <span class="form-label"><span class="required">*</span> 新价格：</span>
+                                <div class="form-control">
+                                    <div class="inline-group">
+                                        <input id="adjustNewPrice" type="number" step="0.01" min="0" placeholder="请输入新价格" value="${price.price}">
+                                        <span>元</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="form-row">
+                                <span class="form-label"><span class="required">*</span> 新生效日期：</span>
+                                <div class="form-control"><input id="adjustEffectiveDate" type="date" value="${price.effectiveDate}"></div>
+                            </div>
+                            <div class="form-row">
+                                <span class="form-label"><span class="required">*</span> 新失效日期：</span>
+                                <div class="form-control"><input id="adjustExpiryDate" type="date" value="${price.expiryDate}"></div>
+                            </div>
+                            <div class="form-row">
+                                <span class="form-label"><span class="required">*</span> 价格来源：</span>
+                                <div class="form-control">
+                                    <select id="adjustSource">
+                                        <option value="年度协议" ${price.source === '年度协议' ? 'selected' : ''}>年度协议</option>
+                                        <option value="询价确认" ${price.source === '询价确认' ? 'selected' : ''}>询价确认</option>
+                                        <option value="供应商调价" ${price.source === '供应商调价' ? 'selected' : ''}>供应商调价</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="form-row">
+                                <span class="form-label">调整原因：</span>
+                                <div class="form-control"><textarea id="adjustRemark" placeholder="请输入调整原因（选填）"></textarea></div>
+                            </div>
+                        </div>
+                        <div class="modal-footer">
+                            <button class="btn" onclick="closeModal()">取消</button>
+                            <button class="btn primary" onclick="confirmAdjust()">确认调整</button>
+                        </div>
+                    </div>
+                </div>`;
+
+        document.getElementById('modalContainer').innerHTML = modalHtml;
+    }
+
+    function confirmAdjust() {
+        const id = parseInt(document.getElementById('adjustPriceId')?.value);
+        const newPrice = parseFloat(document.getElementById('adjustNewPrice')?.value);
+        const effectiveDate = document.getElementById('adjustEffectiveDate')?.value;
+        const expiryDate = document.getElementById('adjustExpiryDate')?.value;
+        const source = document.getElementById('adjustSource')?.value;
+        const remark = document.getElementById('adjustRemark')?.value.trim();
+
+        const price = priceData.find(p => p.id === id);
+        if (!price) { showToast('价格记录不存在', 'error'); return; }
+
+        if (!newPrice || newPrice <= 0) { showToast('请输入有效的新价格（必填）', 'error'); return; }
+        if (!effectiveDate) { showToast('请选择新生效日期（必填）', 'error'); return; }
+        if (!expiryDate) { showToast('请选择新失效日期（必填）', 'error'); return; }
+        if (expiryDate < effectiveDate) { showToast('失效日期不能早于生效日期', 'error'); return; }
+
+        if (!priceHistoryData[id]) {
+            priceHistoryData[id] = [];
+        }
+        const history = priceHistoryData[id];
+        const lastVersion = history.length > 0 ? history[history.length - 1] : null;
+        const newVersionNum = lastVersion ? parseInt(lastVersion.version.replace('V', '')) + 1 : 1;
+
+        if (price.price !== newPrice ||
+            price.effectiveDate !== effectiveDate ||
+            price.expiryDate !== expiryDate ||
+            price.source !== source) {
+            history.push({
+                version: 'V' + newVersionNum,
+                price: price.price,
+                effectiveDate: price.effectiveDate,
+                expiryDate: price.expiryDate,
+                source: price.source,
+                operator: '当前用户'
+            });
+        }
+
+        price.price = newPrice;
+        price.effectiveDate = effectiveDate;
+        price.expiryDate = expiryDate;
+        price.source = source;
+        if (remark) price.remark = (price.remark ? price.remark + '; ' : '') + '价格调整: ' + remark;
+
+        closeModal();
+        renderContent();
+        showToast('价格调整成功！新价格：' + newPrice.toFixed(2) + ' 元', 'success');
+    }
+
+    // ========================================================================
+    // 批量导入
+    // ========================================================================
+
+    function openBatchImport() {
+        const modalHtml = `
+                <div class="modal-overlay" id="modalOverlay" onclick="closeModal(event)">
+                    <div class="modal" onclick="event.stopPropagation()" style="width:580px;">
+                        <div class="modal-header">
+                            <span>批量导入</span>
+                            <span class="close-btn" onclick="closeModal()">✕</span>
+                        </div>
+                        <div class="modal-body">
+                            <div style="margin-bottom:16px;font-size:13px;color:#606266;">
+                                <p>请上传 Excel 文件（.xlsx / .xls），格式要求：</p>
+                                <ul style="margin:8px 0 0 20px;color:#909399;line-height:1.8;">
+                                    <li>表头包含：物料编码、供应商编码、含税单价、税率(%)、采购单位、最小采购量、价格来源、生效日期、失效日期</li>
+                                    <li>物料编码和供应商编码必须已存在于系统中</li>
+                                    <li>价格来源：年度协议 / 询价确认 / 供应商调价</li>
+                                </ul>
+                            </div>
+                            <div class="upload-area" id="uploadArea" onclick="document.getElementById('fileInput').click()">
+                                <span class="icon"><i class="fa fa-cloud-upload"></i></span>
+                                <div class="text">点击上传文件或拖拽至此处</div>
+                                <div class="hint">支持 .xlsx, .xls 格式</div>
+                                <input type="file" class="file-input" id="fileInput" accept=".xlsx,.xls" onchange="handleFileSelect(event)">
+                            </div>
+                            <div id="fileInfo" style="display:none;padding:10px 14px;background:#f0f9ff;border-radius:4px;font-size:13px;color:#409eff;margin-top:8px;">
+                                <i class="fa fa-file-excel-o"></i> 已选择：<span id="fileName"></span>
+                            </div>
+                        </div>
+                        <div class="modal-footer">
+                            <button class="btn" onclick="closeModal()">取消</button>
+                            <button class="btn primary" onclick="doPriceImport()">确认导入</button>
+                        </div>
+                    </div>
+                </div>`;
+        document.getElementById('modalContainer').innerHTML = modalHtml;
+    }
+
+    let selectedFile = null;
+
+    function handleFileSelect(event) {
+        const file = event.target.files[0];
+        if (!file) return;
+        selectedFile = file;
+        document.getElementById('fileName').textContent = file.name;
+        document.getElementById('fileInfo').style.display = 'block';
+        document.getElementById('uploadArea').style.borderColor = '#409eff';
+        document.getElementById('uploadArea').style.background = '#ecf5ff';
+    }
+
+    function doPriceImport() {
+        if (!selectedFile) { showToast('请先选择文件', 'warning'); return; }
+
+        const samples = [
+            { materialCode: 'M00007', supplierCode: 'S003', price: 280.00, taxRate: 13, unit: '桶', minOrder: 2,
+                source: '年度协议', effectiveDate: '2026-01-01', expiryDate: '2026-12-31' },
+            { materialCode: 'M00008', supplierCode: 'S001', price: 35.00, taxRate: 13, unit: 'PCS', minOrder: 10,
+                source: '询价确认', effectiveDate: '2026-01-01', expiryDate: '2026-12-31' },
+        ];
+
+        let added = 0;
+        const now = new Date().toISOString().slice(0, 10);
+        samples.forEach(s => {
+            const material = materialData.find(m => m.code === s.materialCode && m.status === 1);
+            const supplier = supplierData.find(sp => sp.code === s.supplierCode && sp.status === 1);
+            if (!material || !supplier) return;
+            const exists = priceData.some(p => p.materialId === material.id && p.supplierId === supplier.id);
+            if (exists) return;
+
+            const newPrice = {
+                id: nextPriceId++,
+                materialId: material.id,
+                supplierId: supplier.id,
+                supplierCode: '',
+                brand: '',
+                price: s.price,
+                priceType: '含税价',
+                taxRate: s.taxRate || 13,
+                unit: s.unit || 'PCS',
+                minOrder: s.minOrder || 1,
+                effectiveDate: s.effectiveDate || now,
+                expiryDate: s.expiryDate || '2026-12-31',
+                isDefault: false,
+                source: s.source || '年度协议',
+                status: 1,
+                remark: '批量导入',
+                createdAt: now,
+                createdBy: '系统导入'
+            };
+            priceData.push(newPrice);
+            priceHistoryData[newPrice.id] = [{
+                version: 'V1',
+                price: s.price,
+                effectiveDate: s.effectiveDate || now,
+                expiryDate: s.expiryDate || '2026-12-31',
+                source: s.source || '年度协议',
+                operator: '系统导入'
+            }];
+            added++;
+        });
+
+        selectedFile = null;
+        document.getElementById('fileInfo').style.display = 'none';
+        document.getElementById('uploadArea').style.borderColor = '#dcdfe6';
+        document.getElementById('uploadArea').style.background = '';
+        document.getElementById('fileInput').value = '';
+
+        closeModal();
+        renderContent();
+        showToast(`导入成功！新增 ${added} 条价格记录`, 'success');
+    }
+
+    // ========================================================================
+    // 导出
+    // ========================================================================
+
+    function handleExport() {
+        const searchCode = document.getElementById('searchCode')?.value || '';
+        const searchName = document.getElementById('searchName')?.value || '';
+        const searchSupplier = document.getElementById('searchSupplier')?.value || '';
+        const searchCategory = document.getElementById('searchCategory')?.value || '';
+        const searchStatus = document.getElementById('searchStatus')?.value || '';
+        const searchDateStart = document.getElementById('searchDateStart')?.value || '';
+        const searchDateEnd = document.getElementById('searchDateEnd')?.value || '';
+
+        let filtered = priceData.filter(p => {
+            const material = materialData.find(m => m.id === p.materialId);
+            const supplier = supplierData.find(s => s.id === p.supplierId);
+            if (!material || !supplier) return false;
+            if (searchCode && !material.code.toLowerCase().includes(searchCode.toLowerCase())) return false;
+            if (searchName && !material.name.toLowerCase().includes(searchName.toLowerCase())) return false;
+            if (searchSupplier && p.supplierId !== parseInt(searchSupplier)) return false;
+            if (searchCategory && material.category !== searchCategory) return false;
+            if (searchStatus !== '' && p.status !== parseInt(searchStatus)) return false;
+            if (searchDateStart && p.expiryDate < searchDateStart) return false;
+            if (searchDateEnd && p.effectiveDate > searchDateEnd) return false;
+            return true;
+        });
+
+        if (filtered.length === 0) { showToast('当前没有数据可导出', 'warning'); return; }
+
+        const headers = ['物料编码', '物料名称', '规格型号', '供应商', '品牌', '采购单位', '含税单价', '税率(%)', '最小采购量', '价格来源', '生效日期',
+            '失效日期', '默认价格', '状态'
+        ];
+        const rows = filtered.map(p => {
+            const material = materialData.find(m => m.id === p.materialId);
+            const supplier = supplierData.find(s => s.id === p.supplierId);
+            if (!material || !supplier) return null;
+            return [
+                material.code,
+                material.name,
+                material.spec,
+                supplier.name,
+                p.brand,
+                p.unit,
+                p.price.toFixed(2),
+                p.taxRate,
+                p.minOrder,
+                p.source,
+                p.effectiveDate,
+                p.expiryDate,
+                p.isDefault ? '是' : '否',
+                p.status === 1 ? '有效' : '无效'
+            ];
+        }).filter(row => row !== null);
+
+        if (rows.length === 0) { showToast('无有效数据可导出', 'warning'); return; }
+
+        let csvContent = headers.join(',') + '\n';
+        rows.forEach(row => { csvContent += row.join(',') + '\n'; });
+
+        const blob = new Blob(['\uFEFF' + csvContent], { type: 'text/csv;charset=utf-8;' });
+        const link = document.createElement('a');
+        link.href = URL.createObjectURL(blob);
+        link.download = `标准件价格_${new Date().toISOString().slice(0,10)}.csv`;
+        link.click();
+        URL.revokeObjectURL(link.href);
+
+        showToast(`导出成功！共 ${rows.length} 条记录`, 'success');
+    }
+
+    // ========================================================================
+    // 通用工具
+    // ========================================================================
+
+    function closeModal(event) {
+        if (event && event.target !== document.getElementById('modalOverlay')) return;
+        document.getElementById('modalContainer').innerHTML = '';
+    }
+
+    function showToast(message, type = 'info') {
+        const container = document.getElementById('toastContainer');
+        const item = document.createElement('div');
+        item.className = `toast-item ${type}`;
+        item.textContent = message;
+        container.appendChild(item);
+        setTimeout(() => {
+            item.style.opacity = '0';
+            item.style.transform = 'translateY(-10px)';
+            item.style.transition = 'all 0.3s';
+            setTimeout(() => item.remove(), 300);
+        }, 2500);
+    }
+
+    function escHtml(str) {
+        if (!str) return '';
+        return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
+            .replace(/'/g, '&#39;');
+    }
+
+    document.addEventListener('keydown', e => {
+        if (e.key === 'Escape') document.getElementById('modalContainer').innerHTML = '';
+    });
+
+    // ========================================================================
+    // 初始化
+    // ========================================================================
+
+    renderSidebar();
+    renderContent();
+</script>
+</body>
+</html>
